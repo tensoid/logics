@@ -6,17 +6,17 @@ use moonshine_save::save::Save;
 
 use crate::model::{position::Position, rotation::Rotation};
 
+/// A device with its own model and view, e.g. a clock or a binary switch.
 pub trait Device: 'static + Send + Sync + Component {
-    //TODO: add eval method (tick, simulate)
     /// The components of the device model, including its pins (see [`DevicePins`](crate::model::pin::DevicePins)).
     fn create_bundle(position: Position) -> impl Bundle;
     fn device_id() -> &'static str;
 }
 
 /// Spawns the model of a device and returns its entity.
-pub type SpawnDeviceFn = fn(&mut Commands, Position) -> Entity;
+pub type SpawnDeviceFn = Box<dyn Fn(&mut Commands, Position) -> Entity + Send + Sync>;
 
-/// All registered devices, in registration order.
+/// All devices that can be placed, in registration order.
 #[derive(Resource, Default)]
 pub struct DeviceRegistry {
     devices: Vec<(&'static str, SpawnDeviceFn)>,
@@ -36,25 +36,36 @@ impl DeviceRegistry {
             .find(|(device_id, _)| *device_id == id)
             .map(|(_, spawn)| spawn(commands, position))
     }
+
+    pub fn register(
+        &mut self,
+        id: &'static str,
+        spawn: impl Fn(&mut Commands, Position) -> Entity + Send + Sync + 'static,
+    ) {
+        assert!(
+            self.ids().all(|registered| registered != id),
+            "device {id} is registered twice"
+        );
+        self.devices.push((id, Box::new(spawn)));
+    }
 }
 
 pub trait RegisterDevice {
+    /// Registers a device with its own model and view (see [`Device`]).
+    /// Logic chips are registered with [`RegisterChip`](crate::model::chips::RegisterChip) instead.
     fn register_device<T: Device>(&mut self) -> &mut Self;
 }
 
 impl RegisterDevice for App {
     fn register_device<T: Device>(&mut self) -> &mut Self {
         self.world_mut()
-            .get_resource_or_insert_with(DeviceRegistry::default)
-            .devices
-            .push((T::device_id(), spawn_device_model::<T>));
+            .get_resource_or_init::<DeviceRegistry>()
+            .register(T::device_id(), |commands, position| {
+                commands.spawn(T::create_bundle(position)).id()
+            });
 
         self
     }
-}
-
-fn spawn_device_model<T: Device>(commands: &mut Commands, position: Position) -> Entity {
-    commands.spawn(T::create_bundle(position)).id()
 }
 
 /// Marker component for device models.

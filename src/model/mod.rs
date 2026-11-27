@@ -10,6 +10,7 @@
 //! Save files store the type path of every component, so pinning it keeps
 //! save files compatible when types are moved between modules.
 
+pub mod chips;
 pub mod devices;
 pub mod editor;
 pub mod pin;

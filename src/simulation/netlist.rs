@@ -1,0 +1,190 @@
+//! The netlist: the circuit in a form that is fast to simulate.
+//!
+//! Pins connected by wires form a [`Net`], all pins and wires of a net carry the same signal.
+//! Chips are stored with their pins already resolved, so simulating does not need to look
+//! up pins by label.
+//!
+//! The netlist is only rebuilt when the circuit changes (see [`mark_netlist_dirty`]).
+
+use bevy::{ecs::entity::EntityHashMap, prelude::*};
+use moonshine_save::prelude::Loaded;
+
+use crate::model::{
+    chips::{ChipLibrary, ChipLogic},
+    devices::generic_chip::GenericChip,
+    pin::{DevicePins, PinModel, PinOf},
+    wire::{WireEnd, WireStart},
+};
+
+/// Pins connected by wires.
+#[derive(Debug, Default)]
+pub struct Net {
+    /// Output pins that drive the signal of the net.
+    pub drivers: Vec<Entity>,
+    /// Input pins that read the signal of the net.
+    pub readers: Vec<Entity>,
+    /// Wires of the net, they show its signal.
+    pub wires: Vec<Entity>,
+}
+
+/// A chip of the circuit with its pins in the order of its [`ChipDef`](crate::model::chips::ChipDef).
+#[derive(Debug)]
+pub struct ChipInstance {
+    pub logic: ChipLogic,
+    pub inputs: Vec<Entity>,
+    pub outputs: Vec<Entity>,
+}
+
+#[derive(Resource, Debug)]
+pub struct Netlist {
+    pub nets: Vec<Net>,
+    pub chips: Vec<ChipInstance>,
+    /// Set when the circuit changed, the netlist is rebuilt before the next simulation step.
+    pub dirty: bool,
+}
+
+impl Default for Netlist {
+    fn default() -> Self {
+        Self {
+            nets: Vec::new(),
+            chips: Vec::new(),
+            dirty: true,
+        }
+    }
+}
+
+/// Marks the netlist dirty whenever pins, wires or chips are added or removed.
+pub fn mark_netlist_dirty(
+    _: On<Add<(PinOf, WireStart, WireEnd, GenericChip)>>,
+    mut netlist: ResMut<Netlist>,
+) {
+    netlist.dirty = true;
+}
+
+pub fn mark_netlist_dirty_on_remove(
+    _: On<Remove<(PinOf, WireStart, WireEnd, GenericChip)>>,
+    mut netlist: ResMut<Netlist>,
+) {
+    netlist.dirty = true;
+}
+
+pub fn mark_netlist_dirty_on_load(_: On<Loaded>, mut netlist: ResMut<Netlist>) {
+    netlist.dirty = true;
+}
+
+pub fn netlist_is_dirty(netlist: Res<Netlist>) -> bool {
+    netlist.dirty
+}
+
+/// Rebuilds the [`Netlist`] from the model.
+pub fn rebuild_netlist(
+    mut netlist: ResMut<Netlist>,
+    q_pins: Query<(Entity, &PinModel)>,
+    q_wires: Query<(Entity, &WireStart, Option<&WireEnd>)>,
+    q_pin_models: Query<&PinModel>,
+    q_chips: Query<(&GenericChip, &DevicePins)>,
+    chip_library: Res<ChipLibrary>,
+) {
+    // union find over all pins, joined by finished wires
+    let pins: Vec<(Entity, &PinModel)> = q_pins.iter().collect();
+    let index: EntityHashMap<usize> = pins
+        .iter()
+        .enumerate()
+        .map(|(i, (pin, _))| (*pin, i))
+        .collect();
+    let mut sets = DisjointSets::new(pins.len());
+
+    for (_, start, end) in q_wires.iter() {
+        if let (Some(&a), Some(&b)) = (index.get(&start.0), end.and_then(|end| index.get(&end.0))) {
+            sets.union(a, b);
+        }
+    }
+
+    // one net per set
+    let mut net_of_set: EntityHashMap<usize> = EntityHashMap::default();
+    let mut nets: Vec<Net> = Vec::new();
+    let mut net_of_pin = |pin: usize, nets: &mut Vec<Net>| -> usize {
+        let root = pins[sets.find(pin)].0;
+        *net_of_set.entry(root).or_insert_with(|| {
+            nets.push(Net::default());
+            nets.len() - 1
+        })
+    };
+
+    for (i, (pin, model)) in pins.iter().enumerate() {
+        let net = net_of_pin(i, &mut nets);
+        match model.is_output() {
+            true => nets[net].drivers.push(*pin),
+            false => nets[net].readers.push(*pin),
+        }
+    }
+
+    // wires show the signal of the net of their start pin (also while they are being placed)
+    for (wire, start, _) in q_wires.iter() {
+        if let Some(&pin) = index.get(&start.0) {
+            let net = net_of_pin(pin, &mut nets);
+            nets[net].wires.push(wire);
+        }
+    }
+
+    // resolve the pins of every chip in the order of its definition
+    let chips = q_chips
+        .iter()
+        .filter_map(|(chip, device_pins)| {
+            let Some(def) = chip_library.get(&chip.name) else {
+                warn_once!("Unknown chip: {}", chip.name);
+                return None;
+            };
+
+            let resolve = |labels: &[&str]| -> Option<Vec<Entity>> {
+                labels
+                    .iter()
+                    .map(|label| device_pins.find(&q_pin_models, label))
+                    .collect()
+            };
+
+            let (Some(inputs), Some(outputs)) = (resolve(def.inputs), resolve(def.outputs)) else {
+                warn_once!("Chip {} is missing pins", chip.name);
+                return None;
+            };
+
+            Some(ChipInstance {
+                logic: def.logic,
+                inputs,
+                outputs,
+            })
+        })
+        .collect();
+
+    *netlist = Netlist {
+        nets,
+        chips,
+        dirty: false,
+    };
+}
+
+/// Disjoint-set (union-find) with path halving.
+struct DisjointSets {
+    parents: Vec<usize>,
+}
+
+impl DisjointSets {
+    fn new(len: usize) -> Self {
+        Self {
+            parents: (0..len).collect(),
+        }
+    }
+
+    fn find(&mut self, mut i: usize) -> usize {
+        while self.parents[i] != i {
+            self.parents[i] = self.parents[self.parents[i]];
+            i = self.parents[i];
+        }
+        i
+    }
+
+    fn union(&mut self, a: usize, b: usize) {
+        let (a, b) = (self.find(a), self.find(b));
+        self.parents[a] = b;
+    }
+}

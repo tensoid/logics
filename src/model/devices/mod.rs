@@ -1,65 +1,50 @@
 //! Device models.
+//!
+//! Logic chips are defined in the chip library (see [`crate::model::chips`]),
+//! devices with their own behavior and view implement [`Device`](device::Device).
 
-pub mod and_2;
 pub mod binary_io;
 pub mod clock;
-pub mod d_flipflop;
 pub mod device;
 pub mod generic_chip;
-pub mod jk_flipflop;
-pub mod nand_2;
-pub mod not;
-pub mod or_2;
-pub mod t_flipflop;
-pub mod xor_2;
 
 use bevy::prelude::*;
 
-use and_2::And2;
 use binary_io::{BinaryDisplay, BinarySwitch};
 use clock::Clock;
-use d_flipflop::DFlipFlop;
 use device::{DeviceModel, DeviceRegistry, RegisterDevice};
 use generic_chip::GenericChip;
-use jk_flipflop::JKFlipFlop;
-use nand_2::Nand2;
-use not::Not;
-use or_2::Or2;
-use t_flipflop::TFlipFlop;
-use xor_2::Xor2;
 
-use super::{position::Position, rotation::Rotation};
+use super::{
+    chips::{builtin::*, ChipLibrary, RegisterChip},
+    position::Position,
+    rotation::Rotation,
+};
 
 pub struct DeviceModelPlugin;
 
 impl Plugin for DeviceModelPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<DeviceRegistry>()
+            .init_resource::<ChipLibrary>()
             .register_type::<DeviceModel>()
             .register_type::<Position>()
             .register_type::<Rotation>()
             .register_type::<BinarySwitch>()
             .register_type::<BinaryDisplay>()
             .register_type::<GenericChip>()
-            .register_type::<Clock>()
-            .register_type::<And2>()
-            .register_type::<Nand2>()
-            .register_type::<Or2>()
-            .register_type::<Xor2>()
-            .register_type::<Not>()
-            .register_type::<JKFlipFlop>()
-            .register_type::<DFlipFlop>()
-            .register_type::<TFlipFlop>();
+            .register_type::<Clock>();
 
-        app.register_device::<And2>()
-            .register_device::<Nand2>()
-            .register_device::<Or2>()
-            .register_device::<Xor2>()
-            .register_device::<Not>()
+        // registration order is the order in the chip selector
+        app.register_chip(&AND_2)
+            .register_chip(&NAND_2)
+            .register_chip(&OR_2)
+            .register_chip(&XOR_2)
+            .register_chip(&NOT)
             .register_device::<Clock>()
-            .register_device::<JKFlipFlop>()
-            .register_device::<DFlipFlop>()
-            .register_device::<TFlipFlop>()
+            .register_chip(&JK_FF)
+            .register_chip(&D_FF)
+            .register_chip(&T_FF)
             .register_device::<BinaryDisplay>()
             .register_device::<BinarySwitch>();
     }

@@ -20,17 +20,13 @@ impl Signal {
     }
 }
 
-/// The signal on a pin or wire.
-///
-/// Signals pushed during propagation are collected in `next_signals`
-/// and resolved by [`SignalState::apply_signals`].
+/// The signal of a pin or wire in the current and in the previous simulation step.
 #[derive(PartialEq, Clone, Debug, Default, Component, Reflect)]
 #[type_path = "logics"]
 #[reflect(Component, Default)]
 pub struct SignalState {
     previous_signal: Signal,
     signal: Signal,
-    next_signals: Vec<Signal>,
 }
 
 impl SignalState {
@@ -42,46 +38,20 @@ impl SignalState {
         self.signal
     }
 
-    pub fn get_latest_signal(&self) -> Signal {
-        self.next_signals.last().copied().unwrap_or(self.signal)
-    }
-
-    /// Sets the signal immediately. Returns `true` if the signal changed.
-    pub fn set_signal(&mut self, signal: Signal) -> bool {
-        self.next_signals.clear();
-        self.next_signals.push(signal);
-        self.apply_signals()
-    }
-
-    pub fn push_signal(&mut self, signal: Signal) {
-        self.next_signals.push(signal);
-    }
-
-    /// Resolves the pushed signals, different signals result in a conflict.
+    /// Sets the signal, the current signal becomes the previous one.
     /// Returns `true` if the signal changed.
-    pub fn apply_signals(&mut self) -> bool {
-        let Some(&first) = self.next_signals.first() else {
-            return false;
-        };
-
+    pub fn set_signal(&mut self, signal: Signal) -> bool {
         self.previous_signal = self.signal;
-        self.signal = match self.next_signals.iter().all(|&signal| signal == first) {
-            true => first,
-            false => Signal::Conflict,
-        };
-        self.next_signals.clear();
-
+        self.signal = signal;
         self.signal != self.previous_signal
     }
 }
 
-/// Updates a [`SignalState`] while only triggering change detection
-/// when the resolved signal actually changes, so `Changed<SignalState>` can be used to
+/// Sets a [`SignalState`] while only triggering change detection
+/// when the signal actually changes, so `Changed<SignalState>` can be used to
 /// react to signal changes.
 pub trait TrackedSignal {
     fn set_signal_tracked(&mut self, signal: Signal);
-    fn push_signal_untracked(&mut self, signal: Signal);
-    fn apply_signals_tracked(&mut self);
 }
 
 impl TrackedSignal for Mut<'_, SignalState> {
@@ -90,14 +60,36 @@ impl TrackedSignal for Mut<'_, SignalState> {
             self.set_changed();
         }
     }
+}
 
-    fn push_signal_untracked(&mut self, signal: Signal) {
-        self.bypass_change_detection().push_signal(signal);
+/// The signal of a pin in the current and in the previous simulation step,
+/// as seen by the logic of a chip.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PinSignal {
+    pub previous: Signal,
+    pub current: Signal,
+}
+
+impl PinSignal {
+    /// A signal that did not change since the previous step.
+    pub fn steady(signal: Signal) -> Self {
+        Self {
+            previous: signal,
+            current: signal,
+        }
     }
 
-    fn apply_signals_tracked(&mut self) {
-        if self.bypass_change_detection().apply_signals() {
-            self.set_changed();
+    /// Whether the signal changed from low to high in the last step.
+    pub fn rising_edge(self) -> bool {
+        self.previous == Signal::Low && self.current == Signal::High
+    }
+}
+
+impl From<&SignalState> for PinSignal {
+    fn from(state: &SignalState) -> Self {
+        Self {
+            previous: state.get_previous_signal(),
+            current: state.get_signal(),
         }
     }
 }

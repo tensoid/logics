@@ -61,21 +61,6 @@ impl FromWorld for WireEnd {
     }
 }
 
-/// All wires connected to a pin, no matter in which direction.
-pub fn wires_of_pin<'a>(
-    starts: Option<&'a StartOfWires>,
-    ends: Option<&'a EndOfWires>,
-) -> impl Iterator<Item = Entity> + 'a {
-    let starts = starts.map(|s| s.0.as_slice()).unwrap_or_default();
-    let ends = ends.map(|e| e.0.as_slice()).unwrap_or_default();
-    starts.iter().chain(ends).copied()
-}
-
-/// Both pins of a wire. The end is `None` while the wire is being placed.
-pub fn pins_of_wire(start: &WireStart, end: Option<&WireEnd>) -> impl Iterator<Item = Entity> {
-    std::iter::once(start.0).chain(end.map(|end| end.0))
-}
-
 /// A point a wire bends at.
 #[derive(Component, Reflect, Clone, Default)]
 #[type_path = "logics"]

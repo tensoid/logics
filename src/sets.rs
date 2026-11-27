@@ -10,8 +10,9 @@ use bevy_prototype_lyon::plugin::BuildShapes;
 /// Stages of a designer frame.
 ///
 /// In [`Update`] the stages run in this order:
-/// [`Input`](DesignerSet::Input) → [`Edit`](DesignerSet::Edit)
-/// → [`Simulate`](DesignerSet::Simulate) → [`SyncView`](DesignerSet::SyncView).
+/// [`Input`](DesignerSet::Input) → [`Edit`](DesignerSet::Edit) → [`SyncView`](DesignerSet::SyncView).
+///
+/// The simulation runs in [`FixedUpdate`], before [`Update`] (see [`crate::simulation`]).
 ///
 /// [`SyncViewPostTransform`](DesignerSet::SyncViewPostTransform) runs in [`PostUpdate`].
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
@@ -20,8 +21,6 @@ pub enum DesignerSet {
     Input,
     /// Tools and commands that change the model (placing, selecting, dragging, deleting, ...).
     Edit,
-    /// Advance the circuit simulation.
-    Simulate,
     /// Update views from the model.
     SyncView,
     /// Update views that depend on the [`GlobalTransform`] of other views (e.g. wires attached to pins).
@@ -35,13 +34,7 @@ impl Plugin for SetsPlugin {
     fn build(&self, app: &mut App) {
         app.configure_sets(
             Update,
-            (
-                DesignerSet::Input,
-                DesignerSet::Edit,
-                DesignerSet::Simulate,
-                DesignerSet::SyncView,
-            )
-                .chain(),
+            (DesignerSet::Input, DesignerSet::Edit, DesignerSet::SyncView).chain(),
         )
         .configure_sets(
             PostUpdate,

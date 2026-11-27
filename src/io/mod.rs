@@ -26,12 +26,9 @@ pub struct NewFile;
 
 /// The version of the save file format, stored in every save file.
 ///
-/// Increase [`SaveFormat::CURRENT`] whenever the saved data changes in an incompatible way,
-/// so old files can be detected (and migrated) when loading.
-///
-/// Version history:
-/// - (none): uuid based pins and wires, before entity relationships
-/// - 1: pins, wires and joints are entities linked with relationships
+/// Increase [`SaveFormat::CURRENT`] whenever the saved data changes in an incompatible way.
+/// Older formats are not supported, existing save files have to be converted
+/// to the current format when it changes.
 #[derive(Resource, Reflect, Debug, Clone, Copy, PartialEq, Eq)]
 #[type_path = "logics"]
 #[reflect(Resource)]
@@ -40,7 +37,7 @@ pub struct SaveFormat {
 }
 
 impl SaveFormat {
-    pub const CURRENT: Self = Self { version: 1 };
+    pub const CURRENT: Self = Self { version: 2 };
 }
 
 impl Default for SaveFormat {
@@ -212,7 +209,7 @@ pub fn save_world(path: PathBuf) -> SaveWorld {
 fn check_loaded_save_format(_: On<Loaded>, mut save_format: ResMut<SaveFormat>) {
     if *save_format != SaveFormat::CURRENT {
         warn!(
-            "Loaded save file has format version {}, expected {}",
+            "Loaded save file has format version {}, only version {} is supported",
             save_format.version,
             SaveFormat::CURRENT.version
         );

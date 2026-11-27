@@ -1,7 +1,7 @@
 (
   resources: {
     "logics::SaveFormat": (
-      version: 1,
+      version: 2,
     ),
   },
   entities: {
@@ -75,7 +75,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000143),
         "logics::WireJoints": ([
@@ -91,7 +90,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000142),
         "logics::WireJoints": ([
@@ -107,7 +105,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000135),
         "logics::WireModel": (),
@@ -119,7 +116,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000136),
         "logics::WireModel": (),
@@ -142,7 +138,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000156),
         "logics::WireJoints": ([
@@ -158,7 +153,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000151),
         "logics::WireModel": (),
@@ -170,7 +164,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000155),
         "logics::WireJoints": ([
@@ -186,7 +179,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000146),
         "logics::WireModel": (),
@@ -270,7 +262,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000140),
         "logics::WireJoints": ([
@@ -323,7 +314,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000149),
         "logics::WireJoints": ([
@@ -339,7 +329,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000152),
         "logics::WireModel": (),
@@ -351,7 +340,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000139),
         "logics::WireJoints": ([
@@ -388,7 +376,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000145),
         "logics::WireJoints": ([
@@ -430,7 +417,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000148),
         "logics::WireJoints": ([
@@ -530,7 +516,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000160),
         "logics::WireJoints": ([
@@ -546,7 +531,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000163),
         "logics::WireModel": (),
@@ -558,7 +542,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000159),
         "logics::WireJoints": ([
@@ -574,7 +557,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000162),
         "logics::WireModel": (),
@@ -700,7 +682,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000173),
         "logics::WireJoints": ([
@@ -716,7 +697,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000172),
         "logics::WireJoints": ([
@@ -732,7 +712,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000175),
         "logics::WireModel": (),
@@ -744,7 +723,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000176),
         "logics::WireModel": (),
@@ -874,7 +852,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000188),
         "logics::WireModel": (),
@@ -886,7 +863,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000179),
         "logics::WireModel": (),
@@ -898,7 +874,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000170),
         "logics::WireJoints": ([
@@ -914,7 +889,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000166),
         "logics::WireJoints": ([
@@ -930,7 +904,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000190),
         "logics::WireJoints": ([
@@ -994,7 +967,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000185),
         "logics::WireJoints": ([
@@ -1032,7 +1004,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000194),
         "logics::WireJoints": ([
@@ -1048,7 +1019,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000187),
         "logics::WireJoints": ([
@@ -1101,7 +1071,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000184),
         "logics::WireJoints": ([
@@ -1294,7 +1263,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000178),
         "logics::WireJoints": ([
@@ -1312,7 +1280,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000169),
         "logics::WireJoints": ([
@@ -1330,7 +1297,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000181),
         "logics::WireJoints": ([
@@ -1346,7 +1312,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000182),
         "logics::WireJoints": ([
@@ -1362,7 +1327,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000195),
         "logics::WireJoints": ([
@@ -1389,7 +1353,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000196),
         "logics::WireJoints": ([
@@ -1405,7 +1368,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000167),
         "logics::WireJoints": ([
@@ -1421,7 +1383,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::WireEnd": (4294000191),
         "logics::WireJoints": ([
@@ -1449,7 +1410,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000007,
@@ -1467,7 +1427,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000008,
@@ -1488,7 +1447,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1505,7 +1463,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1519,7 +1476,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000015,
@@ -1537,7 +1493,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000013,
@@ -1558,7 +1513,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1575,7 +1529,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1589,7 +1542,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000091,
@@ -1610,7 +1562,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1627,7 +1578,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1641,7 +1591,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000030,
@@ -1661,7 +1610,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1678,7 +1626,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1692,7 +1639,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000125,
@@ -1712,7 +1658,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1729,7 +1674,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1743,7 +1687,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000024,
@@ -1763,7 +1706,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1780,7 +1722,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1794,7 +1735,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000090,
@@ -1811,7 +1751,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000012,
@@ -1832,7 +1771,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1849,7 +1787,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1863,7 +1800,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000034,
@@ -1881,7 +1817,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000048,
@@ -1902,7 +1837,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1919,7 +1853,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1933,7 +1866,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000082,
@@ -1953,7 +1885,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1970,7 +1901,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -1984,7 +1914,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000078,
@@ -2002,7 +1931,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000060,
@@ -2023,7 +1951,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2040,7 +1967,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2054,7 +1980,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000129,
@@ -2074,7 +1999,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2091,7 +2015,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2105,7 +2028,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000130,
@@ -2125,7 +2047,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2142,7 +2063,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2156,7 +2076,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000081,
@@ -2176,7 +2095,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2193,7 +2111,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2207,7 +2124,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000079,
@@ -2228,7 +2144,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2245,7 +2160,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2259,7 +2173,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000127,
@@ -2279,7 +2192,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2296,7 +2208,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2310,7 +2221,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000046,
@@ -2331,7 +2241,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2348,7 +2257,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2362,7 +2270,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000131,
@@ -2382,7 +2289,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2399,7 +2305,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2413,7 +2318,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000126,
@@ -2433,7 +2337,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2450,7 +2353,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2464,7 +2366,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000123,
@@ -2482,7 +2383,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
         "logics::StartOfWires": ([
           4294000061,
@@ -2503,7 +2403,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2520,7 +2419,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),
@@ -2537,7 +2435,6 @@
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
-          next_signals: [],
         ),
       },
     ),

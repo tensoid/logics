@@ -1,0 +1,91 @@
+//! The chip library: definitions of all chips that can be placed as a [`GenericChip`].
+//!
+//! A chip is fully described by its [`ChipDef`]: its id, the labels of its input and output pins
+//! and a pure logic function. Adding a chip only means adding a definition,
+//! see [`builtin`] for the builtin chips.
+
+pub mod builtin;
+
+use bevy::{platform::collections::HashMap, prelude::*};
+
+use crate::model::{
+    devices::{device::DeviceRegistry, generic_chip::GenericChip},
+    pin::{DevicePins, PinModel},
+    position::Position,
+    signal::{PinSignal, Signal},
+};
+
+/// Computes the outputs of a chip from its inputs.
+///
+/// `inputs` are in the order of [`ChipDef::inputs`], `outputs` in the order of [`ChipDef::outputs`].
+/// `outputs` contains the current output signals, outputs that are not written keep their signal
+/// (e.g. a flip-flop without a clock edge).
+pub type ChipLogic = fn(inputs: &[PinSignal], outputs: &mut [Signal]);
+
+/// The definition of a chip.
+#[derive(Debug)]
+pub struct ChipDef {
+    /// Unique id, also shown as label on the chip and stored in [`GenericChip::name`].
+    pub id: &'static str,
+    /// Labels of the input pins, in the order they are passed to [`ChipDef::logic`].
+    pub inputs: &'static [&'static str],
+    /// Labels of the output pins, in the order they are passed to [`ChipDef::logic`].
+    pub outputs: &'static [&'static str],
+    pub logic: ChipLogic,
+}
+
+impl ChipDef {
+    /// Spawns the model of this chip with all of its pins.
+    pub fn spawn(&'static self, commands: &mut Commands, position: Position) -> Entity {
+        let pins: Vec<PinModel> = self
+            .inputs
+            .iter()
+            .map(|&label| PinModel::input(label))
+            .chain(self.outputs.iter().map(|&label| PinModel::output(label)))
+            .collect();
+
+        commands
+            .spawn((
+                GenericChip::new(self.id),
+                position,
+                DevicePins::spawn(SpawnIter(pins.into_iter())),
+            ))
+            .id()
+    }
+}
+
+/// All registered chips by id.
+#[derive(Resource, Default)]
+pub struct ChipLibrary {
+    chips: HashMap<&'static str, &'static ChipDef>,
+}
+
+impl ChipLibrary {
+    pub fn get(&self, id: &str) -> Option<&'static ChipDef> {
+        self.chips.get(id).copied()
+    }
+}
+
+pub trait RegisterChip {
+    /// Adds a chip to the [`ChipLibrary`] and makes it spawnable as a device.
+    fn register_chip(&mut self, chip: &'static ChipDef) -> &mut Self;
+}
+
+impl RegisterChip for App {
+    fn register_chip(&mut self, chip: &'static ChipDef) -> &mut Self {
+        let previous = self
+            .world_mut()
+            .get_resource_or_init::<ChipLibrary>()
+            .chips
+            .insert(chip.id, chip);
+        assert!(previous.is_none(), "chip {} is registered twice", chip.id);
+
+        self.world_mut()
+            .get_resource_or_init::<DeviceRegistry>()
+            .register(chip.id, move |commands, position| {
+                chip.spawn(commands, position)
+            });
+
+        self
+    }
+}
