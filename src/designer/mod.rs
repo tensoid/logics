@@ -63,5 +63,6 @@ impl Plugin for DesignerPlugin {
             );
 
         init_render_settings(app);
+        shape_path::add_shape_systems(app);
     }
 }
