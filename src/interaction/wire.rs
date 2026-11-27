@@ -1,16 +1,20 @@
-//! Wire placement tool.
+//! Wire placement tool, active in [`ToolState::PlacingWire`].
+//!
+//! The wire that is being placed is the one with a [`WireDragPoint`].
 
 use bevy::prelude::*;
 
 use crate::{
-    get_cursor, get_cursor_mut,
-    interaction::cursor::{Cursor, CursorState},
+    interaction::{
+        pointer::{CursorWorldPosition, PointerHits, PointerTarget},
+        tool::ToolState,
+    },
     model::{
         editor::{Selected, WireDragPoint},
         position::Position,
         wire::{JointOf, WireEnd, WireJointModel, WireJoints, WireModel, WireStart},
     },
-    view::{bounding_box::BoundingBox, pin::PinView, wire::WireGeometry},
+    view::wire::WireGeometry,
 };
 
 /// Creates observers when a wire is spawned
@@ -46,67 +50,54 @@ fn on_deselect_wire(
     }
 }
 
-#[allow(clippy::too_many_arguments, clippy::type_complexity)]
-pub fn create_wire(
-    input: Res<ButtonInput<MouseButton>>,
-    q_pins: Query<(&BoundingBox, &PinView)>,
-    mut q_cursor: Query<(&mut Cursor, &Transform), With<Cursor>>,
+/// Spawns a new wire starting at `pin`, that is placed by [`ToolState::PlacingWire`].
+pub fn start_wire(commands: &mut Commands, pin: Entity, cursor: Vec2) {
+    commands.spawn((WireModel, WireStart(pin), WireDragPoint(cursor)));
+}
+
+/// Clicking a pin finishes the wire, clicking anywhere else on the board adds a joint.
+pub fn handle_placing_wire_press(
+    pointer: PointerHits,
+    q_placed_wire: Query<(Entity, &WireStart, &WireDragPoint)>,
+    mut next_tool: ResMut<NextState<ToolState>>,
     mut commands: Commands,
 ) {
-    let (mut cursor, cursor_transform) = get_cursor_mut!(q_cursor);
-
-    if !input.just_pressed(MouseButton::Left) {
+    let Ok((wire, start, drag_point)) = q_placed_wire.single() else {
+        next_tool.set(ToolState::Idle);
         return;
-    }
+    };
 
-    if cursor.state != CursorState::Idle {
-        return;
-    }
-
-    if cursor.just_finished_wire {
-        return;
-    }
-
-    for (bbox, pin_view) in q_pins.iter() {
-        if !bbox.point_in_bbox(cursor_transform.translation.truncate()) {
-            continue;
+    match pointer.target() {
+        PointerTarget::Ui => {}
+        PointerTarget::Pin(pin) if pin == start.0 => {}
+        PointerTarget::Pin(pin) => {
+            commands
+                .entity(wire)
+                .insert(WireEnd(pin))
+                .remove::<WireDragPoint>();
+            next_tool.set(ToolState::Idle);
         }
-
-        // cursor is on pin
-        let wire = commands
-            .spawn((
-                WireModel,
-                WireStart(pin_view.0),
-                WireDragPoint(cursor_transform.translation.truncate()),
-            ))
-            .id();
-
-        cursor.state = CursorState::DraggingWire(wire);
-        return;
+        _ => {
+            commands.spawn((WireJointModel, Position(drag_point.0), JointOf(wire)));
+        }
     }
 }
 
 ///HACK: terrible, but only temporary until grid snapping is implemented
+/// Moves the end of the placed wire to the cursor.
+/// While holding shift the last segment is kept horizontal or vertical.
 pub fn update_wire_drag_point(
-    q_cursor: Query<(&Cursor, &Transform)>,
-    mut q_drag_points: Query<&mut WireDragPoint>,
+    cursor: Res<CursorWorldPosition>,
+    mut q_placed_wire: Query<(Entity, &mut WireDragPoint)>,
     input: Res<ButtonInput<KeyCode>>,
     wire_geometry: WireGeometry,
 ) {
-    let (cursor, cursor_transform) = get_cursor!(q_cursor);
-    let cursor_position = cursor_transform.translation.truncate();
-
-    let CursorState::DraggingWire(wire) = cursor.state else {
+    let Ok((wire, mut drag_point)) = q_placed_wire.single_mut() else {
         return;
     };
 
-    let Ok(mut drag_point) = q_drag_points.get_mut(wire) else {
-        return;
-    };
-
-    //straight wire when holding shift
     if !input.pressed(KeyCode::ShiftLeft) {
-        drag_point.0 = cursor_position;
+        drag_point.0 = cursor.0;
         return;
     }
 
@@ -118,9 +109,9 @@ pub fn update_wire_drag_point(
         return;
     };
 
-    let delta = (last_point - cursor_position).abs();
+    let delta = (last_point - cursor.0).abs();
 
-    let mut new_point = cursor_position;
+    let mut new_point = cursor.0;
     if delta.x > delta.y {
         new_point.y = last_point.y;
     } else {
@@ -130,67 +121,16 @@ pub fn update_wire_drag_point(
     drag_point.0 = new_point;
 }
 
-pub fn cancel_wire_placement(
-    input: Res<ButtonInput<KeyCode>>,
-    mut q_cursor: Query<&mut Cursor>,
-    mut commands: Commands,
-) {
-    let mut cursor = get_cursor_mut!(q_cursor);
-
-    if !input.just_pressed(KeyCode::Escape) {
-        return;
-    }
-
-    if let CursorState::DraggingWire(wire_entity) = cursor.state {
-        cursor.state = CursorState::Idle;
-        commands.entity(wire_entity).try_despawn();
-    }
+pub fn cancel_wire_placement(mut next_tool: ResMut<NextState<ToolState>>) {
+    next_tool.set(ToolState::Idle);
 }
 
-pub fn finish_wire_placement(
-    input: Res<ButtonInput<MouseButton>>,
-    q_pins: Query<(&BoundingBox, &PinView)>,
-    mut q_cursor: Query<(&mut Cursor, &Transform), With<Cursor>>,
+/// Despawns the placed wire if placing it was not finished.
+pub fn end_wire_placement(
+    q_placed_wire: Query<Entity, (With<WireModel>, With<WireDragPoint>)>,
     mut commands: Commands,
 ) {
-    let (mut cursor, cursor_transform) = get_cursor_mut!(q_cursor);
-
-    if !input.just_pressed(MouseButton::Left) {
-        return;
-    }
-
-    let CursorState::DraggingWire(wire_entity) = cursor.state else {
-        return;
-    };
-
-    for (bbox, pin_view) in q_pins.iter() {
-        if bbox.point_in_bbox(cursor_transform.translation.truncate()) {
-            commands
-                .entity(wire_entity)
-                .insert(WireEnd(pin_view.0))
-                .remove::<WireDragPoint>();
-            cursor.state = CursorState::Idle;
-            cursor.just_finished_wire = true;
-            return;
-        }
-    }
-}
-
-pub fn create_wire_joint(
-    input: Res<ButtonInput<MouseButton>>,
-    q_cursor: Query<&Cursor>,
-    q_drag_points: Query<&WireDragPoint, With<WireModel>>,
-    mut commands: Commands,
-) {
-    let cursor = get_cursor!(q_cursor);
-
-    if !input.just_pressed(MouseButton::Left) {
-        return;
-    }
-
-    if let CursorState::DraggingWire(wire_entity) = cursor.state {
-        if let Ok(drag_point) = q_drag_points.get(wire_entity) {
-            commands.spawn((WireJointModel, Position(drag_point.0), JointOf(wire_entity)));
-        }
+    for wire in q_placed_wire.iter() {
+        commands.entity(wire).try_despawn();
     }
 }

@@ -43,7 +43,7 @@ impl WireViewBundle {
                 .build(),
             transform: Transform::from_xyz(0.0, 0.0, 0.005),
             wire_view: WireView,
-            bounding_box: BoundingBox::wire_new(Vec::new(), render_settings.wire_line_width, true),
+            bounding_box: BoundingBox::wire(),
         }
     }
 }
@@ -151,9 +151,7 @@ pub fn update_wire_bbox(
             continue;
         };
 
-        if let BoundingShape::Wire(wire_shape) = &mut wire_bbox.bounding_shape {
-            wire_shape.points = points;
-        }
+        wire_bbox.bounding_shape = BoundingShape::Wire(points);
     }
 }
 

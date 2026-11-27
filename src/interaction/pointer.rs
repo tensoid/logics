@@ -1,0 +1,136 @@
+//! What the mouse pointer is pointing at.
+//!
+//! Hit testing is done by bevy's picking backends (mesh, sprite and UI picking).
+//! [`PointerHits`] translates the hovered view entity into the model it belongs to.
+
+use bevy::{
+    ecs::system::SystemParam,
+    picking::{
+        events::{PointerOut, PointerOver},
+        hover::HoverMap,
+        pointer::PointerId,
+    },
+    prelude::*,
+    window::PrimaryWindow,
+};
+use bevy_prototype_lyon::prelude::*;
+use moonshine_view::prelude::*;
+
+use crate::{
+    model::wire::WireModel,
+    view::{
+        binary_io::BinarySwitchButton, device::DeviceViewKind, pin::PinView,
+        render_settings::CircuitBoardRenderingSettings,
+    },
+};
+
+/// The position of the mouse cursor in world space.
+/// Keeps the last position when the cursor leaves the window.
+#[derive(Resource, Default, Debug, Clone, Copy)]
+pub struct CursorWorldPosition(pub Vec2);
+
+pub fn update_cursor_world_position(
+    window: Single<&Window, With<PrimaryWindow>>,
+    camera: Single<(&Camera, &GlobalTransform)>,
+    mut cursor_position: ResMut<CursorWorldPosition>,
+) {
+    let (camera, camera_transform) = *camera;
+
+    if let Some(position) = window
+        .cursor_position()
+        .and_then(|position| camera.viewport_to_world_2d(camera_transform, position).ok())
+    {
+        cursor_position.0 = position;
+    }
+}
+
+/// The model the pointer is pointing at.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PointerTarget {
+    /// Nothing, only the empty board.
+    Nothing,
+    /// A UI element, the board is covered.
+    Ui,
+    /// A pin model.
+    Pin(Entity),
+    /// The toggle button of the binary switch device model.
+    SwitchButton(Entity),
+    /// A device model.
+    Device(Entity),
+    /// A wire model.
+    Wire(Entity),
+}
+
+/// Finds the [`PointerTarget`] of the mouse pointer.
+#[derive(SystemParam)]
+pub struct PointerHits<'w, 's> {
+    hover_map: Res<'w, HoverMap>,
+    parents: Query<'w, 's, &'static ChildOf>,
+    ui_nodes: Query<'w, 's, (), With<Node>>,
+    pin_views: Query<'w, 's, &'static PinView>,
+    switch_buttons: Query<'w, 's, (), With<BinarySwitchButton>>,
+    device_views: Query<'w, 's, &'static View<DeviceViewKind>>,
+    wire_views: Query<'w, 's, &'static View<WireModel>>,
+}
+
+impl PointerHits<'_, '_> {
+    pub fn target(&self) -> PointerTarget {
+        // the hovered entity closest to the camera
+        let Some(hovered) = self.hover_map.get(&PointerId::Mouse).and_then(|hits| {
+            hits.iter()
+                .min_by(|(_, a), (_, b)| a.depth.total_cmp(&b.depth))
+                .map(|(entity, _)| *entity)
+        }) else {
+            return PointerTarget::Nothing;
+        };
+
+        // the hovered entity is usually a part of a view (e.g. the body of a chip),
+        // so walk up the hierarchy until something is found
+        let mut is_switch_button = false;
+        for entity in std::iter::once(hovered).chain(self.parents.iter_ancestors(hovered)) {
+            if self.ui_nodes.contains(entity) {
+                return PointerTarget::Ui;
+            }
+            if let Ok(pin_view) = self.pin_views.get(entity) {
+                return PointerTarget::Pin(pin_view.0);
+            }
+            if self.switch_buttons.contains(entity) {
+                is_switch_button = true;
+            }
+            if let Ok(view) = self.device_views.get(entity) {
+                let device = view.viewable().entity();
+                return match is_switch_button {
+                    true => PointerTarget::SwitchButton(device),
+                    false => PointerTarget::Device(device),
+                };
+            }
+            if let Ok(view) = self.wire_views.get(entity) {
+                return PointerTarget::Wire(view.viewable().entity());
+            }
+        }
+
+        PointerTarget::Nothing
+    }
+}
+
+/// Highlights a pin while the pointer is over it.
+pub fn highlight_hovered_pin(
+    event: On<PointerOver>,
+    mut q_pins: Query<&mut Shape, With<PinView>>,
+    render_settings: Res<CircuitBoardRenderingSettings>,
+) {
+    if let Ok(mut shape) = q_pins.get_mut(event.entity) {
+        shape.fill = Some(Fill::color(render_settings.hovered_pin_color));
+    }
+}
+
+/// Removes the highlight of a pin when the pointer leaves it.
+pub fn unhighlight_hovered_pin(
+    event: On<PointerOut>,
+    mut q_pins: Query<&mut Shape, With<PinView>>,
+    render_settings: Res<CircuitBoardRenderingSettings>,
+) {
+    if let Ok(mut shape) = q_pins.get_mut(event.entity) {
+        shape.fill = Some(Fill::color(render_settings.pin_color));
+    }
+}

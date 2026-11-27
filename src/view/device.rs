@@ -24,11 +24,7 @@ impl DeviceViewBundle {
     pub fn new(position: Position, rotation: Rotation, extents: Vec2) -> Self {
         Self {
             device_view: DeviceView,
-            bounding_box: BoundingBox::rect_with_offset(
-                extents / Vec2::new(2.0, 2.0),
-                Vec2::ZERO,
-                true,
-            ),
+            bounding_box: BoundingBox::rect(extents / 2.0),
             transform: Transform {
                 translation: position.to_translation(0.0),
                 rotation: Quat::from_rotation_z(rotation.0),

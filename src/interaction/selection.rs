@@ -6,8 +6,10 @@ use moonshine_view::prelude::*;
 use std::f32::consts::FRAC_PI_2;
 
 use crate::{
-    get_cursor, get_cursor_mut,
-    interaction::cursor::{Cursor, CursorState, IsCursorCaptured},
+    interaction::{
+        pointer::{CursorWorldPosition, PointerHits, PointerTarget},
+        tool::ToolState,
+    },
     model::{
         devices::device::DeviceModel,
         editor::{Dragged, Selected},
@@ -24,8 +26,11 @@ use crate::{
     },
 };
 
+/// The rectangle drawn while box selecting, starting at `start`.
 #[derive(Component)]
-pub struct SelectionBox;
+pub struct SelectionBox {
+    start: Vec2,
+}
 
 //TODO: fix after bounding box on model by checking for either selectable bounding box or selectable component
 #[allow(clippy::type_complexity)]
@@ -38,33 +43,97 @@ pub fn select_all(
     }
 }
 
-pub fn spawn_selection_box(
-    input: Res<ButtonInput<MouseButton>>,
-    mut q_cursor: Query<(&mut Cursor, &Transform)>,
-    q_bboxes: Query<&BoundingBox>,
-    mut commands: Commands,
-    render_settings: Res<CircuitBoardRenderingSettings>,
+/// Selects a clicked model. With `toggle` (ctrl) the selection of the model is toggled,
+/// otherwise only the clicked model stays selected, unless it was already selected.
+///
+/// Returns the selected models after the click.
+pub fn click_select(
+    commands: &mut Commands,
+    q_selected: &Query<Entity, With<Selected>>,
+    clicked: Entity,
+    toggle: bool,
+) -> Vec<Entity> {
+    let mut selected: Vec<Entity> = q_selected.iter().collect();
+    let is_selected = selected.contains(&clicked);
+
+    if toggle && is_selected {
+        commands.entity(clicked).remove::<Selected>();
+        selected.retain(|&entity| entity != clicked);
+    } else if toggle {
+        commands.entity(clicked).insert(Selected);
+        selected.push(clicked);
+    } else if !is_selected {
+        for &entity in selected.iter() {
+            commands.entity(entity).remove::<Selected>();
+        }
+        commands.entity(clicked).insert(Selected);
+        selected = vec![clicked];
+    }
+
+    selected
+}
+
+/// Starts dragging the given models, keeping their offset to the cursor.
+pub fn start_drag(
+    commands: &mut Commands,
+    models: &[Entity],
+    q_positions: &Query<&Position>,
+    cursor: Vec2,
 ) {
-    let (mut cursor, cursor_transform) = get_cursor_mut!(q_cursor);
-    let cursor_position = cursor_transform.translation.truncate();
-    if cursor.state != CursorState::Idle {
+    for &model in models {
+        // only models with a position can be dragged (devices and wire joints)
+        if let Ok(position) = q_positions.get(model) {
+            commands.entity(model).insert(Dragged {
+                cursor_offset: Position(position.0 - cursor),
+            });
+        }
+    }
+}
+
+/// Moves the dragged models with the cursor.
+pub fn drag(cursor: Res<CursorWorldPosition>, mut q_dragged: Query<(&mut Position, &Dragged)>) {
+    for (mut position, dragged) in q_dragged.iter_mut() {
+        position.0 = cursor.0 + dragged.cursor_offset.0;
+    }
+}
+
+/// Stops dragging when the mouse button is released.
+/// Models dropped onto the UI (e.g. back into the chip selector) are deleted.
+pub fn release_drag(
+    mouse: Res<ButtonInput<MouseButton>>,
+    pointer: PointerHits,
+    q_dragged: Query<Entity, With<Dragged>>,
+    mut next_tool: ResMut<NextState<ToolState>>,
+    mut commands: Commands,
+) {
+    if mouse.pressed(MouseButton::Left) {
         return;
     }
 
-    if !input.just_pressed(MouseButton::Left) {
-        return;
+    if pointer.target() == PointerTarget::Ui {
+        for entity in q_dragged.iter() {
+            commands.entity(entity).try_despawn();
+        }
     }
 
-    if q_bboxes
-        .iter()
-        .any(|bbox| bbox.selectable && bbox.point_in_bbox(cursor_position))
-    {
-        return;
-    }
+    next_tool.set(ToolState::Idle);
+}
 
-    //TODO: bundle
+/// Removes [`Dragged`] from all models when dragging ends.
+pub fn end_drag(q_dragged: Query<Entity, With<Dragged>>, mut commands: Commands) {
+    for entity in q_dragged.iter() {
+        commands.entity(entity).try_remove::<Dragged>();
+    }
+}
+
+/// Spawns the selection box at the cursor.
+pub fn start_box_selection(
+    commands: &mut Commands,
+    render_settings: &CircuitBoardRenderingSettings,
+    cursor: Vec2,
+) {
     commands.spawn((
-        SelectionBox,
+        SelectionBox { start: cursor },
         ShapeBuilder::with(&shapes::Rectangle {
             extents: Vec2::ZERO,
             origin: RectangleOrigin::BottomLeft,
@@ -76,234 +145,80 @@ pub fn spawn_selection_box(
             render_settings.selection_box_stroke_width,
         ))
         .build(),
-        Transform::from_xyz(cursor_position.x, cursor_position.y, 2.0),
+        Transform::from_translation(cursor.extend(2.0)),
+        Pickable::IGNORE,
     ));
-
-    cursor.state = CursorState::Selecting;
 }
 
-//TODO: split into smaller functions
-pub fn update_selection_box(
-    mut q_selection_box: Query<(&mut Shape, &Transform, Entity), With<SelectionBox>>,
-    mut q_cursor: Query<(&mut Cursor, &Transform)>,
-    input: Res<ButtonInput<MouseButton>>,
-    mut commands: Commands,
-    q_device_views: Query<(&View<DeviceViewKind>, &BoundingBox), With<DeviceView>>,
-    q_selected: Query<(), With<Selected>>,
-    q_wires: Query<(&View<WireModel>, &BoundingBox), With<WireView>>,
-) {
-    let (mut cursor, cursor_transform) = get_cursor_mut!(q_cursor);
-    let cursor_position = cursor_transform.translation.truncate();
-
-    let Ok((mut shape, selection_box_transform, selection_box_entity)) =
-        q_selection_box.single_mut()
-    else {
-        return;
-    };
-
-    let selection_box_position = selection_box_transform.translation.truncate();
-
-    // despawn selection box
-    if input.just_released(MouseButton::Left) {
-        commands.entity(selection_box_entity).despawn();
-        cursor.state = CursorState::Idle;
-        return;
-    }
-
-    let selection_box_bbox = &BoundingBox {
-        bounding_shape: BoundingShape::Aabb(Aabb2d::new(
-            Vec2::new(
-                (cursor_position.x + selection_box_position.x) / 2.0,
-                (cursor_position.y + selection_box_position.y) / 2.0,
-            ),
-            ((cursor_position - selection_box_position) / Vec2::splat(2.0)).abs(),
-        )),
-        selectable: false,
-        offset: Vec2::ZERO,
-    };
-
-    // update selected entities
-    for (view, bbox) in q_device_views.iter() {
-        if !bbox.selectable {
-            continue;
-        }
-
-        let model_entity = view.viewable().entity();
-        let intersects = bbox.intersects(selection_box_bbox);
-        let is_selected = q_selected.get(model_entity).is_ok();
-
-        if intersects && !is_selected {
-            commands.entity(model_entity).insert(Selected);
-        } else if !intersects && is_selected {
-            commands.entity(model_entity).remove::<Selected>();
-        }
-    }
-
-    //TODO: fix this jank ^
-    for (view, bbox) in q_wires.iter() {
-        if !bbox.selectable {
-            continue;
-        }
-
-        let model_entity = view.viewable().entity();
-        let intersects = bbox.intersects(selection_box_bbox);
-        let is_selected = q_selected.get(model_entity).is_ok();
-
-        if intersects && !is_selected {
-            commands.entity(model_entity).insert(Selected);
-        } else if !intersects && is_selected {
-            commands.entity(model_entity).remove::<Selected>();
-        }
-    }
-
-    // update selection box visual
-    shape.path = build_path(&shapes::Rectangle {
-        extents: cursor_position - selection_box_position,
-        origin: RectangleOrigin::BottomLeft,
-        ..default()
-    });
-}
-
+/// Resizes the selection box to the cursor and selects everything inside of it.
 #[allow(clippy::type_complexity)]
-pub fn select_single(
-    q_cursor: Query<(&Cursor, &Transform)>,
-    mouse_input: Res<ButtonInput<MouseButton>>,
-    key_input: Res<ButtonInput<KeyCode>>,
+pub fn update_selection_box(
+    cursor: Res<CursorWorldPosition>,
+    mut q_selection_box: Query<(&mut Shape, &SelectionBox)>,
+    q_device_views: Query<(&View<DeviceViewKind>, &BoundingBox), With<DeviceView>>,
+    q_wire_views: Query<(&View<WireModel>, &BoundingBox), With<WireView>>,
+    q_selected: Query<(), With<Selected>>,
     mut commands: Commands,
-    q_device_views: Query<(&View<DeviceViewKind>, &BoundingBox)>,
-    q_wire_views: Query<(&View<WireModel>, &BoundingBox)>,
-    q_selected: Query<(Entity, &Position), (With<Selected>, Without<Dragged>)>,
 ) {
-    if !mouse_input.just_pressed(MouseButton::Left) {
+    let Ok((mut shape, selection_box)) = q_selection_box.single_mut() else {
         return;
-    }
+    };
 
-    let (cursor, cursor_transform) = get_cursor!(q_cursor);
-    let cursor_position = cursor_transform.translation.truncate();
+    let start = selection_box.start;
+    let end = cursor.0;
 
-    if cursor.state != CursorState::Idle {
-        return;
-    }
+    let selection_rect = Aabb2d::new((start + end) / 2.0, ((end - start) / 2.0).abs());
 
-    let hovered = q_device_views
+    let models = q_device_views
         .iter()
         .map(|(view, bbox)| (view.viewable().entity(), bbox))
         .chain(
             q_wire_views
                 .iter()
                 .map(|(view, bbox)| (view.viewable().entity(), bbox)),
-        )
-        .find(|(_, bbox)| bbox.selectable && bbox.point_in_bbox(cursor_position))
-        .map(|(e, _)| e);
+        );
 
-    let Some(hovered_entity) = hovered else {
-        return;
-    };
+    for (model, bbox) in models {
+        let intersects = bbox.intersects(&selection_rect);
+        let is_selected = q_selected.contains(model);
 
-    let is_hovered_device_selected = q_selected.get(hovered_entity).is_ok();
-    let ctrl_clicked = key_input.pressed(KeyCode::ControlLeft);
-
-    // toggle selection with ctrl left-click
-    if ctrl_clicked {
-        if is_hovered_device_selected {
-            commands.entity(hovered_entity).remove::<Selected>();
-        } else {
-            commands.entity(hovered_entity).insert(Selected);
+        if intersects && !is_selected {
+            commands.entity(model).insert(Selected);
+        } else if !intersects && is_selected {
+            commands.entity(model).remove::<Selected>();
         }
-
-        return;
     }
 
-    // normal left-click
-    if !is_hovered_device_selected {
-        q_selected.iter().for_each(|(e, _)| {
-            commands.entity(e).remove::<Selected>();
-        });
+    shape.path = build_path(&shapes::Rectangle {
+        extents: end - start,
+        origin: RectangleOrigin::BottomLeft,
+        ..default()
+    });
+}
 
-        commands.entity(hovered_entity).insert(Selected);
+/// Stops box selecting when the mouse button is released.
+pub fn release_box_selection(
+    mouse: Res<ButtonInput<MouseButton>>,
+    mut next_tool: ResMut<NextState<ToolState>>,
+) {
+    if !mouse.pressed(MouseButton::Left) {
+        next_tool.set(ToolState::Idle);
     }
 }
 
-#[allow(clippy::type_complexity)]
-pub fn start_drag(
-    mut q_cursor: Query<(&mut Cursor, Entity, &Transform)>,
-    input: Res<ButtonInput<MouseButton>>,
+/// Despawns the selection box when box selecting ends.
+pub fn end_box_selection(
+    q_selection_box: Query<Entity, With<SelectionBox>>,
     mut commands: Commands,
-    q_device_views: Query<(&View<DeviceViewKind>, &BoundingBox), With<DeviceView>>,
-    q_selected: Query<(Entity, &Position), (With<Selected>, Without<Dragged>)>,
 ) {
-    let (mut cursor, _, cursor_transform) = get_cursor_mut!(q_cursor);
-    let cursor_position = cursor_transform.translation.truncate();
-
-    // check if drag is started
-    if !input.just_pressed(MouseButton::Left) {
-        return;
-    }
-
-    if cursor.state != CursorState::Idle {
-        return;
-    }
-
-    if !q_device_views
-        .iter()
-        .any(|(_, bbox)| bbox.selectable && bbox.point_in_bbox(cursor_position))
-    {
-        return;
-    }
-
-    // add Dragged component to selected entities
-    for (selected_entity, position) in q_selected.iter() {
-        let cursor_offset = position.0 - cursor_transform.translation.truncate();
-        commands.entity(selected_entity).insert(Dragged {
-            cursor_offset: Position(cursor_offset),
-        });
-    }
-
-    cursor.state = CursorState::Dragging;
-}
-
-pub fn release_drag(
-    cursor_captured: Res<IsCursorCaptured>,
-    mut commands: Commands,
-    input: Res<ButtonInput<MouseButton>>,
-    mut q_cursor: Query<(&mut Cursor, Entity, &Transform)>,
-    q_dragged_board_entities: Query<(Entity, &Position, &Dragged)>,
-) {
-    let (mut cursor, _, _) = get_cursor_mut!(q_cursor);
-
-    if !input.just_released(MouseButton::Left) || cursor.state != CursorState::Dragging {
-        return;
-    }
-
-    if cursor_captured.0 {
-        q_dragged_board_entities.iter().for_each(|(e, _, _)| {
-            commands.entity(e).despawn();
-        });
-    } else {
-        q_dragged_board_entities.iter().for_each(|(e, _, _)| {
-            commands.entity(e).remove::<Dragged>();
-        });
-    }
-
-    cursor.state = CursorState::Idle;
-}
-
-#[allow(clippy::type_complexity)]
-pub fn update_dragged_entities_position(
-    mut q_cursor: Query<&Transform, With<Cursor>>,
-    mut q_dragged_board_entities: Query<(Entity, &mut Position, &Dragged)>,
-) {
-    let cursor_transform = get_cursor_mut!(q_cursor);
-
-    // update positions
-    for (_, mut position, dragged) in q_dragged_board_entities.iter_mut() {
-        *position = Position(cursor_transform.translation.truncate() + dragged.cursor_offset.0);
+    for entity in q_selection_box.iter() {
+        commands.entity(entity).despawn();
     }
 }
 
 pub fn delete_selected(mut commands: Commands, q_selected_entities: Query<Entity, With<Selected>>) {
     for selected_entity in q_selected_entities.iter() {
-        //HACK: try because of duplicate wire joints deletions
+        // try, because joints and pins are also despawned together with their wire or device
         commands.entity(selected_entity).try_despawn();
     }
 }
@@ -321,13 +236,12 @@ pub fn rotate_selected_devices(
 
         // rotate bbox
         let view_entity = viewable.view().entity();
-        let mut bbox = q_bboxes.get_mut(view_entity).unwrap();
+        let Ok(mut bbox) = q_bboxes.get_mut(view_entity) else {
+            continue;
+        };
 
-        match bbox.bounding_shape {
-            BoundingShape::Aabb(ref mut aabb) => {
-                aabb.rotate_by(FRAC_PI_2);
-            }
-            _ => panic!("invalid bounding shape on device"),
+        if let BoundingShape::Aabb(ref mut aabb) = bbox.bounding_shape {
+            aabb.rotate_by(FRAC_PI_2);
         }
     }
 }

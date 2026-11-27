@@ -30,6 +30,8 @@ pub struct GenericChipLabelBundle {
     text_color: TextColor,
     text_layout: TextLayout,
     transform: Transform,
+    /// drawn on top, but should not block picking of what is below
+    pickable: Pickable,
 }
 
 impl GenericChipLabelBundle {
@@ -39,6 +41,7 @@ impl GenericChipLabelBundle {
         common_assets: &CommonAssets,
     ) -> Self {
         Self {
+            pickable: Pickable::IGNORE,
             chip_label: GenericChipLabel,
             text_2d: Text2d::new(label),
             text_font: TextFont {

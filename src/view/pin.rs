@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
 
-use crate::view::{bounding_box::BoundingBox, render_settings::CircuitBoardRenderingSettings};
+use crate::view::render_settings::CircuitBoardRenderingSettings;
 
 #[derive(Component)]
 pub struct PinViewCollection;
@@ -46,7 +46,6 @@ pub struct PinViewBundle {
     pin_view: PinView,
     shape: Shape,
     transform: Transform,
-    bounding_box: BoundingBox,
 }
 
 impl PinViewBundle {
@@ -65,7 +64,6 @@ impl PinViewBundle {
             .fill(render_settings.pin_color)
             .build(),
             transform: Transform::from_translation(translation),
-            bounding_box: BoundingBox::circle_new(radius, false),
         }
     }
 }
@@ -81,6 +79,8 @@ pub struct PinLabelBundle {
     text_font: TextFont,
     text_layout: TextLayout,
     transform: Transform,
+    /// drawn on top, but should not block picking of what is below
+    pickable: Pickable,
 }
 
 impl PinLabelBundle {
@@ -91,6 +91,7 @@ impl PinLabelBundle {
         translation: Vec3,
     ) -> Self {
         Self {
+            pickable: Pickable::IGNORE,
             pin_label: PinLabel,
             text_2d: Text2d(label),
             text_layout: TextLayout::justify(Justify::Center),

@@ -24,6 +24,8 @@ pub struct DeviceSelectionOutlineBundle {
     selection_outline: DeviceSelectionOutline,
     shape: Shape,
     transform: Transform,
+    /// drawn on top, but should not block picking of what is below
+    pickable: Pickable,
 }
 
 impl DeviceSelectionOutlineBundle {
@@ -33,6 +35,7 @@ impl DeviceSelectionOutlineBundle {
         device_transform: Transform,
     ) -> Self {
         Self {
+            pickable: Pickable::IGNORE,
             selection_outline: DeviceSelectionOutline,
             shape: ShapeBuilder::with(&shapes::Rectangle {
                 extents,
@@ -56,11 +59,14 @@ pub struct WireSelectionOutlineBundle {
     selection_outline: WireSelectionOutline,
     shape: Shape,
     transform: Transform,
+    /// drawn on top, but should not block picking of what is below
+    pickable: Pickable,
 }
 
 impl WireSelectionOutlineBundle {
     pub fn new(render_settings: &CircuitBoardRenderingSettings, points: Vec<Vec2>) -> Self {
         Self {
+            pickable: Pickable::IGNORE,
             selection_outline: WireSelectionOutline,
             shape: ShapeBuilder::with(&shapes::Polygon {
                 points,

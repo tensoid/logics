@@ -1,23 +1,55 @@
+//! Bounding shapes of device and wire views, used for box selection.
+//!
+//! Hit testing of single points (clicks, hovering) is done by bevy's picking instead.
+
 use bevy::{
     prelude::*,
-    shape::{Aabb2d, BoundingCircle, BoundingVolume, IntersectsVolume},
+    shape::{Aabb2d, BoundingVolume, IntersectsVolume},
 };
 
 #[derive(Clone)]
-pub struct WireShape {
-    pub points: Vec<Vec2>,
-    pub wire_width: f32,
+pub enum BoundingShape {
+    /// A rectangle, e.g. the body of a device. Its center follows the entity's position.
+    Aabb(Aabb2d),
+    /// The points of a wire, in world space.
+    Wire(Vec<Vec2>),
 }
 
-impl IntersectsVolume<Aabb2d> for WireShape {
-    fn intersects(&self, aabb: &Aabb2d) -> bool {
-        for window in self.points.windows(2) {
-            if line_intersects_rect(window[0], window[1], aabb.min, aabb.max) {
-                return true;
-            }
-        }
+#[derive(Component, Clone)]
+pub struct BoundingBox {
+    pub bounding_shape: BoundingShape,
+}
 
-        false
+impl BoundingBox {
+    pub fn rect(half_size: Vec2) -> Self {
+        Self {
+            bounding_shape: BoundingShape::Aabb(Aabb2d::new(Vec2::ZERO, half_size)),
+        }
+    }
+
+    pub fn wire() -> Self {
+        Self {
+            bounding_shape: BoundingShape::Wire(Vec::new()),
+        }
+    }
+
+    /// Whether the shape intersects the given rectangle.
+    pub fn intersects(&self, rect: &Aabb2d) -> bool {
+        match &self.bounding_shape {
+            BoundingShape::Aabb(aabb) => aabb.intersects(rect),
+            BoundingShape::Wire(points) => points
+                .windows(2)
+                .any(|segment| line_intersects_rect(segment[0], segment[1], rect.min, rect.max)),
+        }
+    }
+}
+
+/// Moves rectangular bounding boxes to the position of their entity.
+pub fn update_bounding_boxes(mut q_entities: Query<(&GlobalTransform, &mut BoundingBox)>) {
+    for (entity_transform, mut bbox) in q_entities.iter_mut() {
+        if let BoundingShape::Aabb(ref mut aabb) = bbox.bounding_shape {
+            *aabb = Aabb2d::new(entity_transform.translation().truncate(), aabb.half_size());
+        }
     }
 }
 
@@ -61,139 +93,4 @@ fn line_segment_intersection(p1: Vec2, p2: Vec2, q1: Vec2, q2: Vec2) -> bool {
 
 fn is_point_in_rect(point: Vec2, rect_min: Vec2, rect_max: Vec2) -> bool {
     point.x >= rect_min.x && point.x <= rect_max.x && point.y >= rect_min.y && point.y <= rect_max.y
-}
-
-fn is_point_on_wire(point: Vec2, wire_points: Vec<Vec2>, wire_width: f32) -> bool {
-    let half_width = wire_width / 2.0;
-
-    for window in wire_points.windows(2) {
-        if point_to_line_segment_distance(point, window[0], window[1]) <= half_width {
-            return true;
-        }
-    }
-
-    false
-}
-
-fn point_to_line_segment_distance(point: Vec2, start: Vec2, end: Vec2) -> f32 {
-    let line_vec = end - start;
-    let point_vec = point - start;
-    let line_len = line_vec.length();
-
-    // Project the point onto the line, clamping to the line segment
-    let t = (point_vec.dot(line_vec) / line_len.powi(2)).clamp(0.0, 1.0);
-    let projection = start + line_vec * t;
-
-    // Return the distance from the point to the closest point on the line segment
-    (point - projection).length()
-}
-
-#[derive(Clone)]
-pub enum BoundingShape {
-    Aabb(Aabb2d),
-    Circle(BoundingCircle),
-    Wire(WireShape),
-}
-
-//TODO: rework, maybe add onto model?
-//TODO: split into plugin and files
-#[derive(Component, Clone)]
-pub struct BoundingBox {
-    pub bounding_shape: BoundingShape,
-    pub offset: Vec2,
-    pub selectable: bool,
-}
-
-#[allow(dead_code)]
-impl BoundingBox {
-    pub fn rect_new(half_size: Vec2, selectable: bool) -> Self {
-        BoundingBox {
-            bounding_shape: BoundingShape::Aabb(Aabb2d::new(Vec2::ZERO, half_size)),
-            offset: Vec2::ZERO,
-            selectable,
-        }
-    }
-
-    pub fn rect_with_offset(half_size: Vec2, offset: Vec2, selectable: bool) -> Self {
-        BoundingBox {
-            bounding_shape: BoundingShape::Aabb(Aabb2d::new(Vec2::ZERO, half_size)),
-            offset,
-            selectable,
-        }
-    }
-
-    pub fn circle_with_offset(radius: f32, offset: Vec2, selectable: bool) -> Self {
-        BoundingBox {
-            bounding_shape: BoundingShape::Circle(BoundingCircle::new(Vec2::ZERO, radius)),
-            offset,
-            selectable,
-        }
-    }
-
-    pub fn circle_new(radius: f32, selectable: bool) -> Self {
-        BoundingBox {
-            bounding_shape: BoundingShape::Circle(BoundingCircle::new(Vec2::ZERO, radius)),
-            offset: Vec2::ZERO,
-            selectable,
-        }
-    }
-
-    pub fn wire_new(points: Vec<Vec2>, wire_width: f32, selectable: bool) -> Self {
-        Self {
-            bounding_shape: BoundingShape::Wire(WireShape { points, wire_width }),
-            offset: Vec2::ZERO,
-            selectable,
-        }
-    }
-
-    pub fn point_in_bbox(&self, point: Vec2) -> bool {
-        match &self.bounding_shape {
-            BoundingShape::Aabb(aabb) => aabb.closest_point(point) == point,
-            BoundingShape::Circle(circle) => circle.closest_point(point) == point,
-            BoundingShape::Wire(wire) => {
-                is_point_on_wire(point, wire.points.clone(), wire.wire_width)
-            }
-        }
-    }
-
-    pub fn intersects(&self, other: &BoundingBox) -> bool {
-        match &self.bounding_shape {
-            BoundingShape::Aabb(aabb) => match &other.bounding_shape {
-                BoundingShape::Aabb(other_aabb) => aabb.intersects(other_aabb),
-                BoundingShape::Circle(other_circle) => aabb.intersects(other_circle),
-                BoundingShape::Wire(other_wire_shape) => other_wire_shape.intersects(aabb),
-            },
-            BoundingShape::Circle(circle) => match &other.bounding_shape {
-                BoundingShape::Aabb(other_aabb) => circle.intersects(other_aabb),
-                BoundingShape::Circle(other_circle) => circle.intersects(other_circle),
-                BoundingShape::Wire(_) => todo!(),
-            },
-            BoundingShape::Wire(wire_shape) => match &other.bounding_shape {
-                BoundingShape::Aabb(other_aabb) => wire_shape.intersects(other_aabb),
-                _ => todo!(),
-            },
-        }
-    }
-}
-
-pub fn update_bounding_boxes(mut q_entities: Query<(&GlobalTransform, &mut BoundingBox)>) {
-    for (entity_transform, mut bbox) in q_entities.iter_mut() {
-        let offset = bbox.offset;
-
-        match bbox.bounding_shape {
-            BoundingShape::Aabb(ref mut aabb) => {
-                *aabb = Aabb2d::new(
-                    entity_transform.translation().truncate() + offset,
-                    aabb.half_size(),
-                );
-            }
-            BoundingShape::Circle(ref mut circle) => {
-                *circle = BoundingCircle::new(
-                    entity_transform.translation().truncate() + offset,
-                    circle.radius(),
-                )
-            }
-            _ => {}
-        }
-    }
 }

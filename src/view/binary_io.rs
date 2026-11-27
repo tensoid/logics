@@ -15,7 +15,6 @@ use crate::{
         signal::{Signal, SignalState},
     },
     view::{
-        bounding_box::BoundingBox,
         device::{DeviceViewBundle, DeviceViewKind},
         pin::{PinViewBundle, PinViewCollectionBundle},
         render_settings::CircuitBoardRenderingSettings,
@@ -29,13 +28,15 @@ pub struct BinarySwitchButton;
 pub struct BinarySwitchButtonBundle {
     binary_switch_switch: BinarySwitchButton,
     sprite: Sprite,
-    bounding_box: BoundingBox,
     transform: Transform,
+    /// sprites are only picked with an explicit `Pickable`
+    pickable: Pickable,
 }
 
 impl BinarySwitchButtonBundle {
     fn new(render_settings: &CircuitBoardRenderingSettings, texture: Handle<Image>) -> Self {
         Self {
+            pickable: Pickable::default(),
             binary_switch_switch: BinarySwitchButton,
             sprite: Sprite {
                 custom_size: Some(
@@ -48,10 +49,6 @@ impl BinarySwitchButtonBundle {
                 -render_settings.binary_switch_extents.x / 4.0,
                 0.0,
                 0.01,
-            ),
-            bounding_box: BoundingBox::rect_new(
-                render_settings.binary_switch_extents / Vec2::new(4.0, 2.0),
-                false,
             ),
         }
     }
@@ -206,6 +203,8 @@ pub struct BoardBinaryDisplayBundle {
     text_font: TextFont,
     text_layout: TextLayout,
     transform: Transform,
+    /// drawn on top, but should not block picking of what is below
+    pickable: Pickable,
 }
 
 impl BoardBinaryDisplayBundle {
@@ -220,6 +219,7 @@ impl BoardBinaryDisplayBundle {
         };
 
         Self {
+            pickable: Pickable::IGNORE,
             board_binary_display: BoardBinaryDisplay,
             text_2d: Text2d::new("0"),
             text_color: TextColor(Color::BLACK),

@@ -53,11 +53,14 @@ pub struct ClockLabelBundle {
     text_color: TextColor,
     text_layout: TextLayout,
     transform: Transform,
+    /// drawn on top, but should not block picking of what is below
+    pickable: Pickable,
 }
 
 impl ClockLabelBundle {
     fn new(render_settings: &CircuitBoardRenderingSettings, common_assets: &CommonAssets) -> Self {
         Self {
+            pickable: Pickable::IGNORE,
             clock_label: ClockLabel,
             text_2d: Text2d::new("C"),
             text_color: TextColor(Color::BLACK),

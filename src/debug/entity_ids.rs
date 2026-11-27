@@ -39,6 +39,7 @@ pub fn draw_entity_ids(
                     TextColor(Color::BLACK),
                     Transform::from_translation(Vec3::new(0.0, 10.0, 0.1)),
                     EntityIdDebugText,
+                    Pickable::IGNORE,
                 ));
             });
         }

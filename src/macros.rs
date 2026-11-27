@@ -1,19 +1,5 @@
 //TODO: comment macros and maybe rename the get_model
 
-#[macro_export]
-macro_rules! get_cursor {
-    ($query:expr) => {
-        $query.single().expect("No cursor entity in the scene.")
-    };
-}
-
-#[macro_export]
-macro_rules! get_cursor_mut {
-    ($query:expr) => {
-        $query.single_mut().expect("No cursor entity in the scene.")
-    };
-}
-
 //TODO: non mut version?
 #[macro_export]
 macro_rules! find_descendant {
