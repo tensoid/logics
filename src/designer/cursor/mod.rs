@@ -67,7 +67,7 @@ pub fn update_cursor(
     let (mut cursor_transform, mut cursor) = get_cursor_mut!(q_cursor);
 
     // update cursor transform
-    if let Ok(window) = q_window.get_single() {
+    if let Ok(window) = q_window.single() {
         if q_camera.iter().count() > 1 {
             panic!("More than one camera in the scene.");
         }
@@ -87,7 +87,7 @@ pub fn update_cursor(
 pub fn highlight_hovered_pin(
     q_cursor: Query<&Transform, With<Cursor>>,
     mut q_pins: Query<
-        (&BoundingBox, &mut Fill),
+        (&BoundingBox, &mut Shape),
         Or<(
             With<GenericChipInputPin>,
             With<GenericChipOutputPin>,
@@ -99,11 +99,16 @@ pub fn highlight_hovered_pin(
 ) {
     let cursor_position = get_cursor!(q_cursor).translation.truncate();
 
-    for (bbox, mut fill) in q_pins.iter_mut() {
-        if bbox.point_in_bbox(cursor_position) {
-            *fill = Fill::color(render_settings.hovered_pin_color)
+    for (bbox, mut shape) in q_pins.iter_mut() {
+        let color = if bbox.point_in_bbox(cursor_position) {
+            render_settings.hovered_pin_color
         } else {
-            *fill = Fill::color(render_settings.pin_color)
+            render_settings.pin_color
+        };
+
+        // only touch the shape when the color actually changes to avoid re-tessellating every frame
+        if shape.fill.map(|fill| fill.color) != Some(color) {
+            shape.fill = Some(Fill::color(color));
         }
     }
 }

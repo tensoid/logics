@@ -1,6 +1,5 @@
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
-use moonshine_core::prelude::*;
 use moonshine_view::prelude::*;
 use uuid::Uuid;
 
@@ -12,7 +11,7 @@ use crate::{
         pin::{PinModel, PinModelCollection, PinViewBundle, PinViewCollectionBundle},
         position::Position,
         render_settings::CircuitBoardRenderingSettings,
-        rotation::{self, Rotation},
+        rotation::Rotation,
         signal::Signal,
     },
     find_descendant, get_cursor, get_model_mut,
@@ -92,28 +91,24 @@ pub struct BinarySwitchBody;
 #[derive(Bundle)]
 pub struct BinarySwitchBodyBundle {
     binary_switch_body: BinarySwitchBody,
-    fill: Fill,
-    stroke: Stroke,
-    shape_bundle: ShapeBundle,
+    shape: Shape,
 }
 
 impl BinarySwitchBodyBundle {
     fn new(render_settings: &CircuitBoardRenderingSettings) -> Self {
         Self {
             binary_switch_body: BinarySwitchBody,
-            fill: Fill::color(render_settings.binary_io_color),
-            stroke: Stroke::new(
+            shape: ShapeBuilder::with(&shapes::Rectangle {
+                extents: render_settings.binary_switch_extents,
+                radii: Some(BorderRadii::single(render_settings.device_border_radius)),
+                ..default()
+            })
+            .fill(render_settings.binary_io_color)
+            .stroke((
                 render_settings.device_stroke_color,
                 render_settings.device_stroke_width,
-            ),
-            shape_bundle: ShapeBundle {
-                path: GeometryBuilder::build_as(&shapes::Rectangle {
-                    extents: render_settings.binary_switch_extents,
-                    radii: Some(BorderRadii::single(render_settings.device_border_radius)),
-                    ..default()
-                }),
-                ..default()
-            },
+            ))
+            .build(),
         }
     }
 }
@@ -196,28 +191,24 @@ pub struct BinaryDisplayBody;
 #[derive(Bundle)]
 pub struct BinaryDisplayBodyBundle {
     binary_display_body: BinaryDisplayBody,
-    fill: Fill,
-    stroke: Stroke,
-    shape_bundle: ShapeBundle,
+    shape: Shape,
 }
 
 impl BinaryDisplayBodyBundle {
     fn new(render_settings: &CircuitBoardRenderingSettings) -> Self {
         Self {
             binary_display_body: BinaryDisplayBody,
-            fill: Fill::color(render_settings.binary_io_color),
-            stroke: Stroke::new(
+            shape: ShapeBuilder::with(&shapes::Rectangle {
+                extents: render_settings.binary_display_extents,
+                radii: Some(BorderRadii::single(render_settings.device_border_radius)),
+                ..default()
+            })
+            .fill(render_settings.binary_io_color)
+            .stroke((
                 render_settings.device_stroke_color,
                 render_settings.device_stroke_width,
-            ),
-            shape_bundle: ShapeBundle {
-                path: GeometryBuilder::build_as(&shapes::Rectangle {
-                    extents: render_settings.binary_display_extents,
-                    radii: Some(BorderRadii::single(render_settings.device_border_radius)),
-                    ..default()
-                }),
-                ..default()
-            },
+            ))
+            .build(),
         }
     }
 }
@@ -292,31 +283,44 @@ impl BoardBinaryDisplayBundle {
             text_2d: Text2d::new("0"),
             text_color: TextColor(Color::BLACK),
             text_font: TextFont {
-                font_size: render_settings.binary_display_font_size,
-                font: common_assets.font.clone(),
+                font_size: FontSize::Px(render_settings.binary_display_font_size),
+                font: common_assets.font.clone().into(),
                 ..default()
             },
-            text_layout: TextLayout::new_with_justify(JustifyText::Center),
+            text_layout: TextLayout::justify(Justify::Center),
             transform: Transform::from_xyz(x_offset, 0.0, 0.01),
         }
     }
 }
 
-impl BuildView<DeviceViewKind> for BinarySwitch {
-    fn build(
-        world: &World,
-        object: Object<DeviceViewKind>,
-        mut view: ViewCommands<DeviceViewKind>,
-    ) {
-        let common_assets = world.resource::<CommonAssets>();
-        let designer_assets = world.resource::<DesignerAssets>();
-        let render_settings = world.resource::<CircuitBoardRenderingSettings>();
+/// Builds the view of a [`BinarySwitch`] once its [`Viewable`] is spawned.
+pub fn build_binary_switch_view(
+    event: On<Add<Viewable<DeviceViewKind>>>,
+    q_models: Query<
+        (
+            &Viewable<DeviceViewKind>,
+            &Position,
+            &Rotation,
+            &PinModelCollection,
+        ),
+        With<BinarySwitch>,
+    >,
+    common_assets: Res<CommonAssets>,
+    designer_assets: Res<DesignerAssets>,
+    render_settings: Res<CircuitBoardRenderingSettings>,
+    mut commands: Commands,
+) {
+    let Ok((viewable, position, rotation, pin_model_collection)) = q_models.get(event.entity)
+    else {
+        return;
+    };
 
-        let position = world.get::<Position>(object.entity()).unwrap();
-        let rotation = world.get::<Rotation>(object.entity()).unwrap();
-        let pin_model_collection = world.get::<PinModelCollection>(object.entity()).unwrap();
+    let render_settings = render_settings.as_ref();
+    let common_assets = common_assets.as_ref();
 
-        view.insert(DeviceViewBundle::new(
+    commands
+        .entity(viewable.view().entity())
+        .insert(DeviceViewBundle::new(
             *position,
             *rotation,
             render_settings.binary_switch_extents,
@@ -342,23 +346,35 @@ impl BuildView<DeviceViewKind> for BinarySwitch {
                     ));
                 });
         });
-    }
 }
 
-impl BuildView<DeviceViewKind> for BinaryDisplay {
-    fn build(
-        world: &World,
-        object: Object<DeviceViewKind>,
-        mut view: ViewCommands<DeviceViewKind>,
-    ) {
-        let common_assets = world.resource::<CommonAssets>();
-        let render_settings = world.resource::<CircuitBoardRenderingSettings>();
+/// Builds the view of a [`BinaryDisplay`] once its [`Viewable`] is spawned.
+pub fn build_binary_display_view(
+    event: On<Add<Viewable<DeviceViewKind>>>,
+    q_models: Query<
+        (
+            &Viewable<DeviceViewKind>,
+            &Position,
+            &Rotation,
+            &PinModelCollection,
+        ),
+        With<BinaryDisplay>,
+    >,
+    common_assets: Res<CommonAssets>,
+    render_settings: Res<CircuitBoardRenderingSettings>,
+    mut commands: Commands,
+) {
+    let Ok((viewable, position, rotation, pin_model_collection)) = q_models.get(event.entity)
+    else {
+        return;
+    };
 
-        let position = world.get::<Position>(object.entity()).unwrap();
-        let rotation = world.get::<Rotation>(object.entity()).unwrap();
-        let pin_model_collection = world.get::<PinModelCollection>(object.entity()).unwrap();
+    let render_settings = render_settings.as_ref();
+    let common_assets = common_assets.as_ref();
 
-        view.insert(DeviceViewBundle::new(
+    commands
+        .entity(viewable.view().entity())
+        .insert(DeviceViewBundle::new(
             *position,
             *rotation,
             render_settings.binary_display_extents,
@@ -379,7 +395,6 @@ impl BuildView<DeviceViewKind> for BinaryDisplay {
                     ));
                 });
         });
-    }
 }
 
 #[allow(clippy::type_complexity)]
@@ -416,7 +431,7 @@ pub fn toggle_binary_switch(
     input: Res<ButtonInput<MouseButton>>,
     q_input_switches: Query<(Entity, &BoundingBox), With<BinarySwitchButton>>,
     q_cursor: Query<&Transform, With<Cursor>>,
-    q_parents: Query<&Parent>,
+    q_parents: Query<&ChildOf>,
     q_board_entities: Query<&View<DeviceViewKind>>,
     mut q_binary_switch_model: Query<&mut PinModelCollection, With<BinarySwitch>>,
 ) {

@@ -1,6 +1,6 @@
 use std::collections::HashMap;
 
-use bevy::prelude::*;
+use bevy::{ecs::relationship::RelationshipHookMode, prelude::*};
 use moonshine_save::save::Save;
 use uuid::Uuid;
 
@@ -31,12 +31,12 @@ impl Plugin for CopyPastePlugin {
             .init_resource::<WireJointClipboard>()
             .add_systems(
                 Update,
-                (copy_devices, copy_wire_joints, copy_wires).run_if(on_event::<CopyEvent>),
+                (copy_devices, copy_wire_joints, copy_wires).run_if(on_message::<CopyEvent>),
             )
             .add_systems(
                 Update,
                 (paste_devices.pipe(paste_wire_joints).pipe(paste_wires))
-                    .run_if(on_event::<PasteEvent>),
+                    .run_if(on_message::<PasteEvent>),
             );
     }
 }
@@ -65,22 +65,15 @@ pub fn copy_devices(world: &mut World) {
             let device_components: Vec<Box<dyn PartialReflect>> = entity_ref
                 .archetype()
                 .components()
-                .filter_map(|component_id| {
-                    let type_id = world
-                        .components()
-                        .get_info(component_id)
-                        .unwrap()
-                        .type_id()
-                        .unwrap();
+                .iter()
+                .filter_map(|&component_id| {
+                    let type_id = world.components().get_info(component_id)?.type_id()?;
 
-                    type_registry.get(type_id).map(|type_registration| {
-                        type_registration
-                            .data::<ReflectComponent>()
-                            .unwrap()
-                            .reflect(entity_ref)
-                            .unwrap()
-                            .clone_value()
-                    })
+                    type_registry
+                        .get(type_id)?
+                        .data::<ReflectComponent>()?
+                        .reflect(entity_ref)
+                        .and_then(|component| component.as_partial_reflect().to_dynamic().ok())
                 })
                 .collect();
 
@@ -112,7 +105,13 @@ pub fn paste_devices(world: &mut World) -> HashMap<Uuid, Uuid> {
                 let type_info = component.get_represented_type_info().unwrap();
                 let registration = type_registry.get(type_info.type_id()).unwrap();
                 let reflect_component = registration.data::<ReflectComponent>().unwrap();
-                reflect_component.apply_or_insert(entity_mut, &**component, &type_registry);
+                reflect_component.apply_or_insert_mapped(
+                    entity_mut,
+                    &**component,
+                    &type_registry,
+                    &mut (),
+                    RelationshipHookMode::Run,
+                );
             }
         }
     });

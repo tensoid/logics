@@ -17,7 +17,6 @@ use designer::DesignerPlugins;
 
 use events::EventsPlugin;
 use input::InputPlugin;
-use moonshine_save::{load::LoadPlugin, save::SavePlugin};
 use simulation::SimulationPlugin;
 use ui::UIPlugin;
 
@@ -42,8 +41,7 @@ fn main() {
     #[cfg(debug_assertions)]
     app.add_plugins(DebugPlugin);
 
-    app.add_plugins((SavePlugin, LoadPlugin))
-        .add_plugins(PanCamPlugin)
+    app.add_plugins(PanCamPlugin)
         .add_plugins(ShapePlugin)
         .add_plugins(CameraPlugin)
         .add_plugins(DesignerPlugins)

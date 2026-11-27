@@ -28,10 +28,10 @@ pub fn draw_entity_ids(
             commands.entity(entity).with_children(|cb| {
                 cb.spawn((
                     Text2d::new(entity.to_string()),
-                    TextLayout::new_with_justify(JustifyText::Center),
+                    TextLayout::justify(Justify::Center),
                     TextFont {
-                        font: common_assets.font.clone(),
-                        font_size: 20.0, // TODO: settings
+                        font: common_assets.font.clone().into(),
+                        font_size: FontSize::Px(20.0), // TODO: settings
                         ..default()
                     },
                     TextColor(Color::BLACK),
@@ -42,8 +42,7 @@ pub fn draw_entity_ids(
         }
     } else if !should_be_active && is_currently_active {
         for entity in q_entity_id_debug_texts.iter() {
-            commands.entity(entity).remove_parent();
-            commands.entity(entity).despawn_recursive();
+            commands.entity(entity).despawn();
         }
     }
 }

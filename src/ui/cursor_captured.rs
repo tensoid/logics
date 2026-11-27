@@ -10,24 +10,21 @@ pub fn check_cursor_captured(
     q_window: Query<&Window, With<PrimaryWindow>>,
     mut is_cursor_captured: ResMut<IsCursorCaptured>,
     node_query: Query<
-        (&ComputedNode, &GlobalTransform, &InheritedVisibility), /* , Without<NoCursorCapture>*/
+        (&ComputedNode, &UiGlobalTransform, &InheritedVisibility), /* , Without<NoCursorCapture>*/
     >,
 ) {
-    let window = q_window.get_single().unwrap();
+    let Ok(window) = q_window.single() else {
+        return;
+    };
+
+    // UI node sizes and transforms are in physical pixels
     is_cursor_captured.0 = window
-        .cursor_position()
+        .physical_cursor_position()
         .map(|cursor_position| {
             node_query
                 .iter()
                 .filter(|(_, _, visibility)| visibility.get())
-                .any(|(&node, transform, ..)| {
-                    let node_position = transform.translation().xy();
-                    let half_size = 0.5 * node.size();
-                    let min = node_position - half_size;
-                    let max = node_position + half_size;
-                    (min.x..max.x).contains(&cursor_position.x)
-                        && (min.y..max.y).contains(&cursor_position.y)
-                })
+                .any(|(node, transform, _)| node.contains_point(*transform, cursor_position))
         })
         .unwrap_or(false);
 }

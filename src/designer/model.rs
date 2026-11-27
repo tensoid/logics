@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 
 use bevy::{
-    ecs::component::{ComponentHooks, StorageType},
+    ecs::{lifecycle::HookContext, world::DeferredWorld},
     prelude::*,
 };
 use moonshine_save::save::Save;
@@ -9,8 +9,14 @@ use uuid::Uuid;
 
 use super::{position::Position, rotation::Rotation};
 
-#[derive(Clone, Reflect)]
+/// Unique id of a model. Keeps the [`ModelRegistry`] in sync via component hooks.
+///
+/// Requires [`Save`] because moonshine_save does not serialize the `Save` marker itself,
+/// so it has to be re-inserted when models are loaded.
+#[derive(Component, Clone, Reflect)]
 #[reflect(Component)]
+#[require(Save)]
+#[component(on_add = ModelId::on_add, on_remove = ModelId::on_remove)]
 pub struct ModelId(pub Uuid);
 
 impl ModelId {
@@ -48,20 +54,16 @@ impl Model {
     }
 }
 
-impl Component for ModelId {
-    const STORAGE_TYPE: StorageType = StorageType::Table;
+impl ModelId {
+    fn on_add(mut world: DeferredWorld, ctx: HookContext) {
+        let uuid = world.get::<ModelId>(ctx.entity).unwrap().0;
+        let mut model_registry = world.resource_mut::<ModelRegistry>();
+        model_registry.add_mapping(uuid, ctx.entity);
+    }
 
-    fn register_component_hooks(hooks: &mut ComponentHooks) {
-        hooks.on_add(|mut world, entity, _| {
-            let uuid = world.get::<ModelId>(entity).unwrap().0;
-            let mut model_registry = world.get_resource_mut::<ModelRegistry>().unwrap();
-            model_registry.add_mapping(uuid, entity);
-        });
-
-        hooks.on_remove(|mut world, entity, _| {
-            let mut model_registry = world.get_resource_mut::<ModelRegistry>().unwrap();
-            model_registry.remove_by_entity(&entity);
-        });
+    fn on_remove(mut world: DeferredWorld, ctx: HookContext) {
+        let mut model_registry = world.resource_mut::<ModelRegistry>();
+        model_registry.remove_by_entity(&ctx.entity);
     }
 }
 

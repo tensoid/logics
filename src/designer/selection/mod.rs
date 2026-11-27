@@ -1,16 +1,10 @@
 use std::f32::consts::FRAC_PI_2;
 
 use bevy::{
-    math::bounding::{Aabb2d, BoundingVolume},
     prelude::*,
+    shape::{Aabb2d, BoundingVolume},
 };
-use bevy_prototype_lyon::{
-    draw::{Fill, Stroke},
-    entity::{Path, ShapeBundle},
-    geometry::GeometryBuilder,
-    path::ShapePath,
-    shapes::{self, RectangleOrigin},
-};
+use bevy_prototype_lyon::prelude::*;
 use moonshine_view::{View, Viewable};
 
 use crate::{
@@ -28,6 +22,7 @@ use super::{
     position::Position,
     render_settings::CircuitBoardRenderingSettings,
     rotation::Rotation,
+    shape_path::build_path,
     wire::{create_wire, wire_joint::WireJointModel, WireModel, WireNode, WireNodes, WireView},
 };
 
@@ -36,7 +31,7 @@ pub struct SelectionPlugin;
 
 impl Plugin for SelectionPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Update, select_all.run_if(on_event::<SelectAllEvent>))
+        app.add_systems(Update, select_all.run_if(on_message::<SelectAllEvent>))
             .add_systems(Update, release_drag)
             .add_systems(Update, update_selection_box)
             .add_systems(
@@ -45,10 +40,13 @@ impl Plugin for SelectionPlugin {
                     .after(create_wire)
                     .run_if(resource_equals(IsCursorCaptured(false))),
             )
-            .add_systems(PostUpdate, delete_selected.run_if(on_event::<DeleteEvent>))
             .add_systems(
                 PostUpdate,
-                rotate_selected_devices.run_if(on_event::<RotateEvent>),
+                delete_selected.run_if(on_message::<DeleteEvent>),
+            )
+            .add_systems(
+                PostUpdate,
+                rotate_selected_devices.run_if(on_message::<RotateEvent>),
             )
             .add_systems(PostUpdate, update_dragged_entities_position)
             .add_systems(PostUpdate, highlight_selected_wires)
@@ -73,8 +71,8 @@ pub struct DeviceSelectionOutline;
 #[derive(Bundle)]
 pub struct DeviceSelectionOutlineBundle {
     selection_outline: DeviceSelectionOutline,
-    stroke: Stroke,
-    shape_bundle: ShapeBundle,
+    shape: Shape,
+    transform: Transform,
 }
 
 impl DeviceSelectionOutlineBundle {
@@ -85,19 +83,16 @@ impl DeviceSelectionOutlineBundle {
     ) -> Self {
         Self {
             selection_outline: DeviceSelectionOutline,
-            stroke: Stroke::new(
+            shape: ShapeBuilder::with(&shapes::Rectangle {
+                extents,
+                ..default()
+            })
+            .stroke((
                 render_settings.device_stroke_color_selected,
                 render_settings.device_stroke_width,
-            ),
-            shape_bundle: ShapeBundle {
-                path: GeometryBuilder::build_as(&shapes::Rectangle {
-                    extents,
-                    ..default()
-                }),
-                transform: Transform::from_xyz(0.0, 0.0, 1.0)
-                    .with_rotation(device_transform.rotation),
-                ..default()
-            },
+            ))
+            .build(),
+            transform: Transform::from_xyz(0.0, 0.0, 1.0).with_rotation(device_transform.rotation),
         }
     }
 }
@@ -108,22 +103,21 @@ pub struct WireSelectionOutline;
 #[derive(Bundle)]
 pub struct WireSelectionOutlineBundle {
     selection_outline: WireSelectionOutline,
-    stroke: Stroke,
-    shape_bundle: ShapeBundle,
+    shape: Shape,
+    transform: Transform,
 }
 
 impl WireSelectionOutlineBundle {
     pub fn new(render_settings: &CircuitBoardRenderingSettings) -> Self {
         Self {
             selection_outline: WireSelectionOutline,
-            stroke: Stroke::new(
-                render_settings.device_stroke_color_selected,
-                render_settings.wire_line_width + 2.0,
-            ),
-            shape_bundle: ShapeBundle {
-                transform: Transform::from_translation(Vec3::new(0.0, 0.0, 0.1)),
-                ..default()
-            },
+            shape: ShapeBuilder::with(&shapes::Line(Vec2::ZERO, Vec2::ZERO))
+                .stroke((
+                    render_settings.device_stroke_color_selected,
+                    render_settings.wire_line_width + 2.0,
+                ))
+                .build(),
+            transform: Transform::from_translation(Vec3::new(0.0, 0.0, 0.1)),
         }
     }
 }
@@ -166,20 +160,18 @@ pub fn spawn_selection_box(
     //TODO: bundle
     commands.spawn((
         SelectionBox,
-        ShapeBundle {
-            path: GeometryBuilder::build_as(&shapes::Rectangle {
-                extents: Vec2::ZERO,
-                origin: RectangleOrigin::BottomLeft,
-                ..default()
-            }),
-            transform: Transform::from_xyz(cursor_position.x, cursor_position.y, 2.0),
+        ShapeBuilder::with(&shapes::Rectangle {
+            extents: Vec2::ZERO,
+            origin: RectangleOrigin::BottomLeft,
             ..default()
-        },
-        Stroke::new(
+        })
+        .fill(render_settings.selection_box_fill_color)
+        .stroke((
             render_settings.selection_box_stroke_color,
             render_settings.selection_box_stroke_width,
-        ),
-        Fill::color(render_settings.selection_box_fill_color),
+        ))
+        .build(),
+        Transform::from_xyz(cursor_position.x, cursor_position.y, 2.0),
     ));
 
     cursor.state = CursorState::Selecting;
@@ -187,7 +179,7 @@ pub fn spawn_selection_box(
 
 //TODO: split into smaller functions
 pub fn update_selection_box(
-    mut q_selection_box: Query<(&mut Path, &Transform, Entity), With<SelectionBox>>,
+    mut q_selection_box: Query<(&mut Shape, &Transform, Entity), With<SelectionBox>>,
     mut q_cursor: Query<(&mut Cursor, &Transform)>,
     input: Res<ButtonInput<MouseButton>>,
     mut commands: Commands,
@@ -198,8 +190,8 @@ pub fn update_selection_box(
     let (mut cursor, cursor_transform) = get_cursor_mut!(q_cursor);
     let cursor_position = cursor_transform.translation.truncate();
 
-    let Ok((mut path, selection_box_transform, selection_box_entity)) =
-        q_selection_box.get_single_mut()
+    let Ok((mut shape, selection_box_transform, selection_box_entity)) =
+        q_selection_box.single_mut()
     else {
         return;
     };
@@ -208,7 +200,7 @@ pub fn update_selection_box(
 
     // despawn selection box
     if input.just_released(MouseButton::Left) {
-        commands.entity(selection_box_entity).despawn_recursive();
+        commands.entity(selection_box_entity).despawn();
         cursor.state = CursorState::Idle;
         return;
     }
@@ -260,7 +252,7 @@ pub fn update_selection_box(
     }
 
     // update selection box visual
-    *path = GeometryBuilder::build_as(&shapes::Rectangle {
+    shape.path = build_path(&shapes::Rectangle {
         extents: cursor_position - selection_box_position,
         origin: RectangleOrigin::BottomLeft,
         ..default()
@@ -380,7 +372,7 @@ pub fn release_drag(
 
     if cursor_captured.0 {
         q_dragged_board_entities.iter().for_each(|(e, _, _)| {
-            commands.entity(e).despawn_recursive();
+            commands.entity(e).despawn();
         });
     } else {
         q_dragged_board_entities.iter().for_each(|(e, _, _)| {
@@ -407,7 +399,7 @@ pub fn update_dragged_entities_position(
 pub fn delete_selected(mut commands: Commands, q_selected_entities: Query<Entity, With<Selected>>) {
     for selected_entity in q_selected_entities.iter() {
         //HACK: try because of duplicate wire joints deletions
-        commands.entity(selected_entity).try_despawn_recursive();
+        commands.entity(selected_entity).try_despawn();
     }
 }
 
@@ -449,7 +441,7 @@ pub fn highlight_selected_devices(
     mut q_deselected: RemovedComponents<Selected>,
     q_bounding_boxes: Query<&BoundingBox>,
     q_transforms: Query<&Transform>,
-    q_selection_outlines: Query<(Entity, &Parent), With<DeviceSelectionOutline>>,
+    q_selection_outlines: Query<(Entity, &ChildOf), With<DeviceSelectionOutline>>,
     mut commands: Commands,
     render_settings: Res<CircuitBoardRenderingSettings>,
 ) {
@@ -476,11 +468,10 @@ pub fn highlight_selected_devices(
             let view_entity = viewable.view().entity();
             let selection_outline_entity = q_selection_outlines
                 .iter()
-                .find(|so| so.1.get() == view_entity)
+                .find(|so| so.1.parent() == view_entity)
                 .unwrap()
                 .0;
 
-            commands.entity(selection_outline_entity).remove_parent();
             commands.entity(selection_outline_entity).despawn();
         }
     }
@@ -492,12 +483,12 @@ pub fn highlight_selected_wires(
     q_selected_wires: Query<(&WireNodes, &Viewable<WireModel>), With<Selected>>,
     q_wires: Query<&Viewable<WireModel>>,
     mut q_deselected: RemovedComponents<Selected>,
-    mut q_selection_outlines: Query<(Entity, &Parent, &mut Path), With<WireSelectionOutline>>,
+    mut q_selection_outlines: Query<(Entity, &ChildOf, &mut Shape), With<WireSelectionOutline>>,
     mut commands: Commands,
     render_settings: Res<CircuitBoardRenderingSettings>,
     q_pins: Query<(&GlobalTransform, &PinView)>,
     q_wire_joints: Query<(&ModelId, &Position), With<WireJointModel>>,
-    q_parents: Query<&Parent>,
+    q_parents: Query<&ChildOf>,
     q_wire_views: Query<&View<WireModel>>,
     q_children: Query<&Children>,
     model_registry: Res<ModelRegistry>,
@@ -523,16 +514,16 @@ pub fn highlight_selected_wires(
             let view_entity = viewable.view().entity();
             let selection_outline_entity = q_selection_outlines
                 .iter()
-                .find(|so| so.1.get() == view_entity)
+                .find(|so| so.1.parent() == view_entity)
                 .unwrap()
                 .0;
 
-            commands.entity(selection_outline_entity).remove_parent();
             commands.entity(selection_outline_entity).despawn();
         }
     }
 
-    for (selection_outline_entity, _, mut selection_outline_path) in q_selection_outlines.iter_mut()
+    for (selection_outline_entity, _, mut selection_outline_shape) in
+        q_selection_outlines.iter_mut()
     {
         if let Some((wire_nodes, _)) = get_model!(
             q_parents,
@@ -562,7 +553,7 @@ pub fn highlight_selected_wires(
                 })
                 .collect();
 
-            *selection_outline_path = ShapePath::build_as(&shapes::Polygon {
+            selection_outline_shape.path = build_path(&shapes::Polygon {
                 points,
                 closed: false,
             });

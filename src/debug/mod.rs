@@ -1,5 +1,8 @@
 use bevy::{diagnostic::FrameTimeDiagnosticsPlugin, prelude::*};
-use bevy_inspector_egui::quick::{ResourceInspectorPlugin, WorldInspectorPlugin};
+use bevy_inspector_egui::{
+    bevy_egui::EguiPlugin,
+    quick::{ResourceInspectorPlugin, WorldInspectorPlugin},
+};
 use debug_mode_settings::DebugModeSettings;
 use entity_ids::draw_entity_ids;
 
@@ -18,12 +21,13 @@ pub struct DebugPlugin;
 
 impl Plugin for DebugPlugin {
     fn build(&self, app: &mut App) {
-        app.add_plugins(WorldInspectorPlugin::new().run_if(in_state(DebugModeState::On)))
+        app.add_plugins(EguiPlugin::default())
+            .add_plugins(WorldInspectorPlugin::new().run_if(in_state(DebugModeState::On)))
             .add_plugins(
                 ResourceInspectorPlugin::<DebugModeSettings>::new()
                     .run_if(in_state(DebugModeState::On)),
             )
-            .add_plugins(FrameTimeDiagnosticsPlugin)
+            .add_plugins(FrameTimeDiagnosticsPlugin::default())
             .init_resource::<DebugModeSettings>()
             .register_type::<DebugModeSettings>()
             .init_state::<DebugModeState>()
@@ -31,7 +35,7 @@ impl Plugin for DebugPlugin {
             .add_systems(
                 Update,
                 draw_entity_ids.run_if(
-                    resource_changed::<DebugModeSettings>.or(state_changed::<DebugModeState>),
+                    resource_changed::<DebugModeSettings>.or_else(state_changed::<DebugModeState>),
                 ),
             )
             .add_systems(Update, toggle_debug_mode)

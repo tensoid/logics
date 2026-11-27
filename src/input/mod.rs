@@ -1,7 +1,8 @@
 use bevy::prelude::*;
 
 use crate::events::{
-    CopyEvent, DeleteEvent, LoadRequestEvent, NewFileEvent, PasteEvent, RotateEvent, SaveRequestEvent, SelectAllEvent, ToggleDebugModeEvent
+    CopyEvent, DeleteEvent, LoadRequestEvent, NewFileEvent, PasteEvent, RotateEvent,
+    SaveRequestEvent, SelectAllEvent, ToggleDebugModeEvent,
 };
 
 pub struct InputPlugin;
@@ -21,7 +22,7 @@ impl Plugin for InputPlugin {
 }
 
 pub trait RegisterKeybinding {
-    fn register_keybinding<E: Event + Clone>(
+    fn register_keybinding<E: Message + Clone>(
         &mut self,
         keybinding: Vec<KeyCode>,
         event: E,
@@ -29,14 +30,14 @@ pub trait RegisterKeybinding {
 }
 
 impl RegisterKeybinding for App {
-    fn register_keybinding<E: Event + Clone>(
+    fn register_keybinding<E: Message + Clone>(
         &mut self,
         keybinding: Vec<KeyCode>,
         event: E,
     ) -> &mut Self {
         self.add_systems(
             Update,
-            move |input: Res<ButtonInput<KeyCode>>, event_writer: EventWriter<E>| {
+            move |input: Res<ButtonInput<KeyCode>>, event_writer: MessageWriter<E>| {
                 handle_keybinding(keybinding.clone(), event_writer, input, event.clone());
             },
         );
@@ -45,9 +46,9 @@ impl RegisterKeybinding for App {
     }
 }
 
-fn handle_keybinding<E: Event>(
+fn handle_keybinding<E: Message>(
     keybinding: Vec<KeyCode>,
-    mut event_writer: EventWriter<E>,
+    mut event_writer: MessageWriter<E>,
     input: Res<ButtonInput<KeyCode>>,
     event: E,
 ) {
@@ -59,5 +60,5 @@ fn handle_keybinding<E: Event>(
         return;
     }
 
-    event_writer.send(event);
+    event_writer.write(event);
 }

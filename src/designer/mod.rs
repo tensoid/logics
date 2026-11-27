@@ -11,12 +11,13 @@ pub mod render_settings;
 pub mod rotation;
 pub mod save_management;
 pub mod selection;
+pub mod shape_path;
 pub mod signal;
 pub mod wire;
 
 use bevy::app::PluginGroupBuilder;
 use bevy::prelude::*;
-use bevy::transform::TransformSystem;
+use bevy::transform::TransformSystems;
 use copy_paste::CopyPastePlugin;
 use cursor::CursorPlugin;
 use devices::DevicePlugin;
@@ -58,7 +59,7 @@ impl Plugin for DesignerPlugin {
             .register_type::<ModelRegistry>()
             .add_systems(
                 PostUpdate,
-                update_bounding_boxes.after(TransformSystem::TransformPropagate),
+                update_bounding_boxes.after(TransformSystems::Propagate),
             );
 
         init_render_settings(app);

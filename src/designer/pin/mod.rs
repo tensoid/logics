@@ -5,7 +5,7 @@ use super::{
     wire::{WireNode, WireNodes},
 };
 use bevy::prelude::*;
-use bevy_prototype_lyon::{draw::Fill, entity::ShapeBundle, prelude::GeometryBuilder, shapes};
+use bevy_prototype_lyon::prelude::*;
 use std::ops::{Deref, DerefMut, Index, IndexMut};
 use uuid::Uuid;
 
@@ -129,12 +129,12 @@ impl PinModelCollection {
 
 /// Despawns all wires connected to a device when it is despawned.
 fn on_remove_pin_model_collection(
-    trigger: Trigger<OnRemove, PinModelCollection>,
+    event: On<Remove<PinModelCollection>>,
     q_pin_model_collection: Query<&PinModelCollection>,
     q_wire_nodes: Query<(Entity, &WireNodes)>,
     mut commands: Commands,
 ) {
-    let pin_model_collection = q_pin_model_collection.get(trigger.entity()).unwrap();
+    let pin_model_collection = q_pin_model_collection.get(event.entity).unwrap();
     let uuids_in_pin_model_collection: Vec<Uuid> =
         pin_model_collection.0.iter().map(|p| p.uuid).collect();
 
@@ -154,7 +154,7 @@ fn on_remove_pin_model_collection(
     }
 
     for entity in entities_to_delete {
-        commands.entity(entity).despawn_recursive();
+        commands.entity(entity).despawn();
     }
 }
 
@@ -220,8 +220,8 @@ impl PinView {
 #[derive(Bundle)]
 pub struct PinViewBundle {
     pin_view: PinView,
-    shape_bundle: ShapeBundle,
-    fill: Fill,
+    shape: Shape,
+    transform: Transform,
     bounding_box: BoundingBox,
 }
 
@@ -234,15 +234,13 @@ impl PinViewBundle {
     ) -> Self {
         Self {
             pin_view: PinView::new(uuid),
-            shape_bundle: ShapeBundle {
-                path: GeometryBuilder::build_as(&shapes::Circle {
-                    radius,
-                    ..default()
-                }),
-                transform: Transform::from_translation(translation),
+            shape: ShapeBuilder::with(&shapes::Circle {
+                radius,
                 ..default()
-            },
-            fill: Fill::color(render_settings.pin_color),
+            })
+            .fill(render_settings.pin_color)
+            .build(),
+            transform: Transform::from_translation(translation),
             bounding_box: BoundingBox::circle_new(radius, false),
         }
     }
@@ -271,7 +269,7 @@ impl PinLabelBundle {
         Self {
             pin_label: PinLabel,
             text_2d: Text2d(label),
-            text_layout: TextLayout::new_with_justify(JustifyText::Center),
+            text_layout: TextLayout::justify(Justify::Center),
             text_color,
             text_font,
             transform: Transform::from_translation(translation),

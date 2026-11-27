@@ -1,16 +1,14 @@
 use std::{env::current_exe, path::PathBuf};
 
-use bevy::{prelude::*, tasks::AsyncComputeTaskPool, window::PrimaryWindow};
-use moonshine_save::{
-    file_from_event,
-    load::load,
-    save::{save_default, Save},
+use bevy::{
+    ecs::observer::ObservedBy, prelude::*, tasks::AsyncComputeTaskPool, window::PrimaryWindow,
 };
+use moonshine_save::prelude::*;
 use rfd::AsyncFileDialog;
 
 use crossbeam_channel::{bounded, Receiver, Sender};
 
-use crate::events::{LoadEvent, LoadRequestEvent, NewFileEvent, SaveEvent, SaveRequestEvent};
+use crate::events::{LoadRequestEvent, NewFileEvent, SaveRequestEvent};
 
 //UNSURE: might be better outside of designer
 pub struct SaveManagementPlugin;
@@ -24,7 +22,7 @@ impl Plugin for SaveManagementPlugin {
         app.add_systems(First, handle_save_file_picked_result);
         app.add_systems(
             Update,
-            handle_save_request.run_if(on_event::<SaveRequestEvent>),
+            handle_save_request.run_if(on_message::<SaveRequestEvent>),
         );
 
         // pick load file
@@ -34,7 +32,7 @@ impl Plugin for SaveManagementPlugin {
         app.add_systems(First, handle_load_file_picked_result);
         app.add_systems(
             Update,
-            handle_load_request.run_if(on_event::<LoadRequestEvent>),
+            handle_load_request.run_if(on_message::<LoadRequestEvent>),
         );
 
         app.add_systems(
@@ -44,19 +42,9 @@ impl Plugin for SaveManagementPlugin {
 
         app.init_resource::<ActiveSaveFile>();
 
-        app.add_systems(
-            First,
-            (
-                // Needs additional on_event condition because of the use of has_event in the moonshine_save crate.
-                // has_event doesnt consume the event and because of that it executes the pipeline multiple times per event which causes a crash.
-                // This might be fixed in the latest version of moonshine_save which is not yet published on crates io.
-                save_default()
-                    .into(file_from_event::<SaveEvent>())
-                    .run_if(on_event::<SaveEvent>),
-                load(file_from_event::<LoadEvent>()).run_if(on_event::<LoadEvent>),
-            ),
-        );
-        app.add_systems(Update, new_file.run_if(on_event::<NewFileEvent>));
+        app.add_observer(save_on_default_event)
+            .add_observer(load_on_default_event);
+        app.add_systems(Update, new_file.run_if(on_message::<NewFileEvent>));
     }
 }
 
@@ -82,7 +70,7 @@ pub fn new_file(
     mut commands: Commands,
 ) {
     for entity in q_entities.iter() {
-        commands.entity(entity).despawn_recursive(); //TODO: try insert unload instead
+        commands.entity(entity).try_despawn(); //TODO: try insert unload instead
     }
 
     active_save_file.path = None;
@@ -91,38 +79,32 @@ pub fn new_file(
 fn handle_save_file_picked_result(
     receiver: Res<AsyncReceiver<SaveFilePick>>,
     mut active_save_file: ResMut<ActiveSaveFile>,
-    mut save_ev_writer: EventWriter<SaveEvent>,
+    mut commands: Commands,
 ) {
     for result in receiver.try_iter() {
         active_save_file.path = Some(result.clone());
-        save_ev_writer.send(SaveEvent {
-            path: result.clone(),
-        });
+        commands.trigger_save(save_world(result.0));
     }
 }
 
 fn handle_load_file_picked_result(
     receiver: Res<AsyncReceiver<LoadFilePick>>,
     mut active_save_file: ResMut<ActiveSaveFile>,
-    mut load_ev_writer: EventWriter<LoadEvent>,
+    mut commands: Commands,
 ) {
     for result in receiver.try_iter() {
         active_save_file.path = Some(result.clone());
-        load_ev_writer.send(LoadEvent {
-            path: result.clone(),
-        });
+        commands.trigger_load(LoadWorld::default_from_file(result.0));
     }
 }
 
 fn handle_save_request(
     sender: Res<AsyncSender<SaveFilePick>>,
     active_save_file: Res<ActiveSaveFile>,
-    mut save_ev_writer: EventWriter<SaveEvent>,
+    mut commands: Commands,
 ) {
     if let Some(active_save_file_path) = active_save_file.path.clone() {
-        save_ev_writer.send(SaveEvent {
-            path: active_save_file_path,
-        });
+        commands.trigger_save(save_world(active_save_file_path));
         return;
     }
 
@@ -166,6 +148,13 @@ fn handle_load_request(sender: Res<AsyncSender<LoadFilePick>>) {
         .detach();
 }
 
+/// Creates the save event for saving all models into the given file.
+fn save_world(path: PathBuf) -> SaveWorld {
+    // ObservedBy references observer entities (e.g. the per-wire selection observers),
+    // those are recreated at runtime and must not be saved.
+    SaveWorld::default_into_file(path).exclude_component::<ObservedBy>()
+}
+
 /// Gets the "saves" folder that is relative to the executable.
 fn get_saves_folder() -> PathBuf {
     let mut exe_path = current_exe().expect("Failed to get current executable path");
@@ -178,7 +167,7 @@ fn update_window_title(
     active_save_file: Res<ActiveSaveFile>,
     mut q_window: Query<&mut Window, With<PrimaryWindow>>,
 ) {
-    if let Ok(mut window) = q_window.get_single_mut() {
+    if let Ok(mut window) = q_window.single_mut() {
         window.title = match &active_save_file.path {
             Some(path) => path.file_name().unwrap().to_str().unwrap().to_string(),
             None => "New File".into(),

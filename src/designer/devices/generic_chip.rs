@@ -1,7 +1,6 @@
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
-use moonshine_core::object::{Object, ObjectInstance};
-use moonshine_view::{BuildView, ViewCommands};
+use moonshine_view::prelude::*;
 use uuid::Uuid;
 
 use crate::{
@@ -62,12 +61,12 @@ impl GenericChipLabelBundle {
             chip_label: GenericChipLabel,
             text_2d: Text2d::new(label),
             text_font: TextFont {
-                font: common_assets.font.clone(),
-                font_size: render_settings.chip_label_font_size,
+                font: common_assets.font.clone().into(),
+                font_size: FontSize::Px(render_settings.chip_label_font_size),
                 ..default()
             },
             text_color: TextColor(Color::BLACK),
-            text_layout: TextLayout::new_with_justify(JustifyText::Center),
+            text_layout: TextLayout::justify(Justify::Center),
             transform: Transform::from_xyz(0.0, 0.0, 0.01),
         }
     }
@@ -79,9 +78,7 @@ pub struct GenericChipBody;
 #[derive(Bundle)]
 pub struct GenericChipBodyBundle {
     chip_body: GenericChipBody,
-    fill: Fill,
-    stroke: Stroke,
-    shape_bundle: ShapeBundle,
+    shape: Shape,
 }
 
 impl GenericChipBodyBundle {
@@ -97,19 +94,17 @@ impl GenericChipBodyBundle {
 
         Self {
             chip_body: GenericChipBody,
-            fill: Fill::color(render_settings.chip_color),
-            stroke: Stroke::new(
+            shape: ShapeBuilder::with(&shapes::Rectangle {
+                extents: chip_extents,
+                radii: Some(BorderRadii::single(render_settings.device_border_radius)),
+                ..default()
+            })
+            .fill(render_settings.chip_color)
+            .stroke((
                 render_settings.device_stroke_color,
                 render_settings.device_stroke_width,
-            ),
-            shape_bundle: ShapeBundle {
-                path: GeometryBuilder::build_as(&shapes::Rectangle {
-                    extents: chip_extents,
-                    radii: Some(BorderRadii::single(render_settings.device_border_radius)),
-                    ..default()
-                }),
-                ..default()
-            },
+            ))
+            .build(),
         }
     }
 }
@@ -179,7 +174,7 @@ impl GenericChipPinCollectionBundle {
     }
 
     fn spawn_pins(
-        pin_collection: &mut ChildBuilder,
+        pin_collection: &mut ChildSpawnerCommands,
         render_settings: &CircuitBoardRenderingSettings,
         common_assets: &CommonAssets,
         chip_extents: Vec2,
@@ -202,8 +197,8 @@ impl GenericChipPinCollectionBundle {
                         pin_model.label.clone(),
                         TextColor(Color::BLACK),
                         TextFont {
-                            font: common_assets.font.clone(),
-                            font_size: render_settings.chip_pin_label_font_size,
+                            font: common_assets.font.clone().into(),
+                            font_size: FontSize::Px(render_settings.chip_pin_label_font_size),
                             ..default()
                         },
                         Vec3::new(12.0, 0.0, 0.2),
@@ -224,8 +219,8 @@ impl GenericChipPinCollectionBundle {
                     output_pin_model.label.clone(),
                     TextColor(Color::BLACK),
                     TextFont {
-                        font: common_assets.font.clone(),
-                        font_size: render_settings.chip_pin_label_font_size,
+                        font: common_assets.font.clone().into(),
+                        font_size: FontSize::Px(render_settings.chip_pin_label_font_size),
                         ..default()
                     },
                     Vec3::new(-12.0, 0.0, 0.2),
@@ -234,51 +229,62 @@ impl GenericChipPinCollectionBundle {
     }
 }
 
-impl BuildView<DeviceViewKind> for GenericChip {
-    fn build(
-        world: &World,
-        object: Object<DeviceViewKind>,
-        mut view: ViewCommands<DeviceViewKind>,
-    ) {
-        let common_assets = world.resource::<CommonAssets>();
-        let render_settings = world.resource::<CircuitBoardRenderingSettings>();
+/// Builds the view of a [`GenericChip`] once its [`Viewable`] is spawned.
+#[allow(clippy::type_complexity)]
+pub fn build_generic_chip_view(
+    event: On<Add<Viewable<DeviceViewKind>>>,
+    q_models: Query<(
+        &Viewable<DeviceViewKind>,
+        &Position,
+        &Rotation,
+        &PinModelCollection,
+        &GenericChip,
+    )>,
+    common_assets: Res<CommonAssets>,
+    render_settings: Res<CircuitBoardRenderingSettings>,
+    mut commands: Commands,
+) {
+    let Ok((viewable, position, rotation, pin_model_collection, generic_chip)) =
+        q_models.get(event.entity)
+    else {
+        return;
+    };
 
-        let position = world.get::<Position>(object.entity()).unwrap();
-        let rotation = world.get::<Rotation>(object.entity()).unwrap();
-        let pin_model_collection = world.get::<PinModelCollection>(object.entity()).unwrap();
-        let generic_chip = world.get::<GenericChip>(object.entity()).unwrap();
+    let render_settings = render_settings.as_ref();
+    let common_assets = common_assets.as_ref();
 
-        let chip_extents = calculate_chip_extents(
-            render_settings,
-            pin_model_collection.num_inputs(),
-            pin_model_collection.num_outputs(),
-        );
+    let chip_extents = calculate_chip_extents(
+        render_settings,
+        pin_model_collection.num_inputs(),
+        pin_model_collection.num_outputs(),
+    );
 
-        view.insert(DeviceViewBundle::new(*position, *rotation, chip_extents))
-            .with_children(|device| {
-                device.spawn(GenericChipLabelBundle::new(
-                    generic_chip.name.clone(),
-                    render_settings,
-                    common_assets,
-                ));
-                device.spawn(GenericChipBodyBundle::new(
-                    render_settings,
-                    pin_model_collection,
-                ));
+    commands
+        .entity(viewable.view().entity())
+        .insert(DeviceViewBundle::new(*position, *rotation, chip_extents))
+        .with_children(|device| {
+            device.spawn(GenericChipLabelBundle::new(
+                generic_chip.name.clone(),
+                render_settings,
+                common_assets,
+            ));
+            device.spawn(GenericChipBodyBundle::new(
+                render_settings,
+                pin_model_collection,
+            ));
 
-                device
-                    .spawn(GenericChipPinCollectionBundle::new())
-                    .with_children(|pc| {
-                        GenericChipPinCollectionBundle::spawn_pins(
-                            pc,
-                            render_settings,
-                            common_assets,
-                            chip_extents,
-                            pin_model_collection,
-                        );
-                    });
-            });
-    }
+            device
+                .spawn(GenericChipPinCollectionBundle::new())
+                .with_children(|pc| {
+                    GenericChipPinCollectionBundle::spawn_pins(
+                        pc,
+                        render_settings,
+                        common_assets,
+                        chip_extents,
+                        pin_model_collection,
+                    );
+                });
+        });
 }
 
 /// Calculates the chip extents based on the amount of input/output pins.

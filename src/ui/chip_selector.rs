@@ -1,4 +1,10 @@
-use bevy::{color::palettes::css::GRAY, prelude::*, text::FontSmoothing};
+use bevy::{
+    color::palettes::css::GRAY,
+    picking::hover::Hovered,
+    prelude::*,
+    text::FontSmoothing,
+    ui_widgets::{Activate, ActivateOnPress, Button},
+};
 
 use crate::{
     assets::common_assets::CommonAssets,
@@ -9,8 +15,9 @@ use crate::{
 #[derive(Component)]
 pub struct ChipSelector;
 
+/// A button in the chip selector, storing the device id it spawns.
 #[derive(Component)]
-pub struct ChipButton;
+pub struct ChipButton(pub String);
 
 pub fn spawn_chip_selector(
     mut commands: Commands,
@@ -31,13 +38,16 @@ pub fn spawn_chip_selector(
                 ..default()
             },
             BackgroundColor(Color::WHITE),
-            BorderColor(Color::BLACK),
+            BorderColor::all(Color::BLACK),
         ))
         .with_children(|cs| {
             for device_id in q_device_ids.devices.iter() {
                 cs.spawn((
-                    ChipButton,
+                    ChipButton(device_id.clone()),
                     Button,
+                    // spawn the device on press (not click) so it can be dragged out right away
+                    ActivateOnPress,
+                    Hovered::default(),
                     Node {
                         width: Val::Percent(100.0),
                         justify_content: JustifyContent::Center,
@@ -46,13 +56,15 @@ pub fn spawn_chip_selector(
                     },
                     BackgroundColor(Color::WHITE),
                 ))
+                .observe(on_chip_button_activate)
                 .with_children(|b| {
                     b.spawn((
                         Text::new(device_id),
                         TextFont {
-                            font: common_assets.font.clone(),
-                            font_size: 20.0,
+                            font: common_assets.font.clone().into(),
+                            font_size: FontSize::Px(20.0),
                             font_smoothing: FontSmoothing::None,
+                            ..default()
                         },
                         TextColor(Color::BLACK),
                     ));
@@ -61,32 +73,32 @@ pub fn spawn_chip_selector(
         });
 }
 
-#[allow(clippy::type_complexity)]
-pub fn chip_selector_button_interact(
-    mut q_buttons: Query<
-        (&Interaction, &mut BackgroundColor, &Children),
-        (Changed<Interaction>, With<ChipButton>),
-    >,
-    q_texts: Query<&Text>,
-    mut spawn_ev_writer: EventWriter<SpawnDeviceEvent>,
+/// Spawns the device belonging to a chip button when it is pressed.
+fn on_chip_button_activate(
+    event: On<Activate>,
+    q_buttons: Query<&ChipButton>,
+    mut spawn_ev_writer: MessageWriter<SpawnDeviceEvent>,
 ) {
-    for (interaction, mut background_color, children) in q_buttons.iter_mut() {
-        let button_text = q_texts.get(*children.first().unwrap()).unwrap();
+    let Ok(chip_button) = q_buttons.get(event.entity) else {
+        return;
+    };
 
-        match *interaction {
-            Interaction::None => {
-                background_color.0 = Color::WHITE;
-            }
-            Interaction::Hovered => background_color.0 = GRAY.into(),
-            Interaction::Pressed => {
-                let device_id = button_text.0.clone();
+    spawn_ev_writer.write(SpawnDeviceEvent {
+        device_id: chip_button.0.clone(),
+        position: Position::ZERO,
+        init_drag: true,
+    });
+}
 
-                spawn_ev_writer.send(SpawnDeviceEvent {
-                    device_id,
-                    position: Position::ZERO,
-                    init_drag: true,
-                });
-            }
-        }
+/// Highlights chip buttons while hovered.
+#[allow(clippy::type_complexity)]
+pub fn chip_selector_button_hover(
+    mut q_buttons: Query<(&Hovered, &mut BackgroundColor), (Changed<Hovered>, With<ChipButton>)>,
+) {
+    for (hovered, mut background_color) in q_buttons.iter_mut() {
+        background_color.0 = match hovered.get() {
+            true => GRAY.into(),
+            false => Color::WHITE,
+        };
     }
 }

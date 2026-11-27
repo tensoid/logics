@@ -11,7 +11,7 @@
 //     diagnostics: Res<DiagnosticsStore>,
 //     mut q_window: Query<&mut Window, With<PrimaryWindow>>,
 // ) {
-//     let mut window = q_window.get_single_mut().unwrap();
+//     let mut window = q_window.single_mut().unwrap();
 //     window.title = format!(
 //         "{} - {:.2}",
 //         WINDOW_TITLE,

@@ -1,12 +1,6 @@
 use bevy::prelude::*;
-use bevy_prototype_lyon::{
-    draw::{Fill, Stroke},
-    entity::ShapeBundle,
-    prelude::GeometryBuilder,
-    shapes::{self, BorderRadii},
-};
-use moonshine_core::object::{Object, ObjectInstance};
-use moonshine_view::{BuildView, ViewCommands};
+use bevy_prototype_lyon::prelude::*;
+use moonshine_view::prelude::*;
 use uuid::Uuid;
 
 use crate::{
@@ -15,7 +9,7 @@ use crate::{
         pin::{PinModel, PinModelCollection, PinViewBundle, PinViewCollectionBundle},
         position::Position,
         render_settings::CircuitBoardRenderingSettings,
-        rotation::{self, Rotation},
+        rotation::Rotation,
     },
 };
 
@@ -68,28 +62,24 @@ pub struct ClockBody;
 #[derive(Bundle)]
 pub struct ClockBodyBundle {
     clock_body: ClockBody,
-    fill: Fill,
-    stroke: Stroke,
-    shape_bundle: ShapeBundle,
+    shape: Shape,
 }
 
 impl ClockBodyBundle {
     fn new(render_settings: &CircuitBoardRenderingSettings) -> Self {
         Self {
             clock_body: ClockBody,
-            fill: Fill::color(render_settings.clock_color),
-            stroke: Stroke::new(
+            shape: ShapeBuilder::with(&shapes::Rectangle {
+                extents: render_settings.clock_extents,
+                radii: Some(BorderRadii::single(render_settings.device_border_radius)),
+                ..default()
+            })
+            .fill(render_settings.clock_color)
+            .stroke((
                 render_settings.device_stroke_color,
                 render_settings.device_stroke_width,
-            ),
-            shape_bundle: ShapeBundle {
-                path: GeometryBuilder::build_as(&shapes::Rectangle {
-                    extents: render_settings.clock_extents,
-                    radii: Some(BorderRadii::single(render_settings.device_border_radius)),
-                    ..default()
-                }),
-                ..default()
-            },
+            ))
+            .build(),
         }
     }
 }
@@ -114,11 +104,11 @@ impl ClockLabelBundle {
             text_2d: Text2d::new("C"),
             text_color: TextColor(Color::BLACK),
             text_font: TextFont {
-                font: common_assets.font.clone(),
-                font_size: render_settings.clock_label_font_size,
+                font: common_assets.font.clone().into(),
+                font_size: FontSize::Px(render_settings.clock_label_font_size),
                 ..default()
             },
-            text_layout: TextLayout::new_with_justify(JustifyText::Center),
+            text_layout: TextLayout::justify(Justify::Center),
             transform: Transform::from_xyz(0.0, 0.0, 0.01),
         }
     }
@@ -165,20 +155,33 @@ impl ClockPinCollectionBundle {
     }
 }
 
-impl BuildView<DeviceViewKind> for Clock {
-    fn build(
-        world: &World,
-        object: Object<DeviceViewKind>,
-        mut view: ViewCommands<DeviceViewKind>,
-    ) {
-        let render_settings = world.resource::<CircuitBoardRenderingSettings>();
-        let common_assets = world.resource::<CommonAssets>();
+/// Builds the view of a [`Clock`] once its [`Viewable`] is spawned.
+pub fn build_clock_view(
+    event: On<Add<Viewable<DeviceViewKind>>>,
+    q_models: Query<
+        (
+            &Viewable<DeviceViewKind>,
+            &Position,
+            &Rotation,
+            &PinModelCollection,
+        ),
+        With<Clock>,
+    >,
+    common_assets: Res<CommonAssets>,
+    render_settings: Res<CircuitBoardRenderingSettings>,
+    mut commands: Commands,
+) {
+    let Ok((viewable, position, rotation, pin_model_collection)) = q_models.get(event.entity)
+    else {
+        return;
+    };
 
-        let position = world.get::<Position>(object.entity()).unwrap();
-        let rotation = world.get::<Rotation>(object.entity()).unwrap();
-        let pin_model_collection = world.get::<PinModelCollection>(object.entity()).unwrap();
+    let render_settings = render_settings.as_ref();
+    let common_assets = common_assets.as_ref();
 
-        view.insert(DeviceViewBundle::new(
+    commands
+        .entity(viewable.view().entity())
+        .insert(DeviceViewBundle::new(
             *position,
             *rotation,
             render_settings.clock_extents,
@@ -196,14 +199,13 @@ impl BuildView<DeviceViewKind> for Clock {
                     ));
                 });
         });
-    }
 }
 
 pub fn tick_clocks(mut q_clocks: Query<(&mut Clock, &mut PinModelCollection)>, time: Res<Time>) {
     for (mut clock, mut pin_model_collection) in q_clocks.iter_mut() {
         clock.timer.tick(time.delta());
 
-        if clock.timer.finished() {
+        if clock.timer.is_finished() {
             let current_signal = pin_model_collection["Q"].signal_state.get_signal().clone();
             pin_model_collection["Q"]
                 .signal_state

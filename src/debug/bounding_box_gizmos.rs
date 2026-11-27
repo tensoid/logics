@@ -1,7 +1,7 @@
 use bevy::{
     color::palettes::css::{LIME, RED},
-    math::bounding::BoundingVolume,
     prelude::*,
+    shape::BoundingVolume,
 };
 
 use crate::designer::bounding_box::{BoundingBox, BoundingShape};

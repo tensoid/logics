@@ -1,6 +1,6 @@
 use bevy::prelude::*;
 use moonshine_core::kind::Kind;
-use moonshine_view::Viewable;
+use moonshine_view::prelude::*;
 
 use crate::{
     designer::{
@@ -30,7 +30,7 @@ impl RegisterDevice for App {
         // register spawn func
         self.add_systems(
             Update,
-            spawn_device::<T>.run_if(on_event::<SpawnDeviceEvent>),
+            spawn_device::<T>.run_if(on_message::<SpawnDeviceEvent>),
         );
 
         // store device_id in resource
@@ -45,7 +45,7 @@ impl RegisterDevice for App {
 
 fn spawn_device<T: Device>(
     mut commands: Commands,
-    mut spawn_events: EventReader<SpawnDeviceEvent>,
+    mut spawn_events: MessageReader<SpawnDeviceEvent>,
     q_selected_entities: Query<Entity, With<Selected>>,
     mut q_cursor: Query<&mut Cursor>,
 ) {
@@ -132,6 +132,8 @@ pub struct DeviceViewKind;
 impl Kind for DeviceViewKind {
     type Filter = With<DeviceModel>;
 }
+
+impl ViewableKind for DeviceViewKind {}
 
 pub fn update_device_positions(
     devices: Query<(&Viewable<DeviceViewKind>, &Position), Changed<Position>>,

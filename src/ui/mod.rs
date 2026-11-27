@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 
 use self::{
-    chip_selector::{chip_selector_button_interact, spawn_chip_selector},
+    chip_selector::{chip_selector_button_hover, spawn_chip_selector},
     cursor_captured::{check_cursor_captured, IsCursorCaptured},
 };
 
@@ -15,6 +15,6 @@ impl Plugin for UIPlugin {
         app.insert_resource(IsCursorCaptured(false))
             .add_systems(Startup, spawn_chip_selector)
             .add_systems(Update, check_cursor_captured)
-            .add_systems(Update, chip_selector_button_interact);
+            .add_systems(Update, chip_selector_button_hover);
     }
 }

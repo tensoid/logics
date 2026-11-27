@@ -13,15 +13,18 @@ pub mod xor_2;
 
 use and_2::And2;
 use bevy::prelude::*;
-use binary_io::{toggle_binary_switch, update_board_binary_displays, BinaryDisplay, BinarySwitch};
-use clock::{tick_clocks, Clock};
+use binary_io::{
+    build_binary_display_view, build_binary_switch_view, toggle_binary_switch,
+    update_board_binary_displays, BinaryDisplay, BinarySwitch,
+};
+use clock::{build_clock_view, tick_clocks, Clock};
 use d_flipflop::DFlipFlop;
 use device::{
     update_device_positions, update_device_rotation, DeviceModel, DeviceViewKind, RegisterDevice,
 };
-use generic_chip::GenericChip;
+use generic_chip::{build_generic_chip_view, GenericChip};
 use jk_flipflop::JKFlipFlop;
-use moonshine_view::RegisterView;
+use moonshine_view::prelude::*;
 use nand_2::Nand2;
 use not::Not;
 use or_2::Or2;
@@ -45,10 +48,11 @@ impl Plugin for DevicePlugin {
             .register_type::<PinModelCollection>()
             .register_type::<Clock>();
 
-        app.add_view::<DeviceViewKind, BinarySwitch>()
-            .add_view::<DeviceViewKind, BinaryDisplay>()
-            .add_view::<DeviceViewKind, GenericChip>()
-            .add_view::<DeviceViewKind, Clock>();
+        app.register_viewable::<DeviceViewKind>()
+            .add_observer(build_binary_switch_view)
+            .add_observer(build_binary_display_view)
+            .add_observer(build_generic_chip_view)
+            .add_observer(build_clock_view);
 
         app.register_device::<And2>()
             .register_device::<Nand2>()

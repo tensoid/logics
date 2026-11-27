@@ -1,6 +1,6 @@
 use bevy::{
-    math::bounding::{Aabb2d, BoundingCircle, BoundingVolume, IntersectsVolume},
     prelude::*,
+    shape::{Aabb2d, BoundingCircle, BoundingVolume, IntersectsVolume},
 };
 
 #[derive(Clone)]

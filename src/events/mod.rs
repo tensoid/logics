@@ -1,30 +1,24 @@
-use bevy::prelude::*;
-use moonshine_save::GetFilePath;
-
-use std::path::{Path, PathBuf};
-
 use crate::designer::position::Position;
+use bevy::prelude::*;
 
 pub struct EventsPlugin;
 
 impl Plugin for EventsPlugin {
     fn build(&self, app: &mut App) {
-        app.add_event::<DeleteEvent>()
-            .add_event::<SpawnDeviceEvent>()
-            .add_event::<ToggleDebugModeEvent>()
-            .add_event::<CopyEvent>()
-            .add_event::<PasteEvent>()
-            .add_event::<RotateEvent>()
-            .add_event::<SelectAllEvent>()
-            .add_event::<SaveEvent>()
-            .add_event::<LoadEvent>()
-            .add_event::<SaveRequestEvent>()
-            .add_event::<LoadRequestEvent>()
-            .add_event::<NewFileEvent>();
+        app.add_message::<DeleteEvent>()
+            .add_message::<SpawnDeviceEvent>()
+            .add_message::<ToggleDebugModeEvent>()
+            .add_message::<CopyEvent>()
+            .add_message::<PasteEvent>()
+            .add_message::<RotateEvent>()
+            .add_message::<SelectAllEvent>()
+            .add_message::<SaveRequestEvent>()
+            .add_message::<LoadRequestEvent>()
+            .add_message::<NewFileEvent>();
     }
 }
 
-#[derive(Event, Clone)]
+#[derive(Message, Clone)]
 pub struct SpawnDeviceEvent {
     pub device_id: String,
     pub position: Position,
@@ -33,51 +27,29 @@ pub struct SpawnDeviceEvent {
 
 //TODO: prefix designer events
 
-#[derive(Event, Clone)]
+#[derive(Message, Clone)]
 pub struct ToggleDebugModeEvent;
 
-#[derive(Event, Clone)]
+#[derive(Message, Clone)]
 pub struct DeleteEvent;
 
-#[derive(Event, Clone)]
+#[derive(Message, Clone)]
 pub struct RotateEvent;
 
-#[derive(Event, Clone)]
+#[derive(Message, Clone)]
 pub struct CopyEvent;
 
-#[derive(Event, Clone)]
+#[derive(Message, Clone)]
 pub struct PasteEvent;
 
-#[derive(Event, Clone)]
+#[derive(Message, Clone)]
 pub struct SelectAllEvent;
 
-#[derive(Event, Clone)]
-pub struct SaveEvent {
-    pub path: PathBuf,
-}
-
-impl GetFilePath for SaveEvent {
-    fn path(&self) -> &Path {
-        &self.path
-    }
-}
-
-#[derive(Event, Clone)]
-pub struct LoadEvent {
-    pub path: PathBuf,
-}
-
-impl GetFilePath for LoadEvent {
-    fn path(&self) -> &Path {
-        &self.path
-    }
-}
-
-#[derive(Event, Clone)]
+#[derive(Message, Clone)]
 pub struct SaveRequestEvent;
 
-#[derive(Event, Clone)]
+#[derive(Message, Clone)]
 pub struct LoadRequestEvent;
 
-#[derive(Event, Clone)]
+#[derive(Message, Clone)]
 pub struct NewFileEvent;

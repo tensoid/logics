@@ -1,7 +1,6 @@
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
-use moonshine_core::object::Object;
-use moonshine_view::{BuildView, RegisterView, ViewCommands, Viewable};
+use moonshine_view::prelude::*;
 use uuid::Uuid;
 use wire_joint::{create_wire_joint, WireJointModel};
 
@@ -20,6 +19,7 @@ use super::{
     position::Position,
     render_settings::CircuitBoardRenderingSettings,
     selection::Selected,
+    shape_path::build_path,
     signal::{Signal, SignalState},
 };
 
@@ -38,7 +38,8 @@ impl Plugin for WirePlugin {
         app.add_observer(on_create_wire);
         app.add_observer(on_remove_wire);
 
-        app.add_viewable::<WireModel>();
+        app.register_viewable::<WireModel>()
+            .add_observer(build_wire_view);
         app.add_systems(
             Update,
             (
@@ -76,6 +77,8 @@ pub struct WireNodes(pub Vec<WireNode>);
 #[reflect(Component)]
 pub struct WireModel;
 
+impl ViewableKind for WireModel {}
+
 #[derive(Bundle)]
 pub struct WireModelBundle {
     pub wire_model: WireModel,
@@ -96,19 +99,19 @@ impl WireModelBundle {
 }
 
 /// Creates observers when a wire is spawned
-pub fn on_create_wire(trigger: Trigger<OnAdd, WireModel>, mut commands: Commands) {
-    commands.entity(trigger.entity()).observe(on_select_wire);
-    commands.entity(trigger.entity()).observe(on_deselect_wire);
+pub fn on_create_wire(event: On<Add<WireModel>>, mut commands: Commands) {
+    commands.entity(event.entity).observe(on_select_wire);
+    commands.entity(event.entity).observe(on_deselect_wire);
 }
 
 /// Selects the wire joints when a wire is selected
 fn on_select_wire(
-    trigger: Trigger<OnAdd, Selected>,
+    event: On<Add<Selected>>,
     q_wires: Query<&WireNodes>,
     model_registry: Res<ModelRegistry>,
     mut commands: Commands,
 ) {
-    let wire_nodes = q_wires.get(trigger.entity()).unwrap();
+    let wire_nodes = q_wires.get(event.entity).unwrap();
 
     for wire_node in wire_nodes.0.iter() {
         let WireNode::Joint(joint) = wire_node else {
@@ -123,12 +126,12 @@ fn on_select_wire(
 
 /// Deselects the wire joints when a wire is deselected
 fn on_deselect_wire(
-    trigger: Trigger<OnRemove, Selected>,
+    event: On<Remove<Selected>>,
     q_wires: Query<&WireNodes>,
     model_registry: Res<ModelRegistry>,
     mut commands: Commands,
 ) {
-    let wire_nodes = q_wires.get(trigger.entity()).unwrap();
+    let wire_nodes = q_wires.get(event.entity).unwrap();
 
     for wire_node in wire_nodes.0.iter() {
         let WireNode::Joint(joint) = wire_node else {
@@ -145,12 +148,12 @@ fn on_deselect_wire(
 /// Failsafe for when a wire is being deleted but its wire joints arent.
 /// Should be obsolete once wires can survive without needing to be connected to a device.
 fn on_remove_wire(
-    trigger: Trigger<OnRemove, WireNodes>,
+    event: On<Remove<WireNodes>>,
     q_wires: Query<&WireNodes>,
     model_registry: Res<ModelRegistry>,
     mut commands: Commands,
 ) {
-    let wire_nodes = q_wires.get(trigger.entity()).unwrap();
+    let wire_nodes = q_wires.get(event.entity).unwrap();
 
     let mut entities_to_delete: Vec<Entity> = Vec::new();
 
@@ -175,34 +178,41 @@ pub struct WireView;
 #[derive(Bundle)]
 pub struct WireViewBundle {
     wire_view: WireView,
-    shape_bundle: ShapeBundle,
-    stroke: Stroke,
+    shape: Shape,
+    transform: Transform,
     bounding_box: BoundingBox,
 }
 
 impl WireViewBundle {
     pub fn new(render_settings: &CircuitBoardRenderingSettings) -> Self {
         Self {
-            shape_bundle: ShapeBundle {
-                path: GeometryBuilder::build_as(&shapes::Line(Vec2::ZERO, Vec2::ZERO)),
-                transform: Transform::from_xyz(0.0, 0.0, 0.005),
-                ..default()
-            },
-            stroke: Stroke::new(
-                render_settings.signal_low_color,
-                render_settings.wire_line_width,
-            ),
+            shape: ShapeBuilder::with(&shapes::Line(Vec2::ZERO, Vec2::ZERO))
+                .stroke((
+                    render_settings.signal_low_color,
+                    render_settings.wire_line_width,
+                ))
+                .build(),
+            transform: Transform::from_xyz(0.0, 0.0, 0.005),
             wire_view: WireView,
             bounding_box: BoundingBox::wire_new(Vec::new(), render_settings.wire_line_width, true),
         }
     }
 }
 
-impl BuildView for WireModel {
-    fn build(world: &World, _: Object<WireModel>, mut view: ViewCommands<Self>) {
-        let render_settings = world.resource::<CircuitBoardRenderingSettings>();
-        view.insert(WireViewBundle::new(render_settings));
-    }
+/// Builds the view of a wire once its [`Viewable`] is spawned.
+fn build_wire_view(
+    event: On<Add<Viewable<WireModel>>>,
+    q_wires: Query<&Viewable<WireModel>>,
+    render_settings: Res<CircuitBoardRenderingSettings>,
+    mut commands: Commands,
+) {
+    let Ok(viewable) = q_wires.get(event.entity) else {
+        return;
+    };
+
+    commands
+        .entity(viewable.view().entity())
+        .insert(WireViewBundle::new(&render_settings));
 }
 
 #[allow(clippy::type_complexity)]
@@ -212,12 +222,12 @@ pub fn update_wire_views(
     q_wire_joints: Query<(&ModelId, &Position), With<WireJointModel>>,
     model_registry: Res<ModelRegistry>,
     q_cursor: Query<&Cursor>,
-    mut q_wire_views: Query<&mut Path, With<WireView>>,
+    mut q_wire_views: Query<&mut Shape, With<WireView>>,
 ) {
     let cursor = get_cursor!(q_cursor);
 
     for (wire, wire_viewable, wire_entity) in q_wires.iter() {
-        let mut wire_path = q_wire_views.get_mut(wire_viewable.view().entity()).unwrap();
+        let mut wire_shape = q_wire_views.get_mut(wire_viewable.view().entity()).unwrap();
 
         //TODO: duplicate code, only update bounding box then use values from there
         let mut points: Vec<Vec2> = wire
@@ -256,7 +266,7 @@ pub fn update_wire_views(
             closed: false,
         };
 
-        *wire_path = ShapePath::build_as(&new_wire);
+        wire_shape.path = build_path(&new_wire);
     }
 }
 
@@ -401,7 +411,7 @@ pub fn cancel_wire_placement(
 
     if let CursorState::DraggingWire(wire_entity, _) = cursor.state {
         cursor.state = CursorState::Idle;
-        commands.entity(wire_entity).despawn_recursive();
+        commands.entity(wire_entity).try_despawn();
     }
 }
 
@@ -412,12 +422,12 @@ pub fn cancel_wire_placement(
 #[allow(clippy::type_complexity)]
 pub fn update_wire_view_signal_colors(
     q_wires: Query<(&Viewable<WireModel>, &SignalState)>,
-    mut q_wire_views: Query<&mut Stroke, With<WireView>>,
+    mut q_wire_views: Query<&mut Shape, With<WireView>>,
     render_settings: Res<CircuitBoardRenderingSettings>,
 ) {
     // Color Wires
     for (wire_viewable, signal_state) in q_wires.iter() {
-        let mut wire_stroke = q_wire_views.get_mut(wire_viewable.view().entity()).unwrap();
+        let mut wire_shape = q_wire_views.get_mut(wire_viewable.view().entity()).unwrap();
 
         let signal_wire_stroke = Stroke::new(
             match signal_state.get_signal() {
@@ -428,7 +438,9 @@ pub fn update_wire_view_signal_colors(
             render_settings.wire_line_width,
         );
 
-        *wire_stroke = signal_wire_stroke;
+        if wire_shape.stroke != Some(signal_wire_stroke) {
+            wire_shape.stroke = Some(signal_wire_stroke);
+        }
     }
 }
 

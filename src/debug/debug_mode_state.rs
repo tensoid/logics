@@ -12,7 +12,7 @@ pub enum DebugModeState {
 pub fn toggle_debug_mode(
     debug_mode_state: Res<State<DebugModeState>>,
     mut debug_mode_next_state: ResMut<NextState<DebugModeState>>,
-    mut toggle_debug_mode_ev: EventReader<ToggleDebugModeEvent>,
+    mut toggle_debug_mode_ev: MessageReader<ToggleDebugModeEvent>,
 ) {
     for _ in toggle_debug_mode_ev.read() {
         let next_state = match debug_mode_state.get() {
