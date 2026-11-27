@@ -5,21 +5,26 @@ use std::time::Duration;
 use bevy::prelude::*;
 
 use crate::model::{
-    devices::device::{Device, DeviceModelBundle},
-    pin::{PinModel, PinModelCollection},
+    devices::device::{Device, DeviceModel},
+    pin::{DevicePins, PinModel},
     position::Position,
 };
 
 #[derive(Component, Reflect, Clone)]
 #[type_path = "logics"]
 #[reflect(Component)]
+#[require(DeviceModel)]
 pub struct Clock {
     timer: Timer,
 }
 
 impl Device for Clock {
     fn create_bundle(position: Position) -> impl Bundle {
-        ClockBundle::new(position, 0.2)
+        (
+            Clock::new(0.2),
+            position,
+            related!(DevicePins[PinModel::output("Q")]),
+        )
     }
 
     fn device_id() -> &'static str {
@@ -38,22 +43,5 @@ impl Clock {
     pub fn tick(&mut self, delta: Duration) -> bool {
         self.timer.tick(delta);
         self.timer.is_finished()
-    }
-}
-
-#[derive(Bundle, Clone)]
-pub struct ClockBundle {
-    clock: Clock,
-    model_bundle: DeviceModelBundle,
-    pin_model_collection: PinModelCollection,
-}
-
-impl ClockBundle {
-    fn new(position: Position, timer_seconds: f32) -> Self {
-        Self {
-            clock: Clock::new(timer_seconds),
-            model_bundle: DeviceModelBundle::new(position),
-            pin_model_collection: PinModelCollection(vec![PinModel::new_output("Q".into())]),
-        }
     }
 }

@@ -1,14 +1,14 @@
 use bevy::prelude::*;
 
-#[derive(PartialEq, Clone, Debug, Reflect)]
+#[derive(PartialEq, Eq, Clone, Copy, Debug, Default, Reflect)]
 #[type_path = "logics"]
 pub enum Signal {
+    #[default]
     Low,
     High,
     Conflict,
 }
 
-#[allow(dead_code)]
 impl Signal {
     /// Negates the signal if its Low or High, otherwise keeps original signal.
     pub fn negate(self) -> Self {
@@ -20,9 +20,13 @@ impl Signal {
     }
 }
 
-#[derive(PartialEq, Clone, Debug, Component, Reflect)]
+/// The signal on a pin or wire.
+///
+/// Signals pushed during propagation are collected in `next_signals`
+/// and resolved by [`SignalState::apply_signals`].
+#[derive(PartialEq, Clone, Debug, Default, Component, Reflect)]
 #[type_path = "logics"]
-#[reflect(Component)]
+#[reflect(Component, Default)]
 pub struct SignalState {
     previous_signal: Signal,
     signal: Signal,
@@ -30,53 +34,70 @@ pub struct SignalState {
 }
 
 impl SignalState {
-    pub fn new(signal: Signal) -> Self {
-        Self {
-            previous_signal: signal.clone(),
-            signal,
-            next_signals: Vec::new(),
-        }
+    pub fn get_previous_signal(&self) -> Signal {
+        self.previous_signal
     }
 
-    pub fn get_previous_signal(&self) -> &Signal {
-        &self.previous_signal
+    pub fn get_signal(&self) -> Signal {
+        self.signal
     }
 
-    pub fn get_signal(&self) -> &Signal {
-        &self.signal
+    pub fn get_latest_signal(&self) -> Signal {
+        self.next_signals.last().copied().unwrap_or(self.signal)
     }
 
-    pub fn get_latest_signal(&self) -> &Signal {
-        self.next_signals.last().unwrap_or(&self.signal)
-    }
-
-    pub fn set_signal(&mut self, signal: Signal) {
+    /// Sets the signal immediately. Returns `true` if the signal changed.
+    pub fn set_signal(&mut self, signal: Signal) -> bool {
         self.next_signals.clear();
         self.next_signals.push(signal);
-        self.apply_signals();
+        self.apply_signals()
     }
 
     pub fn push_signal(&mut self, signal: Signal) {
         self.next_signals.push(signal);
     }
 
-    pub fn apply_signals(&mut self) {
-        if self.next_signals.is_empty() {
-            return;
-        }
-
-        self.previous_signal = self.signal.clone();
-
-        let conflict = !self
-            .next_signals
-            .iter()
-            .all(|signal| signal == self.next_signals.first().unwrap());
-
-        self.signal = match conflict {
-            false => self.next_signals.first().unwrap().clone(),
-            true => Signal::Conflict,
+    /// Resolves the pushed signals, different signals result in a conflict.
+    /// Returns `true` if the signal changed.
+    pub fn apply_signals(&mut self) -> bool {
+        let Some(&first) = self.next_signals.first() else {
+            return false;
         };
 
+        self.previous_signal = self.signal;
+        self.signal = match self.next_signals.iter().all(|&signal| signal == first) {
+            true => first,
+            false => Signal::Conflict,
+        };
         self.next_signals.clear();
+
+        self.signal != self.previous_signal
+    }
+}
+
+/// Updates a [`SignalState`] while only triggering change detection
+/// when the resolved signal actually changes, so `Changed<SignalState>` can be used to
+/// react to signal changes.
+pub trait TrackedSignal {
+    fn set_signal_tracked(&mut self, signal: Signal);
+    fn push_signal_untracked(&mut self, signal: Signal);
+    fn apply_signals_tracked(&mut self);
+}
+
+impl TrackedSignal for Mut<'_, SignalState> {
+    fn set_signal_tracked(&mut self, signal: Signal) {
+        if self.bypass_change_detection().set_signal(signal) {
+            self.set_changed();
+        }
+    }
+
+    fn push_signal_untracked(&mut self, signal: Signal) {
+        self.bypass_change_detection().push_signal(signal);
+    }
+
+    fn apply_signals_tracked(&mut self) {
+        if self.bypass_change_detection().apply_signals() {
+            self.set_changed();
+        }
     }
 }

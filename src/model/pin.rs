@@ -1,179 +1,99 @@
-//! Pin models: the signal state of a device's inputs and outputs.
+//! Pin models: the inputs and outputs of a device.
+//!
+//! Every pin is its own entity, linked to its device with the [`PinOf`] relationship.
+//! Wires connect to pins directly, see [`crate::model::wire`].
 
 use bevy::prelude::*;
-use std::ops::{Deref, DerefMut, Index, IndexMut};
-use uuid::Uuid;
+use moonshine_save::save::Save;
 
-use crate::model::{signal::Signal, wire::WireNode, SignalState, WireNodes};
+use crate::model::signal::SignalState;
 
-#[derive(Reflect, PartialEq, Clone)]
+#[derive(Reflect, PartialEq, Eq, Clone, Copy, Debug)]
 #[type_path = "logics"]
 pub enum PinType {
     Input,
     Output,
 }
 
-//TODO: maybe make pinmodel an entity. its weird having these inside a component.
-#[derive(Reflect, Clone)]
+/// A pin of a device. The signal on the pin is stored in its [`SignalState`].
+#[derive(Component, Reflect, Clone, Debug)]
 #[type_path = "logics"]
+#[reflect(Component)]
+#[require(Save, SignalState)]
 pub struct PinModel {
-    pub signal_state: SignalState,
     pub pin_type: PinType,
     pub label: String,
-    pub uuid: Uuid,
 }
 
 impl PinModel {
-    /// Creates a new PinModel with [`PinType::Input`].
-    pub fn new_input(label: String) -> Self {
+    pub fn input(label: impl Into<String>) -> Self {
         Self {
-            label,
             pin_type: PinType::Input,
-            signal_state: SignalState::new(Signal::Low),
-            uuid: Uuid::new_v4(),
+            label: label.into(),
         }
     }
 
-    /// Creates a new PinModel with [`PinType::Output`].
-    pub fn new_output(label: String) -> Self {
+    pub fn output(label: impl Into<String>) -> Self {
         Self {
-            label,
             pin_type: PinType::Output,
-            signal_state: SignalState::new(Signal::Low),
-            uuid: Uuid::new_v4(),
+            label: label.into(),
         }
+    }
+
+    pub fn is_input(&self) -> bool {
+        self.pin_type == PinType::Input
+    }
+
+    pub fn is_output(&self) -> bool {
+        self.pin_type == PinType::Output
     }
 }
 
-#[derive(Component, Reflect, Clone)]
+/// The device a pin belongs to.
+#[derive(Component, Reflect, Debug)]
 #[type_path = "logics"]
-#[reflect(Component)]
-pub struct PinModelCollection(pub Vec<PinModel>);
+#[reflect(Component, FromWorld)]
+#[relationship(relationship_target = DevicePins)]
+pub struct PinOf(#[entities] pub Entity);
 
-#[allow(dead_code)]
-impl PinModelCollection {
-    pub fn find_in_collections<'a>(
-        uuid: Uuid,
-        collections: impl Iterator<Item = &'a PinModelCollection>,
-    ) -> Option<&'a PinModel> {
-        for collection in collections {
-            if let Some(pin_model) = collection.get_model(uuid) {
-                return Some(pin_model);
-            }
-        }
-        None
-    }
-
-    // TODO: fix this jank, maybe panic if not found i dunno
-    pub fn pin_model_scope<'a, F, R>(
-        collections: impl Iterator<Item = Mut<'a, PinModelCollection>>,
-        uuid: Uuid,
-        f: F,
-    ) -> Option<R>
-    where
-        F: FnOnce(&mut PinModel) -> R,
-    {
-        for mut collection in collections {
-            if let Some(pin_model) = collection.get_model_mut(uuid) {
-                // Apply the closure to mutate the PinModel
-                return Some(f(pin_model));
-            }
-        }
-        None
-    }
-
-    pub fn get_model(&self, uuid: Uuid) -> Option<&PinModel> {
-        self.iter().find(|m| m.uuid.eq(&uuid))
-    }
-
-    pub fn get_model_mut(&mut self, uuid: Uuid) -> Option<&mut PinModel> {
-        self.iter_mut().find(|m| m.uuid.eq(&uuid))
-    }
-
-    pub fn iter_inputs(&self) -> impl Iterator<Item = &PinModel> {
-        self.iter().filter(|m| m.pin_type.eq(&PinType::Input))
-    }
-
-    pub fn iter_inputs_mut(&mut self) -> impl Iterator<Item = &mut PinModel> {
-        self.iter_mut().filter(|m| m.pin_type.eq(&PinType::Input))
-    }
-
-    pub fn iter_outputs(&self) -> impl Iterator<Item = &PinModel> {
-        self.iter().filter(|m| m.pin_type.eq(&PinType::Output))
-    }
-
-    pub fn iter_outputs_mut(&mut self) -> impl Iterator<Item = &mut PinModel> {
-        self.iter_mut().filter(|m| m.pin_type.eq(&PinType::Input))
-    }
-
-    pub fn num_inputs(&self) -> usize {
-        self.iter_inputs().count()
-    }
-
-    pub fn num_outputs(&self) -> usize {
-        self.iter_outputs().count()
-    }
-
-    pub fn randomize_pin_uuids(&mut self) {
-        self.iter_mut().for_each(|m| m.uuid = Uuid::new_v4());
+impl FromWorld for PinOf {
+    fn from_world(_world: &mut World) -> Self {
+        Self(Entity::PLACEHOLDER)
     }
 }
 
-/// Despawns all wires connected to a device when it is despawned.
-pub fn on_remove_pin_model_collection(
-    event: On<Remove<PinModelCollection>>,
-    q_pin_model_collection: Query<&PinModelCollection>,
-    q_wire_nodes: Query<(Entity, &WireNodes)>,
-    mut commands: Commands,
-) {
-    let pin_model_collection = q_pin_model_collection.get(event.entity).unwrap();
-    let uuids_in_pin_model_collection: Vec<Uuid> =
-        pin_model_collection.0.iter().map(|p| p.uuid).collect();
+/// All pins of a device, in the order they were spawned.
+/// Despawning the device despawns its pins.
+///
+/// Saved as well, because relationship hooks do not run when loading.
+#[derive(Component, Reflect, Default, Debug)]
+#[type_path = "logics"]
+#[reflect(Component, Default)]
+#[relationship_target(relationship = PinOf, linked_spawn)]
+pub struct DevicePins(Vec<Entity>);
 
-    let mut entities_to_delete: Vec<Entity> = Vec::new();
-
-    for (wire_entity, wire_nodes) in q_wire_nodes.iter() {
-        for wire_node in wire_nodes.0.iter() {
-            let WireNode::Pin(pin_uuid) = wire_node else {
-                continue;
-            };
-
-            if uuids_in_pin_model_collection.contains(pin_uuid) {
-                entities_to_delete.push(wire_entity);
-                break;
-            }
-        }
+impl DevicePins {
+    /// Finds the pin with the given label.
+    pub fn find(&self, q_pins: &Query<&PinModel>, label: &str) -> Option<Entity> {
+        self.0
+            .iter()
+            .copied()
+            .find(|&pin| q_pins.get(pin).is_ok_and(|pin| pin.label == label))
     }
 
-    for entity in entities_to_delete {
-        commands.entity(entity).despawn();
+    /// All pins together with their models, in order.
+    pub fn with_models<'a>(&self, q_pins: &'a Query<&PinModel>) -> Vec<(Entity, &'a PinModel)> {
+        self.0
+            .iter()
+            .filter_map(|&pin| q_pins.get(pin).ok().map(|model| (pin, model)))
+            .collect()
     }
 }
 
-impl Deref for PinModelCollection {
-    type Target = Vec<PinModel>;
+impl std::ops::Deref for DevicePins {
+    type Target = [Entity];
 
     fn deref(&self) -> &Self::Target {
         &self.0
-    }
-}
-
-impl DerefMut for PinModelCollection {
-    fn deref_mut(&mut self) -> &mut Self::Target {
-        &mut self.0
-    }
-}
-
-impl Index<&str> for PinModelCollection {
-    type Output = PinModel;
-
-    fn index(&self, index: &str) -> &Self::Output {
-        self.iter().find(|m| m.label == index).unwrap()
-    }
-}
-
-impl IndexMut<&str> for PinModelCollection {
-    fn index_mut(&mut self, index: &str) -> &mut Self::Output {
-        self.iter_mut().find(|m| m.label == index).unwrap()
     }
 }

@@ -28,7 +28,7 @@ use or_2::Or2;
 use t_flipflop::TFlipFlop;
 use xor_2::Xor2;
 
-use super::{pin::PinModelCollection, position::Position, rotation::Rotation};
+use super::{position::Position, rotation::Rotation};
 
 pub struct DeviceModelPlugin;
 
@@ -41,8 +41,15 @@ impl Plugin for DeviceModelPlugin {
             .register_type::<BinarySwitch>()
             .register_type::<BinaryDisplay>()
             .register_type::<GenericChip>()
-            .register_type::<PinModelCollection>()
-            .register_type::<Clock>();
+            .register_type::<Clock>()
+            .register_type::<And2>()
+            .register_type::<Nand2>()
+            .register_type::<Or2>()
+            .register_type::<Xor2>()
+            .register_type::<Not>()
+            .register_type::<JKFlipFlop>()
+            .register_type::<DFlipFlop>()
+            .register_type::<TFlipFlop>();
 
         app.register_device::<And2>()
             .register_device::<Nand2>()

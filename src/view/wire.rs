@@ -1,20 +1,19 @@
 //! Wire views.
 
-use bevy::prelude::*;
+use bevy::{ecs::system::SystemParam, prelude::*};
 use bevy_prototype_lyon::prelude::*;
 use moonshine_view::prelude::*;
 
 use crate::{
     model::{
-        base::{ModelId, ModelRegistry},
         editor::WireDragPoint,
         position::Position,
         signal::{Signal, SignalState},
-        wire::{WireJointModel, WireModel, WireNode, WireNodes},
+        wire::{WireEnd, WireJointModel, WireJoints, WireModel, WireStart},
     },
     view::{
         bounding_box::{BoundingBox, BoundingShape},
-        pin::PinView,
+        pin::PinViewTarget,
         render_settings::CircuitBoardRenderingSettings,
         shape_path::build_path,
     },
@@ -65,98 +64,114 @@ pub fn build_wire_view(
         .insert(WireViewBundle::new(&render_settings));
 }
 
-/// Resolves the world positions of all nodes of a wire.
-/// Pin positions are taken from the pins' [`GlobalTransform`],
+/// Resolves the world positions of the points of wires:
+/// the start pin, all joints in order and the end pin.
+///
+/// Pin positions are taken from the [`GlobalTransform`] of the pin views,
 /// so this has to run after transform propagation to be up to date.
-pub fn wire_points(
-    wire_nodes: &WireNodes,
-    q_wire_joints: &Query<(&ModelId, &Position), With<WireJointModel>>,
-    q_pins: &Query<(&GlobalTransform, &PinView)>,
-    model_registry: &ModelRegistry,
-) -> Vec<Vec2> {
-    wire_nodes
-        .0
-        .iter()
-        .map(|wire_node| match wire_node {
-            WireNode::Joint(joint_uuid) => {
-                q_wire_joints
-                    .get(model_registry.get_model_entity(joint_uuid))
-                    .unwrap()
-                    .1
-                     .0
-            }
-            WireNode::Pin(pin_uuid) => q_pins
-                .iter()
-                .find(|(_, pin_view)| pin_view.uuid == *pin_uuid)
-                .unwrap()
-                .0
-                .translation()
-                .truncate(),
-        })
-        .collect()
+#[derive(SystemParam)]
+pub struct WireGeometry<'w, 's> {
+    wires: Query<
+        'w,
+        's,
+        (
+            &'static WireStart,
+            Option<&'static WireEnd>,
+            Option<&'static WireJoints>,
+        ),
+    >,
+    joints: Query<'w, 's, &'static Position, With<WireJointModel>>,
+    pin_views: Query<'w, 's, &'static PinViewTarget>,
+    transforms: Query<'w, 's, &'static GlobalTransform>,
 }
 
-#[allow(clippy::type_complexity)]
+impl WireGeometry<'_, '_> {
+    /// The points of a wire, or `None` if the wire or one of its pin views does not exist.
+    pub fn points(&self, wire: Entity) -> Option<Vec<Vec2>> {
+        let (start, end, joints) = self.wires.get(wire).ok()?;
+
+        let mut points = vec![self.pin_position(start.0)?];
+        if let Some(joints) = joints {
+            points.extend(
+                joints
+                    .iter()
+                    .filter_map(|joint| self.joints.get(joint).ok().map(|p| p.0)),
+            );
+        }
+        if let Some(end) = end {
+            points.push(self.pin_position(end.0)?);
+        }
+
+        Some(points)
+    }
+
+    fn pin_position(&self, pin: Entity) -> Option<Vec2> {
+        let view = self.pin_views.get(pin).ok()?.view();
+        Some(self.transforms.get(view).ok()?.translation().truncate())
+    }
+}
+
 pub fn update_wire_views(
-    q_wires: Query<(&WireNodes, &Viewable<WireModel>, Option<&WireDragPoint>)>,
-    q_pins: Query<(&GlobalTransform, &PinView)>,
-    q_wire_joints: Query<(&ModelId, &Position), With<WireJointModel>>,
-    model_registry: Res<ModelRegistry>,
+    q_wires: Query<(Entity, &Viewable<WireModel>, Option<&WireDragPoint>)>,
+    wire_geometry: WireGeometry,
     mut q_wire_views: Query<&mut Shape, With<WireView>>,
 ) {
     for (wire, wire_viewable, drag_point) in q_wires.iter() {
-        let mut wire_shape = q_wire_views.get_mut(wire_viewable.view().entity()).unwrap();
+        let Some(mut points) = wire_geometry.points(wire) else {
+            continue;
+        };
+        let Ok(mut wire_shape) = q_wire_views.get_mut(wire_viewable.view().entity()) else {
+            continue;
+        };
 
-        let mut points = wire_points(wire, &q_wire_joints, &q_pins, &model_registry);
-
-        //TODO: optimize by checking if dragged first otherwise only change if changed,
-        //maybe get dragged wire first then update changed ones
+        //TODO: only update wires whose points changed
 
         // wire that is currently being placed
         if let Some(drag_point) = drag_point {
             points.push(drag_point.0);
         }
 
-        let new_wire = shapes::Polygon {
+        wire_shape.path = build_path(&shapes::Polygon {
             points,
             closed: false,
-        };
-
-        wire_shape.path = build_path(&new_wire);
+        });
     }
 }
 
-//TODO: performance
 pub fn update_wire_bbox(
-    q_wires: Query<(&WireNodes, &Viewable<WireModel>)>,
+    q_wires: Query<(Entity, &Viewable<WireModel>)>,
+    wire_geometry: WireGeometry,
     mut q_wire_views: Query<&mut BoundingBox, With<WireView>>,
-    q_wire_joints: Query<(&ModelId, &Position), With<WireJointModel>>,
-    q_pins: Query<(&GlobalTransform, &PinView)>,
-    model_registry: Res<ModelRegistry>,
 ) {
-    for (wire_nodes, wire_viewable) in q_wires.iter() {
-        let points = wire_points(wire_nodes, &q_wire_joints, &q_pins, &model_registry);
+    for (wire, wire_viewable) in q_wires.iter() {
+        let Some(points) = wire_geometry.points(wire) else {
+            continue;
+        };
+        let Ok(mut wire_bbox) = q_wire_views.get_mut(wire_viewable.view().entity()) else {
+            continue;
+        };
 
-        let mut wire_bbox = q_wire_views.get_mut(wire_viewable.view().entity()).unwrap();
-
-        match &mut wire_bbox.bounding_shape {
-            BoundingShape::Wire(wire_shape) => {
-                wire_shape.points = points;
-            }
-            _ => panic!("invalid bounding shape for wire"),
+        if let BoundingShape::Wire(wire_shape) = &mut wire_bbox.bounding_shape {
+            wire_shape.points = points;
         }
     }
 }
 
 /// Updates the wire colors to match their signal.
+#[allow(clippy::type_complexity)]
 pub fn update_wire_view_signal_colors(
-    q_wires: Query<(&Viewable<WireModel>, &SignalState)>,
+    q_wires: Query<
+        (&Viewable<WireModel>, &SignalState),
+        Or<(Changed<SignalState>, Added<Viewable<WireModel>>)>,
+    >,
     mut q_wire_views: Query<&mut Shape, With<WireView>>,
     render_settings: Res<CircuitBoardRenderingSettings>,
 ) {
     // Color Wires
     for (wire_viewable, signal_state) in q_wires.iter() {
-        let mut wire_shape = q_wire_views.get_mut(wire_viewable.view().entity()).unwrap();
+        let Ok(mut wire_shape) = q_wire_views.get_mut(wire_viewable.view().entity()) else {
+            continue;
+        };
 
         let signal_wire_stroke = Stroke::new(
             match signal_state.get_signal() {

@@ -2,7 +2,6 @@
 
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
-use uuid::Uuid;
 
 use crate::view::{bounding_box::BoundingBox, render_settings::CircuitBoardRenderingSettings};
 
@@ -26,14 +25,19 @@ impl PinViewCollectionBundle {
     }
 }
 
+/// The view of a pin, pointing to its pin model.
 #[derive(Component)]
-pub struct PinView {
-    pub uuid: Uuid,
-}
+#[relationship(relationship_target = PinViewTarget)]
+pub struct PinView(pub Entity);
 
-impl PinView {
-    pub fn new(uuid: Uuid) -> Self {
-        Self { uuid }
+/// The view of a pin model. Not saved, it is recreated with the view.
+#[derive(Component)]
+#[relationship_target(relationship = PinView)]
+pub struct PinViewTarget(Entity);
+
+impl PinViewTarget {
+    pub fn view(&self) -> Entity {
+        self.0
     }
 }
 
@@ -48,12 +52,12 @@ pub struct PinViewBundle {
 impl PinViewBundle {
     pub fn new(
         render_settings: &CircuitBoardRenderingSettings,
-        uuid: Uuid,
+        pin: Entity,
         radius: f32,
         translation: Vec3,
     ) -> Self {
         Self {
-            pin_view: PinView::new(uuid),
+            pin_view: PinView(pin),
             shape: ShapeBuilder::with(&shapes::Circle {
                 radius,
                 ..default()

@@ -6,19 +6,13 @@ use moonshine_view::prelude::*;
 
 use crate::{
     find_descendant, get_model,
-    model::{
-        base::{ModelId, ModelRegistry},
-        editor::Selected,
-        position::Position,
-        wire::{WireJointModel, WireModel, WireNodes},
-    },
+    model::{editor::Selected, wire::WireModel},
     view::{
         bounding_box::{BoundingBox, BoundingShape},
         device::DeviceViewKind,
-        pin::PinView,
         render_settings::CircuitBoardRenderingSettings,
         shape_path::build_path,
-        wire::wire_points,
+        wire::WireGeometry,
     },
 };
 
@@ -135,21 +129,19 @@ pub fn highlight_selected_devices(
 //TODO: performance, and really bad implementation
 #[allow(clippy::too_many_arguments)]
 pub fn highlight_selected_wires(
-    q_selected_wires: Query<(&WireNodes, &Viewable<WireModel>), With<Selected>>,
+    q_selected_wires: Query<(Entity, &Viewable<WireModel>), With<Selected>>,
     q_wires: Query<&Viewable<WireModel>>,
     mut q_deselected: RemovedComponents<Selected>,
     mut q_selection_outlines: Query<(Entity, &ChildOf, &mut Shape), With<WireSelectionOutline>>,
     mut commands: Commands,
     render_settings: Res<CircuitBoardRenderingSettings>,
-    q_pins: Query<(&GlobalTransform, &PinView)>,
-    q_wire_joints: Query<(&ModelId, &Position), With<WireJointModel>>,
+    wire_geometry: WireGeometry,
     q_parents: Query<&ChildOf>,
     q_wire_views: Query<&View<WireModel>>,
     q_children: Query<&Children>,
-    model_registry: Res<ModelRegistry>,
 ) {
     // add outline if missing
-    for (wire_nodes, viewable) in q_selected_wires.iter() {
+    for (wire, viewable) in q_selected_wires.iter() {
         let view_entity = viewable.view().entity();
         let mut has_outline = false;
         find_descendant!(q_children, view_entity, q_selection_outlines, |_| {
@@ -157,7 +149,7 @@ pub fn highlight_selected_wires(
         });
 
         if !has_outline {
-            let points = wire_points(wire_nodes, &q_wire_joints, &q_pins, &model_registry);
+            let points = wire_geometry.points(wire).unwrap_or_default();
             commands.entity(view_entity).with_children(|cb| {
                 cb.spawn(WireSelectionOutlineBundle::new(&render_settings, points));
             });
@@ -181,13 +173,13 @@ pub fn highlight_selected_wires(
     for (selection_outline_entity, _, mut selection_outline_shape) in
         q_selection_outlines.iter_mut()
     {
-        if let Some((wire_nodes, _)) = get_model!(
+        if let Some((wire, _)) = get_model!(
             q_parents,
             q_wire_views,
             q_selected_wires,
             selection_outline_entity
         ) {
-            let points = wire_points(wire_nodes, &q_wire_joints, &q_pins, &model_registry);
+            let points = wire_geometry.points(wire).unwrap_or_default();
 
             selection_outline_shape.path = build_path(&shapes::Polygon {
                 points,

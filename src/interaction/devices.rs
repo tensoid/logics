@@ -4,13 +4,14 @@ use bevy::prelude::*;
 use moonshine_view::prelude::*;
 
 use crate::{
-    get_cursor, get_cursor_mut, get_model_mut,
+    get_cursor, get_cursor_mut, get_model,
     interaction::cursor::{Cursor, CursorState},
     model::{
         devices::{binary_io::BinarySwitch, device::DeviceRegistry},
         editor::{Dragged, Selected},
-        pin::PinModelCollection,
+        pin::DevicePins,
         position::Position,
+        signal::{SignalState, TrackedSignal},
     },
     view::{binary_io::BinarySwitchButton, bounding_box::BoundingBox, device::DeviceViewKind},
 };
@@ -21,7 +22,8 @@ pub fn toggle_binary_switch(
     q_cursor: Query<&Transform, With<Cursor>>,
     q_parents: Query<&ChildOf>,
     q_board_entities: Query<&View<DeviceViewKind>>,
-    mut q_binary_switch_model: Query<&mut PinModelCollection, With<BinarySwitch>>,
+    q_binary_switch_model: Query<&DevicePins, With<BinarySwitch>>,
+    mut q_signals: Query<&mut SignalState>,
 ) {
     let cursor_transform = get_cursor!(q_cursor);
 
@@ -31,7 +33,7 @@ pub fn toggle_binary_switch(
                 continue;
             }
 
-            let Some(mut pin_collection) = get_model_mut!(
+            let Some(device_pins) = get_model!(
                 q_parents,
                 q_board_entities,
                 q_binary_switch_model,
@@ -40,10 +42,13 @@ pub fn toggle_binary_switch(
                 return;
             };
 
-            let current_signal = pin_collection["Q"].signal_state.get_signal().clone();
-            pin_collection["Q"]
-                .signal_state
-                .set_signal(current_signal.negate());
+            if let Some(mut state) = device_pins
+                .first()
+                .and_then(|&pin| q_signals.get_mut(pin).ok())
+            {
+                let current_signal = state.get_signal();
+                state.set_signal_tracked(current_signal.negate());
+            }
 
             break;
         }

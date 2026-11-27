@@ -1,12 +1,12 @@
 use bevy::prelude::*;
 
 use crate::model::{
-    devices::{device::Device, generic_chip::GenericChipBundle},
-    pin::{PinModel, PinModelCollection},
+    devices::{device::Device, generic_chip::GenericChip},
+    pin::{DevicePins, PinModel},
     position::Position,
 };
 
-#[derive(Component, Reflect, Clone)]
+#[derive(Component, Reflect, Clone, Default)]
 #[type_path = "logics"]
 #[reflect(Component)]
 pub struct TFlipFlop;
@@ -15,15 +15,13 @@ impl Device for TFlipFlop {
     fn create_bundle(position: Position) -> impl Bundle {
         (
             TFlipFlop,
-            GenericChipBundle::new(
-                position,
-                PinModelCollection(vec![
-                    PinModel::new_input("C".into()),
-                    PinModel::new_input("T".into()),
-                    PinModel::new_output("Q".into()),
-                ]),
-                Self::device_id().into(),
-            ),
+            GenericChip::new(Self::device_id()),
+            position,
+            related!(DevicePins[
+                PinModel::input("C"),
+                PinModel::input("T"),
+                PinModel::output("Q")
+            ]),
         )
     }
 

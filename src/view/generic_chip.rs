@@ -3,12 +3,13 @@
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
 use moonshine_view::prelude::*;
-use uuid::Uuid;
 
 use crate::{
     assets::common_assets::CommonAssets,
     model::{
-        devices::generic_chip::GenericChip, pin::PinModelCollection, position::Position,
+        devices::generic_chip::GenericChip,
+        pin::{DevicePins, PinModel},
+        position::Position,
         rotation::Rotation,
     },
     view::{
@@ -62,16 +63,7 @@ pub struct GenericChipBodyBundle {
 }
 
 impl GenericChipBodyBundle {
-    fn new(
-        render_settings: &CircuitBoardRenderingSettings,
-        pin_model_collection: &PinModelCollection,
-    ) -> Self {
-        let chip_extents = calculate_chip_extents(
-            render_settings,
-            pin_model_collection.num_inputs(),
-            pin_model_collection.num_outputs(),
-        );
-
+    fn new(render_settings: &CircuitBoardRenderingSettings, chip_extents: Vec2) -> Self {
         Self {
             chip_body: GenericChipBody,
             shape: ShapeBuilder::with(&shapes::Rectangle {
@@ -100,12 +92,16 @@ pub struct GenericChipInputPinBundle {
 }
 
 impl GenericChipInputPinBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings, uuid: Uuid, translation: Vec3) -> Self {
+    fn new(
+        render_settings: &CircuitBoardRenderingSettings,
+        pin: Entity,
+        translation: Vec3,
+    ) -> Self {
         Self {
             chip_input_pin: GenericChipInputPin,
             pin_view_bundle: PinViewBundle::new(
                 render_settings,
-                uuid,
+                pin,
                 render_settings.chip_pin_radius,
                 translation,
             ),
@@ -123,12 +119,16 @@ pub struct GenericChipOutputPinBundle {
 }
 
 impl GenericChipOutputPinBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings, uuid: Uuid, translation: Vec3) -> Self {
+    fn new(
+        render_settings: &CircuitBoardRenderingSettings,
+        pin: Entity,
+        translation: Vec3,
+    ) -> Self {
         Self {
             chip_output_pin: GenericChipOutputPin,
             pin_view_bundle: PinViewBundle::new(
                 render_settings,
-                uuid,
+                pin,
                 render_settings.chip_pin_radius,
                 translation,
             ),
@@ -158,14 +158,14 @@ impl GenericChipPinCollectionBundle {
         render_settings: &CircuitBoardRenderingSettings,
         common_assets: &CommonAssets,
         chip_extents: Vec2,
-        pin_model_collection: &PinModelCollection,
+        pins: &[(Entity, &PinModel)],
     ) {
         //Input pins
-        for (i, pin_model) in pin_model_collection.iter_inputs().enumerate() {
+        for (i, (pin, pin_model)) in pins.iter().filter(|(_, p)| p.is_input()).enumerate() {
             pin_collection
                 .spawn(GenericChipInputPinBundle::new(
                     render_settings,
-                    pin_model.uuid,
+                    *pin,
                     Vec3::new(
                         -(chip_extents.x / 2.0),
                         ((i as f32 + 0.75) * render_settings.chip_pin_gap) - (chip_extents.y / 2.0),
@@ -187,11 +187,14 @@ impl GenericChipPinCollectionBundle {
         }
 
         // Output pins
-        let output_pin_model = pin_model_collection.iter_outputs().next().unwrap(); //TODO: only works with one output chips
+        //TODO: only works with one output chips
+        let Some((output_pin, output_pin_model)) = pins.iter().find(|(_, p)| p.is_output()) else {
+            return;
+        };
         pin_collection
             .spawn(GenericChipOutputPinBundle::new(
                 render_settings,
-                output_pin_model.uuid,
+                *output_pin,
                 Vec3::new(chip_extents.x / 2.0, 0.0, 0.01),
             ))
             .with_children(|pc| {
@@ -217,15 +220,15 @@ pub fn build_generic_chip_view(
         &Viewable<DeviceViewKind>,
         &Position,
         &Rotation,
-        &PinModelCollection,
+        &DevicePins,
         &GenericChip,
     )>,
+    q_pins: Query<&PinModel>,
     common_assets: Res<CommonAssets>,
     render_settings: Res<CircuitBoardRenderingSettings>,
     mut commands: Commands,
 ) {
-    let Ok((viewable, position, rotation, pin_model_collection, generic_chip)) =
-        q_models.get(event.entity)
+    let Ok((viewable, position, rotation, device_pins, generic_chip)) = q_models.get(event.entity)
     else {
         return;
     };
@@ -233,10 +236,11 @@ pub fn build_generic_chip_view(
     let render_settings = render_settings.as_ref();
     let common_assets = common_assets.as_ref();
 
+    let pins = device_pins.with_models(&q_pins);
     let chip_extents = calculate_chip_extents(
         render_settings,
-        pin_model_collection.num_inputs(),
-        pin_model_collection.num_outputs(),
+        pins.iter().filter(|(_, p)| p.is_input()).count(),
+        pins.iter().filter(|(_, p)| p.is_output()).count(),
     );
 
     commands
@@ -248,10 +252,7 @@ pub fn build_generic_chip_view(
                 render_settings,
                 common_assets,
             ));
-            device.spawn(GenericChipBodyBundle::new(
-                render_settings,
-                pin_model_collection,
-            ));
+            device.spawn(GenericChipBodyBundle::new(render_settings, chip_extents));
 
             device
                 .spawn(GenericChipPinCollectionBundle::new())
@@ -261,7 +262,7 @@ pub fn build_generic_chip_view(
                         render_settings,
                         common_assets,
                         chip_extents,
-                        pin_model_collection,
+                        &pins,
                     );
                 });
         });

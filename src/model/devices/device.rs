@@ -2,10 +2,13 @@
 
 use bevy::prelude::*;
 
-use crate::model::{base::Model, position::Position};
+use moonshine_save::save::Save;
+
+use crate::model::{position::Position, rotation::Rotation};
 
 pub trait Device: 'static + Send + Sync + Component {
     //TODO: add eval method (tick, simulate)
+    /// The components of the device model, including its pins (see [`DevicePins`](crate::model::pin::DevicePins)).
     fn create_bundle(position: Position) -> impl Bundle;
     fn device_id() -> &'static str;
 }
@@ -54,23 +57,9 @@ fn spawn_device_model<T: Device>(commands: &mut Commands, position: Position) ->
     commands.spawn(T::create_bundle(position)).id()
 }
 
-/// Marker component for device models
-#[derive(Component, Reflect, Clone)]
+/// Marker component for device models.
+#[derive(Component, Reflect, Clone, Default)]
 #[type_path = "logics"]
 #[reflect(Component)]
+#[require(Save, Position, Rotation)]
 pub struct DeviceModel;
-
-#[derive(Bundle, Clone)]
-pub struct DeviceModelBundle {
-    device_model: DeviceModel,
-    model: Model,
-}
-
-impl DeviceModelBundle {
-    pub fn new(position: Position) -> Self {
-        Self {
-            device_model: DeviceModel,
-            model: Model::from_position(position),
-        }
-    }
-}

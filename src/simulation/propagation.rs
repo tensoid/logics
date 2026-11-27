@@ -1,116 +1,67 @@
 //! Signal propagation through wires.
 
-use bevy::prelude::*;
-use std::collections::{HashSet, VecDeque};
-use uuid::Uuid;
+use bevy::{platform::collections::HashSet, prelude::*};
+use std::collections::VecDeque;
 
 use crate::model::{
-    base::{ModelId, ModelRegistry},
-    pin::PinModelCollection,
-    signal::SignalState,
-    wire::{WireJointModel, WireModel, WireNode, WireNodes},
+    pin::PinModel,
+    signal::{SignalState, TrackedSignal},
+    wire::{pins_of_wire, wires_of_pin, EndOfWires, StartOfWires, WireEnd, WireModel, WireStart},
 };
 
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 enum SignalNode {
     Wire(Entity),
-    Pin(Uuid),
-    WireJoint(Uuid),
+    Pin(Entity),
 }
 
 /// Propagates signals starting from all output pins using BFS.
-/// TODO: If different signals stack on a node, high will always be preferred.
+/// The pushed signals are resolved afterwards by [`apply_signals`].
+/// TODO: If different signals stack on a node, the latest one is propagated further.
 /// This should probably result in a conflict signal state.
 /// TODO: Optimize by only queueing changed output pins.
-#[allow(clippy::type_complexity)]
 pub fn propagate_signals(
-    mut q_wires: Query<(&WireNodes, &mut SignalState, Entity)>,
-    mut q_pin_model_collections: Query<&mut PinModelCollection>,
-    mut q_wire_joints: Query<
-        (&ModelId, &mut SignalState),
-        (With<WireJointModel>, Without<WireNodes>),
-    >,
-    model_registry: Res<ModelRegistry>,
+    q_pins: Query<(
+        Entity,
+        &PinModel,
+        Option<&StartOfWires>,
+        Option<&EndOfWires>,
+    )>,
+    q_wires: Query<(&WireStart, Option<&WireEnd>), With<WireModel>>,
+    mut q_signals: Query<&mut SignalState>,
 ) {
     let mut visited: HashSet<SignalNode> = HashSet::new();
-    let mut queue: VecDeque<SignalNode> = q_pin_model_collections
+    let mut queue: VecDeque<SignalNode> = q_pins
         .iter()
-        .flat_map(|pin_model_collection| pin_model_collection.iter_outputs())
-        .map(|pin_model| SignalNode::Pin(pin_model.uuid))
+        .filter(|(_, pin, ..)| pin.is_output())
+        .map(|(pin, ..)| SignalNode::Pin(pin))
         .collect();
 
     while let Some(node) = queue.pop_front() {
-        match &node {
-            SignalNode::Pin(pin_uuid) => {
-                let pin_model = PinModelCollection::find_in_collections(
-                    *pin_uuid,
-                    q_pin_model_collections.iter(),
-                )
-                .unwrap();
+        let Ok(signal) = q_signals.get(node.entity()).map(|s| s.get_latest_signal()) else {
+            continue;
+        };
 
-                for (wire_nodes, mut wire_signal_state, wire_entity) in q_wires.iter_mut() {
-                    if !wire_nodes.0.iter().any(|node| matches!(node, WireNode::Pin(wire_node_pin_uuid) if wire_node_pin_uuid == pin_uuid)) {
-                        continue;
-                    }
+        let neighbors: Vec<SignalNode> = match node {
+            SignalNode::Pin(pin) => q_pins
+                .get(pin)
+                .map(|(_, _, starts, ends)| {
+                    wires_of_pin(starts, ends).map(SignalNode::Wire).collect()
+                })
+                .unwrap_or_default(),
+            SignalNode::Wire(wire) => q_wires
+                .get(wire)
+                .map(|(start, end)| pins_of_wire(start, end).map(SignalNode::Pin).collect())
+                .unwrap_or_default(),
+        };
 
-                    wire_signal_state
-                        .push_signal(pin_model.signal_state.get_latest_signal().clone());
-
-                    enqueue_if_new(&mut queue, &visited, SignalNode::Wire(wire_entity));
-                }
+        for neighbor in neighbors {
+            if let Ok(mut state) = q_signals.get_mut(neighbor.entity()) {
+                state.push_signal_untracked(signal);
             }
-            SignalNode::WireJoint(joint_uuid) => {
-                let wire_joint_signal_state = q_wire_joints
-                    .get(model_registry.get_model_entity(joint_uuid))
-                    .unwrap()
-                    .1;
 
-                for (wire_nodes, mut wire_signal_state, wire_entity) in q_wires.iter_mut() {
-                    if !wire_nodes.0.iter().any(|node| matches!(node, WireNode::Joint(wire_node_joint_entity) if wire_node_joint_entity == joint_uuid)) {
-                        continue;
-                    }
-
-                    wire_signal_state
-                        .push_signal(wire_joint_signal_state.get_latest_signal().clone());
-
-                    enqueue_if_new(&mut queue, &visited, SignalNode::Wire(wire_entity));
-                }
-            }
-            SignalNode::Wire(wire_entity) => {
-                let (wire_nodes, wire_signal_state, _) = q_wires.get(*wire_entity).unwrap();
-
-                for wire_node in wire_nodes.0.iter() {
-                    match wire_node {
-                        WireNode::Joint(joint_uuid) => {
-                            let mut wire_joint_signal_state = q_wire_joints
-                                .get_mut(model_registry.get_model_entity(joint_uuid))
-                                .unwrap()
-                                .1;
-
-                            wire_joint_signal_state
-                                .push_signal(wire_signal_state.get_latest_signal().clone());
-
-                            queue.push_back(SignalNode::WireJoint(*joint_uuid));
-                        }
-                        WireNode::Pin(pin_uuid) => {
-                            PinModelCollection::pin_model_scope(
-                                q_pin_model_collections.iter_mut(),
-                                *pin_uuid,
-                                |pin_model| {
-                                    pin_model
-                                        .signal_state
-                                        .push_signal(wire_signal_state.get_latest_signal().clone());
-
-                                    enqueue_if_new(
-                                        &mut queue,
-                                        &visited,
-                                        SignalNode::Pin(*pin_uuid),
-                                    );
-                                },
-                            );
-                        }
-                    }
-                }
+            if !visited.contains(&neighbor) {
+                queue.push_back(neighbor);
             }
         }
 
@@ -118,34 +69,17 @@ pub fn propagate_signals(
     }
 }
 
-/// Resolves the final signal state after propagation, by checking the collected signal states on every [`SignalNode`].
-pub fn apply_signals(
-    mut q_wires: Query<&mut SignalState, With<WireModel>>,
-    mut q_pin_model_collections: Query<&mut PinModelCollection>,
-    mut q_wire_joints: Query<&mut SignalState, (With<WireJointModel>, Without<WireModel>)>,
-) {
-    for mut wire_signal_state in q_wires.iter_mut() {
-        wire_signal_state.apply_signals();
-    }
-
-    for mut pin_model_collection in q_pin_model_collections.iter_mut() {
-        for pin_model in pin_model_collection.iter_mut() {
-            pin_model.signal_state.apply_signals();
-        }
-    }
-
-    for mut wire_joint_signal_state in q_wire_joints.iter_mut() {
-        wire_joint_signal_state.apply_signals();
+/// Resolves the final signal state after propagation, by checking the collected signals on every pin and wire.
+pub fn apply_signals(mut q_signals: Query<&mut SignalState>) {
+    for mut state in q_signals.iter_mut() {
+        state.apply_signals_tracked();
     }
 }
 
-//TODO: improve or comment
-fn enqueue_if_new(
-    queue: &mut VecDeque<SignalNode>,
-    visited: &HashSet<SignalNode>,
-    node: SignalNode,
-) {
-    if !visited.contains(&node) {
-        queue.push_back(node);
+impl SignalNode {
+    fn entity(self) -> Entity {
+        match self {
+            SignalNode::Wire(entity) | SignalNode::Pin(entity) => entity,
+        }
     }
 }

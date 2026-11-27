@@ -3,13 +3,10 @@
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
 use moonshine_view::prelude::*;
-use uuid::Uuid;
 
 use crate::{
     assets::common_assets::CommonAssets,
-    model::{
-        devices::clock::Clock, pin::PinModelCollection, position::Position, rotation::Rotation,
-    },
+    model::{devices::clock::Clock, pin::DevicePins, position::Position, rotation::Rotation},
     view::{
         device::{DeviceViewBundle, DeviceViewKind},
         pin::{PinViewBundle, PinViewCollectionBundle},
@@ -85,12 +82,12 @@ pub struct ClockPinBundle {
 }
 
 impl ClockPinBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings, uuid: Uuid) -> Self {
+    fn new(render_settings: &CircuitBoardRenderingSettings, pin: Entity) -> Self {
         Self {
             clock_pin: ClockPin,
             pin_view_bundle: PinViewBundle::new(
                 render_settings,
-                uuid,
+                pin,
                 render_settings.clock_pin_radius,
                 Vec3::new(render_settings.clock_extents.x / 2.0, 0.0, 0.02),
             ),
@@ -119,21 +116,12 @@ impl ClockPinCollectionBundle {
 /// Builds the view of a [`Clock`] once its [`Viewable`] is spawned.
 pub fn build_clock_view(
     event: On<Add<Viewable<DeviceViewKind>>>,
-    q_models: Query<
-        (
-            &Viewable<DeviceViewKind>,
-            &Position,
-            &Rotation,
-            &PinModelCollection,
-        ),
-        With<Clock>,
-    >,
+    q_models: Query<(&Viewable<DeviceViewKind>, &Position, &Rotation, &DevicePins), With<Clock>>,
     common_assets: Res<CommonAssets>,
     render_settings: Res<CircuitBoardRenderingSettings>,
     mut commands: Commands,
 ) {
-    let Ok((viewable, position, rotation, pin_model_collection)) = q_models.get(event.entity)
-    else {
+    let Ok((viewable, position, rotation, device_pins)) = q_models.get(event.entity) else {
         return;
     };
 
@@ -154,10 +142,7 @@ pub fn build_clock_view(
             device
                 .spawn(ClockPinCollectionBundle::new())
                 .with_children(|pc| {
-                    pc.spawn(ClockPinBundle::new(
-                        render_settings,
-                        pin_model_collection["Q"].uuid,
-                    ));
+                    pc.spawn(ClockPinBundle::new(render_settings, device_pins[0]));
                 });
         });
 }

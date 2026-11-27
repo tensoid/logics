@@ -3,17 +3,16 @@
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
 use moonshine_view::prelude::*;
-use uuid::Uuid;
 
 use crate::{
     assets::{common_assets::CommonAssets, designer_assets::DesignerAssets},
     find_descendant,
     model::{
         devices::binary_io::{BinaryDisplay, BinarySwitch},
-        pin::PinModelCollection,
+        pin::DevicePins,
         position::Position,
         rotation::Rotation,
-        signal::Signal,
+        signal::{Signal, SignalState},
     },
     view::{
         bounding_box::BoundingBox,
@@ -96,12 +95,12 @@ pub struct BinarySwitchPinBundle {
 }
 
 impl BinarySwitchPinBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings, uuid: Uuid) -> Self {
+    fn new(render_settings: &CircuitBoardRenderingSettings, pin: Entity) -> Self {
         Self {
             binary_switch_pin: BinarySwitchPin,
             pin_view_bundle: PinViewBundle::new(
                 render_settings,
-                uuid,
+                pin,
                 render_settings.device_io_pin_radius,
                 Vec3::new(render_settings.binary_switch_extents.x / 2.0, 0.0, 0.02),
             ),
@@ -165,12 +164,12 @@ pub struct BinaryDisplayPinBundle {
 }
 
 impl BinaryDisplayPinBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings, uuid: Uuid) -> Self {
+    fn new(render_settings: &CircuitBoardRenderingSettings, pin: Entity) -> Self {
         Self {
             binary_display_pin: BinaryDisplayPin,
             pin_view_bundle: PinViewBundle::new(
                 render_settings,
-                uuid,
+                pin,
                 render_settings.device_io_pin_radius,
                 Vec3::new(-render_settings.binary_display_extents.x / 2.0, 0.0, 0.02),
             ),
@@ -239,12 +238,7 @@ impl BoardBinaryDisplayBundle {
 pub fn build_binary_switch_view(
     event: On<Add<Viewable<DeviceViewKind>>>,
     q_models: Query<
-        (
-            &Viewable<DeviceViewKind>,
-            &Position,
-            &Rotation,
-            &PinModelCollection,
-        ),
+        (&Viewable<DeviceViewKind>, &Position, &Rotation, &DevicePins),
         With<BinarySwitch>,
     >,
     common_assets: Res<CommonAssets>,
@@ -252,8 +246,7 @@ pub fn build_binary_switch_view(
     render_settings: Res<CircuitBoardRenderingSettings>,
     mut commands: Commands,
 ) {
-    let Ok((viewable, position, rotation, pin_model_collection)) = q_models.get(event.entity)
-    else {
+    let Ok((viewable, position, rotation, device_pins)) = q_models.get(event.entity) else {
         return;
     };
 
@@ -282,10 +275,7 @@ pub fn build_binary_switch_view(
             device
                 .spawn(BinarySwitchPinCollectionBundle::new())
                 .with_children(|pc| {
-                    pc.spawn(BinarySwitchPinBundle::new(
-                        render_settings,
-                        pin_model_collection["Q"].uuid,
-                    ));
+                    pc.spawn(BinarySwitchPinBundle::new(render_settings, device_pins[0]));
                 });
         });
 }
@@ -294,20 +284,14 @@ pub fn build_binary_switch_view(
 pub fn build_binary_display_view(
     event: On<Add<Viewable<DeviceViewKind>>>,
     q_models: Query<
-        (
-            &Viewable<DeviceViewKind>,
-            &Position,
-            &Rotation,
-            &PinModelCollection,
-        ),
+        (&Viewable<DeviceViewKind>, &Position, &Rotation, &DevicePins),
         With<BinaryDisplay>,
     >,
     common_assets: Res<CommonAssets>,
     render_settings: Res<CircuitBoardRenderingSettings>,
     mut commands: Commands,
 ) {
-    let Ok((viewable, position, rotation, pin_model_collection)) = q_models.get(event.entity)
-    else {
+    let Ok((viewable, position, rotation, device_pins)) = q_models.get(event.entity) else {
         return;
     };
 
@@ -331,35 +315,37 @@ pub fn build_binary_display_view(
             device
                 .spawn(BinaryDisplayPinCollectionBundle::new())
                 .with_children(|pc| {
-                    pc.spawn(BinaryDisplayPinBundle::new(
-                        render_settings,
-                        pin_model_collection["Q"].uuid,
-                    ));
+                    pc.spawn(BinaryDisplayPinBundle::new(render_settings, device_pins[0]));
                 });
         });
 }
 
+/// Shows the signal of binary switches and displays as text.
 #[allow(clippy::type_complexity)]
 pub fn update_board_binary_displays(
     q_board_binary_io: Query<
-        (&PinModelCollection, &Viewable<DeviceViewKind>),
-        (
-            Or<(With<BinarySwitch>, With<BinaryDisplay>)>,
-            Changed<PinModelCollection>,
-        ),
+        (&DevicePins, Ref<Viewable<DeviceViewKind>>),
+        Or<(With<BinarySwitch>, With<BinaryDisplay>)>,
     >,
+    q_signals: Query<Ref<SignalState>>,
     q_children: Query<&Children>,
     mut q_displays: Query<&mut Text2d, With<BoardBinaryDisplay>>,
 ) {
-    for (pin_model_collection, viewable) in q_board_binary_io.iter() {
-        let view_entity = viewable.view().entity();
+    for (device_pins, viewable) in q_board_binary_io.iter() {
+        let Some(signal) = device_pins.first().and_then(|&pin| q_signals.get(pin).ok()) else {
+            continue;
+        };
+
+        if !signal.is_changed() && !viewable.is_added() {
+            continue;
+        }
 
         find_descendant!(
             q_children,
-            view_entity,
+            viewable.view().entity(),
             q_displays,
             |target: &mut Text2d| {
-                target.0 = match pin_model_collection["Q"].signal_state.get_signal() {
+                target.0 = match signal.get_signal() {
                     Signal::High => "1".into(),
                     Signal::Low => "0".into(),
                     Signal::Conflict => "C".into(),

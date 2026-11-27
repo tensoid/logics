@@ -24,6 +24,31 @@ pub struct LoadRequest;
 #[derive(Message, Clone)]
 pub struct NewFile;
 
+/// The version of the save file format, stored in every save file.
+///
+/// Increase [`SaveFormat::CURRENT`] whenever the saved data changes in an incompatible way,
+/// so old files can be detected (and migrated) when loading.
+///
+/// Version history:
+/// - (none): uuid based pins and wires, before entity relationships
+/// - 1: pins, wires and joints are entities linked with relationships
+#[derive(Resource, Reflect, Debug, Clone, Copy, PartialEq, Eq)]
+#[type_path = "logics"]
+#[reflect(Resource)]
+pub struct SaveFormat {
+    pub version: u32,
+}
+
+impl SaveFormat {
+    pub const CURRENT: Self = Self { version: 1 };
+}
+
+impl Default for SaveFormat {
+    fn default() -> Self {
+        Self::CURRENT
+    }
+}
+
 pub struct IoPlugin;
 
 impl Plugin for IoPlugin {
@@ -59,8 +84,11 @@ impl Plugin for IoPlugin {
 
         app.init_resource::<ActiveSaveFile>();
 
-        app.add_observer(save_on_default_event)
-            .add_observer(load_on_default_event);
+        app.register_type::<SaveFormat>()
+            .init_resource::<SaveFormat>()
+            .add_observer(save_on_default_event)
+            .add_observer(load_on_default_event)
+            .add_observer(check_loaded_save_format);
         app.add_systems(
             Update,
             new_file
@@ -171,10 +199,25 @@ fn handle_load_request(sender: Res<AsyncSender<LoadFilePick>>) {
 }
 
 /// Creates the save event for saving all models into the given file.
-fn save_world(path: PathBuf) -> SaveWorld {
-    // ObservedBy references observer entities (e.g. the per-wire selection observers),
-    // those are recreated at runtime and must not be saved.
-    SaveWorld::default_into_file(path).exclude_component::<ObservedBy>()
+pub fn save_world(path: PathBuf) -> SaveWorld {
+    SaveWorld::default_into_file(path)
+        .include_resource::<SaveFormat>()
+        // ObservedBy references observer entities (e.g. the per-wire selection observers),
+        // those are recreated at runtime and must not be saved.
+        .exclude_component::<ObservedBy>()
+}
+
+/// Warns when a loaded file has a different format version and resets the version,
+/// so saving writes the current format version again.
+fn check_loaded_save_format(_: On<Loaded>, mut save_format: ResMut<SaveFormat>) {
+    if *save_format != SaveFormat::CURRENT {
+        warn!(
+            "Loaded save file has format version {}, expected {}",
+            save_format.version,
+            SaveFormat::CURRENT.version
+        );
+        *save_format = SaveFormat::CURRENT;
+    }
 }
 
 /// Gets the "saves" folder that is relative to the executable.
