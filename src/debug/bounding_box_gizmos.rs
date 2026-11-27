@@ -4,7 +4,7 @@ use bevy::{
     shape::BoundingVolume,
 };
 
-use crate::designer::bounding_box::{BoundingBox, BoundingShape};
+use crate::view::bounding_box::{BoundingBox, BoundingShape};
 
 #[derive(Default, Reflect, GizmoConfigGroup)]
 pub struct BoundingBoxGizmos;

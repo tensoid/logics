@@ -8,12 +8,12 @@ use entity_ids::draw_entity_ids;
 
 use self::{
     bounding_box_gizmos::{draw_bounding_boxes, BoundingBoxGizmos},
-    debug_mode_state::{toggle_debug_mode, DebugModeState},
+    debug_mode_state::{toggle_debug_mode, DebugModeState, ToggleDebugMode},
 };
 
 mod bounding_box_gizmos;
-mod debug_mode_settings;
-mod debug_mode_state;
+pub mod debug_mode_settings;
+pub mod debug_mode_state;
 mod entity_ids;
 mod window_fps_display;
 
@@ -30,6 +30,7 @@ impl Plugin for DebugPlugin {
             .add_plugins(FrameTimeDiagnosticsPlugin::default())
             .init_resource::<DebugModeSettings>()
             .register_type::<DebugModeSettings>()
+            .add_message::<ToggleDebugMode>()
             .init_state::<DebugModeState>()
             .init_gizmo_group::<BoundingBoxGizmos>()
             .add_systems(

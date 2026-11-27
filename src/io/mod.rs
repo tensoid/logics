@@ -1,0 +1,200 @@
+//! Saving and loading circuits to files.
+
+use std::{env::current_exe, path::PathBuf};
+
+use bevy::{
+    ecs::observer::ObservedBy, prelude::*, tasks::AsyncComputeTaskPool, window::PrimaryWindow,
+};
+use moonshine_save::prelude::*;
+use rfd::AsyncFileDialog;
+
+use crossbeam_channel::{bounded, Receiver, Sender};
+
+use crate::sets::DesignerSet;
+
+/// Opens a file dialog (unless a file is already open) and saves the circuit.
+#[derive(Message, Clone)]
+pub struct SaveRequest;
+
+/// Opens a file dialog and loads the picked circuit.
+#[derive(Message, Clone)]
+pub struct LoadRequest;
+
+/// Clears the circuit and closes the active save file.
+#[derive(Message, Clone)]
+pub struct NewFile;
+
+pub struct IoPlugin;
+
+impl Plugin for IoPlugin {
+    fn build(&self, app: &mut App) {
+        app.add_message::<SaveRequest>()
+            .add_message::<LoadRequest>()
+            .add_message::<NewFile>();
+
+        // pick save file
+        let (stx, srx) = bounded::<SaveFilePick>(1);
+        app.insert_resource(AsyncSender(stx));
+        app.insert_resource(AsyncReceiver(srx));
+        app.add_systems(First, handle_save_file_picked_result);
+        app.add_systems(
+            Update,
+            handle_save_request.run_if(on_message::<SaveRequest>),
+        );
+
+        // pick load file
+        let (ltx, lrx) = bounded::<LoadFilePick>(1);
+        app.insert_resource(AsyncSender(ltx));
+        app.insert_resource(AsyncReceiver(lrx));
+        app.add_systems(First, handle_load_file_picked_result);
+        app.add_systems(
+            Update,
+            handle_load_request.run_if(on_message::<LoadRequest>),
+        );
+
+        app.add_systems(
+            Update,
+            update_window_title.run_if(resource_changed::<ActiveSaveFile>),
+        );
+
+        app.init_resource::<ActiveSaveFile>();
+
+        app.add_observer(save_on_default_event)
+            .add_observer(load_on_default_event);
+        app.add_systems(
+            Update,
+            new_file
+                .run_if(on_message::<NewFile>)
+                .in_set(DesignerSet::Edit),
+        );
+    }
+}
+
+#[derive(Resource, Default)]
+pub struct ActiveSaveFile {
+    pub path: Option<PathBuf>,
+}
+
+#[derive(Deref)]
+struct SaveFilePick(pub PathBuf);
+#[derive(Deref)]
+struct LoadFilePick(pub PathBuf);
+
+#[derive(Resource, Deref)]
+struct AsyncReceiver<T>(Receiver<T>);
+
+#[derive(Resource, Deref)]
+struct AsyncSender<T>(Sender<T>);
+
+pub fn new_file(
+    q_entities: Query<Entity, With<Save>>,
+    mut active_save_file: ResMut<ActiveSaveFile>,
+    mut commands: Commands,
+) {
+    for entity in q_entities.iter() {
+        commands.entity(entity).try_despawn(); //TODO: try insert unload instead
+    }
+
+    active_save_file.path = None;
+}
+
+fn handle_save_file_picked_result(
+    receiver: Res<AsyncReceiver<SaveFilePick>>,
+    mut active_save_file: ResMut<ActiveSaveFile>,
+    mut commands: Commands,
+) {
+    for result in receiver.try_iter() {
+        active_save_file.path = Some(result.clone());
+        commands.trigger_save(save_world(result.0));
+    }
+}
+
+fn handle_load_file_picked_result(
+    receiver: Res<AsyncReceiver<LoadFilePick>>,
+    mut active_save_file: ResMut<ActiveSaveFile>,
+    mut commands: Commands,
+) {
+    for result in receiver.try_iter() {
+        active_save_file.path = Some(result.clone());
+        commands.trigger_load(LoadWorld::default_from_file(result.0));
+    }
+}
+
+fn handle_save_request(
+    sender: Res<AsyncSender<SaveFilePick>>,
+    active_save_file: Res<ActiveSaveFile>,
+    mut commands: Commands,
+) {
+    if let Some(active_save_file_path) = active_save_file.path.clone() {
+        commands.trigger_save(save_world(active_save_file_path));
+        return;
+    }
+
+    let sender = sender.clone();
+
+    AsyncComputeTaskPool::get()
+        .spawn(async move {
+            let result = AsyncFileDialog::new()
+                .add_filter("saves", &["ron"])
+                .set_directory(get_saves_folder())
+                .set_file_name("save.ron")
+                .save_file()
+                .await;
+
+            if let Some(file_handle) = result {
+                sender
+                    .send(SaveFilePick(file_handle.path().to_path_buf()))
+                    .unwrap();
+            }
+        })
+        .detach();
+}
+
+fn handle_load_request(sender: Res<AsyncSender<LoadFilePick>>) {
+    let sender = sender.clone();
+
+    AsyncComputeTaskPool::get()
+        .spawn(async move {
+            let result = AsyncFileDialog::new()
+                .add_filter("saves", &["ron"])
+                .set_directory(get_saves_folder())
+                .pick_file()
+                .await;
+
+            if let Some(file_handle) = result {
+                sender
+                    .send(LoadFilePick(file_handle.path().to_path_buf()))
+                    .unwrap();
+            }
+        })
+        .detach();
+}
+
+/// Creates the save event for saving all models into the given file.
+fn save_world(path: PathBuf) -> SaveWorld {
+    // ObservedBy references observer entities (e.g. the per-wire selection observers),
+    // those are recreated at runtime and must not be saved.
+    SaveWorld::default_into_file(path).exclude_component::<ObservedBy>()
+}
+
+/// Gets the "saves" folder that is relative to the executable.
+fn get_saves_folder() -> PathBuf {
+    let mut exe_path = current_exe().expect("Failed to get current executable path");
+    exe_path.pop();
+    exe_path.push("saves");
+    exe_path
+}
+
+fn update_window_title(
+    active_save_file: Res<ActiveSaveFile>,
+    mut q_window: Query<&mut Window, With<PrimaryWindow>>,
+) {
+    if let Ok(mut window) = q_window.single_mut() {
+        window.title = match &active_save_file.path {
+            Some(path) => path.file_name().unwrap().to_str().unwrap().to_string(),
+            None => "New File".into(),
+        };
+    } else {
+        eprintln!("Failed to get primary window");
+    }
+}

@@ -1,9 +1,11 @@
 use bevy::prelude::*;
 use moonshine_view::View;
 
-use crate::{assets::common_assets::CommonAssets, designer::devices::device::DeviceViewKind};
-
-use super::{debug_mode_settings::DebugModeSettings, debug_mode_state::DebugModeState};
+use crate::{
+    assets::common_assets::CommonAssets,
+    debug::{debug_mode_settings::DebugModeSettings, debug_mode_state::DebugModeState},
+    view::device::DeviceViewKind,
+};
 
 #[derive(Component)]
 pub struct EntityIdDebugText;

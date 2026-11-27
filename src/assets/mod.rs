@@ -1,8 +1,5 @@
 use bevy::prelude::*;
-use bevy_asset_loader::{
-    asset_collection::AssetCollectionApp,
-    loading_state::{config::ConfigureLoadingState, LoadingState, LoadingStateAppExt},
-};
+use bevy_asset_loader::asset_collection::AssetCollectionApp;
 use common_assets::CommonAssets;
 use designer_assets::DesignerAssets;
 

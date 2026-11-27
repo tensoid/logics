@@ -8,8 +8,8 @@ use bevy::{
 
 use crate::{
     assets::common_assets::CommonAssets,
-    designer::{devices::device::DeviceIds, position::Position},
-    events::SpawnDeviceEvent,
+    interaction::devices::SpawnDevice,
+    model::{devices::device::DeviceRegistry, position::Position},
 };
 
 #[derive(Component)]
@@ -22,7 +22,7 @@ pub struct ChipButton(pub String);
 pub fn spawn_chip_selector(
     mut commands: Commands,
     common_assets: Res<CommonAssets>,
-    q_device_ids: Res<DeviceIds>,
+    device_registry: Res<DeviceRegistry>,
 ) {
     commands
         .spawn((
@@ -41,9 +41,9 @@ pub fn spawn_chip_selector(
             BorderColor::all(Color::BLACK),
         ))
         .with_children(|cs| {
-            for device_id in q_device_ids.devices.iter() {
+            for device_id in device_registry.ids() {
                 cs.spawn((
-                    ChipButton(device_id.clone()),
+                    ChipButton(device_id.to_string()),
                     Button,
                     // spawn the device on press (not click) so it can be dragged out right away
                     ActivateOnPress,
@@ -77,13 +77,13 @@ pub fn spawn_chip_selector(
 fn on_chip_button_activate(
     event: On<Activate>,
     q_buttons: Query<&ChipButton>,
-    mut spawn_ev_writer: MessageWriter<SpawnDeviceEvent>,
+    mut spawn_ev_writer: MessageWriter<SpawnDevice>,
 ) {
     let Ok(chip_button) = q_buttons.get(event.entity) else {
         return;
     };
 
-    spawn_ev_writer.write(SpawnDeviceEvent {
+    spawn_ev_writer.write(SpawnDevice {
         device_id: chip_button.0.clone(),
         position: Position::ZERO,
         init_drag: true,

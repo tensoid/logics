@@ -5,20 +5,28 @@ use bevy_prototype_lyon::prelude::*;
 mod assets;
 mod camera;
 mod debug;
-mod designer;
-mod events;
 mod input;
+mod interaction;
+mod io;
+mod macros;
+mod model;
+mod sets;
 mod simulation;
 mod ui;
+mod view;
 
+// Layers, each one may only depend on the layers above it:
+// model -> simulation -> view -> interaction -> ui / io / input / debug
 use camera::CameraPlugin;
 use debug::DebugPlugin;
-use designer::DesignerPlugins;
-
-use events::EventsPlugin;
 use input::InputPlugin;
+use interaction::InteractionPlugin;
+use io::IoPlugin;
+use model::ModelPlugin;
+use sets::SetsPlugin;
 use simulation::SimulationPlugin;
 use ui::UIPlugin;
+use view::ViewPlugin;
 
 fn main() {
     let mut app = App::new();
@@ -41,15 +49,17 @@ fn main() {
     #[cfg(debug_assertions)]
     app.add_plugins(DebugPlugin);
 
-    app.add_plugins(PanCamPlugin)
-        .add_plugins(ShapePlugin)
-        .add_plugins(CameraPlugin)
-        .add_plugins(DesignerPlugins)
-        .add_plugins(EventsPlugin)
-        .add_plugins(InputPlugin)
-        .add_plugins(SimulationPlugin)
-        .add_plugins(assets::AssetPlugin)
-        .add_plugins(UIPlugin);
+    app.add_plugins((PanCamPlugin, ShapePlugin))
+        .add_plugins((SetsPlugin, assets::AssetPlugin, CameraPlugin))
+        .add_plugins((
+            ModelPlugin,
+            SimulationPlugin,
+            ViewPlugin,
+            InteractionPlugin,
+            IoPlugin,
+            InputPlugin,
+            UIPlugin,
+        ));
 
     app.run();
 }

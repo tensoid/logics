@@ -3,10 +3,10 @@
   entities: {
     4294967332: (
       components: {
-        "logics::designer::devices::binary_io::BinarySwitch": (),
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::model::ModelId": ("d020d8b8-b3cf-4438-8738-cc2ca7f47d21"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::BinarySwitch": (),
+        "logics::DeviceModel": (),
+        "logics::ModelId": ("d020d8b8-b3cf-4438-8738-cc2ca7f47d21"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -18,16 +18,16 @@
             uuid: "10cd2d19-6f4c-4c3c-b9f8-b69698618a7c",
           ),
         ]),
-        "logics::designer::position::Position": ((-285.61002, -106.14002)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-285.61002, -106.14002)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967333: (
       components: {
-        "logics::designer::devices::binary_io::BinarySwitch": (),
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::model::ModelId": ("235449a5-8e4c-4f8e-bcd5-df9be9f4f91d"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::BinarySwitch": (),
+        "logics::DeviceModel": (),
+        "logics::ModelId": ("235449a5-8e4c-4f8e-bcd5-df9be9f4f91d"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -39,18 +39,18 @@
             uuid: "eaa2f49e-d69d-4d77-a227-b907b63a48d0",
           ),
         ]),
-        "logics::designer::position::Position": ((-286.17508, -137.14001)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-286.17508, -137.14001)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967334: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "XOR-2",
         ),
-        "logics::designer::model::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -82,74 +82,74 @@
             uuid: "cc9a5dab-68f5-440c-b51c-bf5dfb15b0f7",
           ),
         ]),
-        "logics::designer::position::Position": ((-55.61002, -121.14003)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-55.61002, -121.14003)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967335: (
       components: {
-        "logics::designer::model::ModelId": ("8416e558-9b2b-4cea-99ba-1dc41b47d02e"),
-        "logics::designer::position::Position": ((-129.61002, -106.14002)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("8416e558-9b2b-4cea-99ba-1dc41b47d02e"),
+        "logics::Position": ((-129.61002, -106.14002)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967336: (
       components: {
-        "logics::designer::model::ModelId": ("71650c48-41f1-416b-b943-a07c2f21bb1d"),
-        "logics::designer::position::Position": ((-129.61002, -186.91988)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("71650c48-41f1-416b-b943-a07c2f21bb1d"),
+        "logics::Position": ((-129.61002, -186.91988)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967337: (
       components: {
-        "logics::designer::model::ModelId": ("7bd359af-f0f1-4542-9080-cd956dd02f44"),
-        "logics::designer::position::Position": ((-144.61002, -137.14001)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("7bd359af-f0f1-4542-9080-cd956dd02f44"),
+        "logics::Position": ((-144.61002, -137.14001)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967338: (
       components: {
-        "logics::designer::model::ModelId": ("2642a03b-eb15-4967-8aea-3c5785b0805c"),
-        "logics::designer::position::Position": ((-144.61002, -215.91988)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("2642a03b-eb15-4967-8aea-3c5785b0805c"),
+        "logics::Position": ((-144.61002, -215.91988)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967339: (
       components: {
-        "logics::designer::model::ModelId": ("fe41b27a-fdd5-42f1-a0e1-eef87d43d777"),
-        "logics::designer::position::Position": ((-49.610027, -162.14001)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("fe41b27a-fdd5-42f1-a0e1-eef87d43d777"),
+        "logics::Position": ((-49.610027, -162.14001)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("10cd2d19-6f4c-4c3c-b9f8-b69698618a7c"),
           Joint("8416e558-9b2b-4cea-99ba-1dc41b47d02e"),
           Joint("71650c48-41f1-416b-b943-a07c2f21bb1d"),
@@ -159,16 +159,16 @@
     ),
     4294967340: (
       components: {
-        "logics::designer::model::ModelId": ("030ef306-4db4-4e5b-8e08-a5d4bce05235"),
-        "logics::designer::position::Position": ((-49.610027, -162.14001)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("030ef306-4db4-4e5b-8e08-a5d4bce05235"),
+        "logics::Position": ((-49.610027, -162.14001)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("eaa2f49e-d69d-4d77-a227-b907b63a48d0"),
           Joint("7bd359af-f0f1-4542-9080-cd956dd02f44"),
           Joint("2642a03b-eb15-4967-8aea-3c5785b0805c"),
@@ -178,16 +178,16 @@
     ),
     4294967341: (
       components: {
-        "logics::designer::model::ModelId": ("0f8396c3-0b4b-4096-83a5-6b2fc1266062"),
-        "logics::designer::position::Position": ((-49.610027, -162.14001)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("0f8396c3-0b4b-4096-83a5-6b2fc1266062"),
+        "logics::Position": ((-49.610027, -162.14001)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("eaa2f49e-d69d-4d77-a227-b907b63a48d0"),
           Pin("c9e8b6d0-81c2-47e0-a8db-52bcf4575159"),
         ]),
@@ -195,16 +195,16 @@
     ),
     4294967342: (
       components: {
-        "logics::designer::model::ModelId": ("b314732c-7bdf-45db-8d07-14c38f642009"),
-        "logics::designer::position::Position": ((-49.610027, -162.14001)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("b314732c-7bdf-45db-8d07-14c38f642009"),
+        "logics::Position": ((-49.610027, -162.14001)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("10cd2d19-6f4c-4c3c-b9f8-b69698618a7c"),
           Pin("6d752830-61bf-41bf-aa3e-fc6efad4d5dc"),
         ]),
@@ -212,10 +212,10 @@
     ),
     4294967343: (
       components: {
-        "logics::designer::devices::binary_io::BinarySwitch": (),
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::model::ModelId": ("235449a5-8e4c-4f8e-bcd5-df9be9f4f91d"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::BinarySwitch": (),
+        "logics::DeviceModel": (),
+        "logics::ModelId": ("235449a5-8e4c-4f8e-bcd5-df9be9f4f91d"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -227,22 +227,22 @@
             uuid: "32dc5689-1d40-46aa-8f99-156e14d28d45",
           ),
         ]),
-        "logics::designer::position::Position": ((-286.0, 75.0)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-286.0, 75.0)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967344: (
       components: {
-        "logics::designer::model::ModelId": ("7a8f7053-ddd4-4360-8420-f209a32a87c8"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("7a8f7053-ddd4-4360-8420-f209a32a87c8"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("230168e9-75b2-4112-88e8-ad607e5e8029"),
           Joint("a6452a10-b4e7-42d9-9084-bad5f7e0a197"),
           Joint("8efbd555-534c-4c82-b60b-61e4930c5fa1"),
@@ -252,16 +252,16 @@
     ),
     4294967345: (
       components: {
-        "logics::designer::model::ModelId": ("6521ab11-8103-44fd-8174-127c00c5321d"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("6521ab11-8103-44fd-8174-127c00c5321d"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("32dc5689-1d40-46aa-8f99-156e14d28d45"),
           Pin("5b117ecd-6567-4dba-8752-a160e522ef02"),
         ]),
@@ -269,16 +269,16 @@
     ),
     4294967346: (
       components: {
-        "logics::designer::model::ModelId": ("b019f51e-bc8e-4f26-9dc1-03fb0a43fac2"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("b019f51e-bc8e-4f26-9dc1-03fb0a43fac2"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("32dc5689-1d40-46aa-8f99-156e14d28d45"),
           Joint("7fac3542-a9a1-4df6-b875-4343972a2db5"),
           Joint("4a3e686f-ff24-4ac2-a690-0bdffec8f266"),
@@ -288,16 +288,16 @@
     ),
     4294967347: (
       components: {
-        "logics::designer::model::ModelId": ("341e3f59-faf7-4c0f-b869-569c4496dac5"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("341e3f59-faf7-4c0f-b869-569c4496dac5"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("cc9a5dab-68f5-440c-b51c-bf5dfb15b0f7"),
           Pin("cc06e71c-a37f-4ceb-8352-43a51d4e67bb"),
         ]),
@@ -305,64 +305,64 @@
     ),
     4294967348: (
       components: {
-        "logics::designer::model::ModelId": ("acddb5e4-ffdb-4969-9107-35b12dfeff43"),
-        "logics::designer::position::Position": ((3.560608, -220.9077)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("acddb5e4-ffdb-4969-9107-35b12dfeff43"),
+        "logics::Position": ((3.560608, -220.9077)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967349: (
       components: {
-        "logics::designer::model::ModelId": ("742537e9-d868-4ae1-827f-c143d49ca1e1"),
-        "logics::designer::position::Position": ((62.560593, -121.14003)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("742537e9-d868-4ae1-827f-c143d49ca1e1"),
+        "logics::Position": ((62.560593, -121.14003)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967350: (
       components: {
-        "logics::designer::model::ModelId": ("eea7c339-44e1-4c6f-a6f4-1a0ce01f04cb"),
-        "logics::designer::position::Position": ((201.56061, -229.90771)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("eea7c339-44e1-4c6f-a6f4-1a0ce01f04cb"),
+        "logics::Position": ((201.56061, -229.90771)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967351: (
       components: {
-        "logics::designer::model::ModelId": ("f765c1ea-3a90-4287-b6af-f441f83385ec"),
-        "logics::designer::position::Position": ((201.56061, -200.95001)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("f765c1ea-3a90-4287-b6af-f441f83385ec"),
+        "logics::Position": ((201.56061, -200.95001)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967352: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "OR-2",
         ),
-        "logics::designer::model::ModelId": ("e1748241-c085-44f3-91fd-d510b82acce8"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("e1748241-c085-44f3-91fd-d510b82acce8"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -394,31 +394,31 @@
             uuid: "537f9287-e682-47c6-985f-26b4e8cc9304",
           ),
         ]),
-        "logics::designer::position::Position": ((274.09564, -241.72012)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((274.09564, -241.72012)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967353: (
       components: {
-        "logics::designer::model::ModelId": ("1ed3cb82-0c1b-430c-9faf-240e75ed0794"),
-        "logics::designer::position::Position": ((62.560593, -189.90771)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("1ed3cb82-0c1b-430c-9faf-240e75ed0794"),
+        "logics::Position": ((62.560593, -189.90771)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967354: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::designer::model::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -450,35 +450,35 @@
             uuid: "3f33e95b-44e0-4b48-a011-8bafa1b16e19",
           ),
         ]),
-        "logics::designer::position::Position": ((-55.610065, -198.14001)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-55.610065, -198.14001)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967355: (
       components: {
-        "logics::designer::model::ModelId": ("7700f6d5-c30e-4895-a91b-55b396013dfe"),
-        "logics::designer::position::Position": ((19.560608, -256.9077)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("7700f6d5-c30e-4895-a91b-55b396013dfe"),
+        "logics::Position": ((19.560608, -256.9077)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967356: (
       components: {
-        "logics::designer::model::ModelId": ("3fed491f-a499-40bf-adf4-aa0096d284d7"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("3fed491f-a499-40bf-adf4-aa0096d284d7"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("d111803c-8094-4e58-9be5-81d456bac4ad"),
           Joint("f765c1ea-3a90-4287-b6af-f441f83385ec"),
           Joint("eea7c339-44e1-4c6f-a6f4-1a0ce01f04cb"),
@@ -488,25 +488,25 @@
     ),
     4294967357: (
       components: {
-        "logics::designer::model::ModelId": ("4849709d-5095-4d8a-a0d8-98a9983586e4"),
-        "logics::designer::position::Position": ((19.560608, -198.14001)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("4849709d-5095-4d8a-a0d8-98a9983586e4"),
+        "logics::Position": ((19.560608, -198.14001)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967358: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "XOR-2",
         ),
-        "logics::designer::model::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -538,18 +538,18 @@
             uuid: "5caf934b-012f-48b6-9dfa-1ec5129c0257",
           ),
         ]),
-        "logics::designer::position::Position": ((128.70001, -123.95003)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((128.70001, -123.95003)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967359: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::designer::model::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -581,22 +581,22 @@
             uuid: "d111803c-8094-4e58-9be5-81d456bac4ad",
           ),
         ]),
-        "logics::designer::position::Position": ((128.69997, -200.95001)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((128.69997, -200.95001)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967360: (
       components: {
-        "logics::designer::model::ModelId": ("b42f2005-4cba-443e-8f46-84d559f9debe"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("b42f2005-4cba-443e-8f46-84d559f9debe"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("cc9a5dab-68f5-440c-b51c-bf5dfb15b0f7"),
           Joint("742537e9-d868-4ae1-827f-c143d49ca1e1"),
           Joint("1ed3cb82-0c1b-430c-9faf-240e75ed0794"),
@@ -606,16 +606,16 @@
     ),
     4294967361: (
       components: {
-        "logics::designer::model::ModelId": ("eda6c95a-629e-47c0-86f5-003ca6947c21"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("eda6c95a-629e-47c0-86f5-003ca6947c21"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("230168e9-75b2-4112-88e8-ad607e5e8029"),
           Pin("4bba98eb-71bd-47b9-b021-661a76eb38b0"),
         ]),
@@ -623,16 +623,16 @@
     ),
     4294967362: (
       components: {
-        "logics::designer::model::ModelId": ("9abe7764-3556-47d6-8bc8-56dfcb80bdce"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("9abe7764-3556-47d6-8bc8-56dfcb80bdce"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("3f33e95b-44e0-4b48-a011-8bafa1b16e19"),
           Joint("4849709d-5095-4d8a-a0d8-98a9983586e4"),
           Joint("7700f6d5-c30e-4895-a91b-55b396013dfe"),
@@ -642,55 +642,55 @@
     ),
     4294967363: (
       components: {
-        "logics::designer::model::ModelId": ("4ba203e8-0b50-48f3-87a1-7751f636652a"),
-        "logics::designer::position::Position": ((3.560608, 13.99999)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("4ba203e8-0b50-48f3-87a1-7751f636652a"),
+        "logics::Position": ((3.560608, 13.99999)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967364: (
       components: {
-        "logics::designer::model::ModelId": ("57ced49a-0f0d-4ddb-8ca8-9cad96ce3740"),
-        "logics::designer::position::Position": ((29.560608, 13.99999)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("57ced49a-0f0d-4ddb-8ca8-9cad96ce3740"),
+        "logics::Position": ((29.560608, 13.99999)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967365: (
       components: {
-        "logics::designer::model::ModelId": ("6d661c15-0ef5-41cd-bd19-88a630a9ece7"),
-        "logics::designer::position::Position": ((29.560608, -135.90773)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("6d661c15-0ef5-41cd-bd19-88a630a9ece7"),
+        "logics::Position": ((29.560608, -135.90773)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967366: (
       components: {
-        "logics::designer::model::ModelId": ("0d10c221-8e0c-4ecb-9d07-c3bc99e64069"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("0d10c221-8e0c-4ecb-9d07-c3bc99e64069"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("de97c767-da75-49fc-8e63-e1890b16e80e"),
           Joint("57ced49a-0f0d-4ddb-8ca8-9cad96ce3740"),
           Joint("6d661c15-0ef5-41cd-bd19-88a630a9ece7"),
@@ -700,12 +700,12 @@
     ),
     4294967367: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "XOR-2",
         ),
-        "logics::designer::model::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -737,16 +737,16 @@
             uuid: "159b26d7-3466-4367-b760-3214d35cc992",
           ),
         ]),
-        "logics::designer::position::Position": ((-55.999992, 90.999985)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-55.999992, 90.999985)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967368: (
       components: {
-        "logics::designer::devices::binary_io::BinarySwitch": (),
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::model::ModelId": ("d020d8b8-b3cf-4438-8738-cc2ca7f47d21"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::BinarySwitch": (),
+        "logics::DeviceModel": (),
+        "logics::ModelId": ("d020d8b8-b3cf-4438-8738-cc2ca7f47d21"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -758,22 +758,22 @@
             uuid: "230168e9-75b2-4112-88e8-ad607e5e8029",
           ),
         ]),
-        "logics::designer::position::Position": ((-286.0, 105.99999)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-286.0, 105.99999)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967369: (
       components: {
-        "logics::designer::model::ModelId": ("2400b1cc-7c7c-42b1-946f-cb591d44e28e"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("2400b1cc-7c7c-42b1-946f-cb591d44e28e"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("de97c767-da75-49fc-8e63-e1890b16e80e"),
           Joint("4ba203e8-0b50-48f3-87a1-7751f636652a"),
           Joint("acddb5e4-ffdb-4969-9107-35b12dfeff43"),
@@ -783,12 +783,12 @@
     ),
     4294967370: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::designer::model::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -820,16 +820,16 @@
             uuid: "de97c767-da75-49fc-8e63-e1890b16e80e",
           ),
         ]),
-        "logics::designer::position::Position": ((-56.00004, 13.99999)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-56.00004, 13.99999)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967371: (
       components: {
-        "logics::designer::devices::binary_io::BinarySwitch": (),
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::model::ModelId": ("235449a5-8e4c-4f8e-bcd5-df9be9f4f91d"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::BinarySwitch": (),
+        "logics::DeviceModel": (),
+        "logics::ModelId": ("235449a5-8e4c-4f8e-bcd5-df9be9f4f91d"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -841,18 +841,18 @@
             uuid: "f966cdae-070e-4295-aaab-ebe9ba981c83",
           ),
         ]),
-        "logics::designer::position::Position": ((-288.61005, -357.14)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-288.61005, -357.14)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967372: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::designer::model::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -884,18 +884,18 @@
             uuid: "483e9f57-9645-41e6-be8a-88c3feaea73b",
           ),
         ]),
-        "logics::designer::position::Position": ((-58.610096, -418.14)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-58.610096, -418.14)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967373: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "XOR-2",
         ),
-        "logics::designer::model::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -927,74 +927,74 @@
             uuid: "4eae3040-547d-4167-bde3-04a415a9a968",
           ),
         ]),
-        "logics::designer::position::Position": ((-58.61005, -341.14)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-58.61005, -341.14)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967374: (
       components: {
-        "logics::designer::model::ModelId": ("f0eb959b-5703-4097-a5af-5f93a5288aeb"),
-        "logics::designer::position::Position": ((-132.61005, -326.14)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("f0eb959b-5703-4097-a5af-5f93a5288aeb"),
+        "logics::Position": ((-132.61005, -326.14)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967375: (
       components: {
-        "logics::designer::model::ModelId": ("6e4b4b28-14ad-45d2-89de-50b1a132bbc4"),
-        "logics::designer::position::Position": ((-132.61005, -406.91986)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("6e4b4b28-14ad-45d2-89de-50b1a132bbc4"),
+        "logics::Position": ((-132.61005, -406.91986)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967376: (
       components: {
-        "logics::designer::model::ModelId": ("ba9ec8f0-8dc1-4254-9e7c-f4a5001e5482"),
-        "logics::designer::position::Position": ((-147.61005, -357.14)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("ba9ec8f0-8dc1-4254-9e7c-f4a5001e5482"),
+        "logics::Position": ((-147.61005, -357.14)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967377: (
       components: {
-        "logics::designer::model::ModelId": ("111d949c-6a78-4ccc-b0f9-8f42a39af58c"),
-        "logics::designer::position::Position": ((-147.61005, -435.91986)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("111d949c-6a78-4ccc-b0f9-8f42a39af58c"),
+        "logics::Position": ((-147.61005, -435.91986)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967378: (
       components: {
-        "logics::designer::model::ModelId": ("b706f245-82fe-4eb8-82c9-9a2819b41b8e"),
-        "logics::designer::position::Position": ((-53.00003, -170.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("b706f245-82fe-4eb8-82c9-9a2819b41b8e"),
+        "logics::Position": ((-53.00003, -170.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("47ea1864-387a-493a-85b5-7fafc361e14c"),
           Joint("f0eb959b-5703-4097-a5af-5f93a5288aeb"),
           Joint("6e4b4b28-14ad-45d2-89de-50b1a132bbc4"),
@@ -1004,16 +1004,16 @@
     ),
     4294967379: (
       components: {
-        "logics::designer::model::ModelId": ("9ff69f28-818f-412b-a4b4-694fa15bb3e9"),
-        "logics::designer::position::Position": ((-53.00003, -170.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("9ff69f28-818f-412b-a4b4-694fa15bb3e9"),
+        "logics::Position": ((-53.00003, -170.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("47ea1864-387a-493a-85b5-7fafc361e14c"),
           Pin("85c023f2-e118-4953-90a1-20121419ff34"),
         ]),
@@ -1021,16 +1021,16 @@
     ),
     4294967380: (
       components: {
-        "logics::designer::model::ModelId": ("b8d37b45-c4a2-4061-86a9-638b0fd70b61"),
-        "logics::designer::position::Position": ((-53.00003, -170.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("b8d37b45-c4a2-4061-86a9-638b0fd70b61"),
+        "logics::Position": ((-53.00003, -170.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("f966cdae-070e-4295-aaab-ebe9ba981c83"),
           Joint("ba9ec8f0-8dc1-4254-9e7c-f4a5001e5482"),
           Joint("111d949c-6a78-4ccc-b0f9-8f42a39af58c"),
@@ -1040,16 +1040,16 @@
     ),
     4294967381: (
       components: {
-        "logics::designer::model::ModelId": ("ac92286a-d0f4-4f6e-b36b-eebfd5027ffc"),
-        "logics::designer::position::Position": ((-53.00003, -170.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("ac92286a-d0f4-4f6e-b36b-eebfd5027ffc"),
+        "logics::Position": ((-53.00003, -170.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("f966cdae-070e-4295-aaab-ebe9ba981c83"),
           Pin("e1cbaf85-e8b9-4d64-834e-52959d0d4996"),
         ]),
@@ -1057,10 +1057,10 @@
     ),
     4294967382: (
       components: {
-        "logics::designer::devices::binary_io::BinarySwitch": (),
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::model::ModelId": ("d020d8b8-b3cf-4438-8738-cc2ca7f47d21"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::BinarySwitch": (),
+        "logics::DeviceModel": (),
+        "logics::ModelId": ("d020d8b8-b3cf-4438-8738-cc2ca7f47d21"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1072,18 +1072,18 @@
             uuid: "784e1aab-097c-4bfb-86d5-0c1258b7f7df",
           ),
         ]),
-        "logics::designer::position::Position": ((-290.64005, -533.44006)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-290.64005, -533.44006)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967383: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "OR-2",
         ),
-        "logics::designer::model::ModelId": ("e1748241-c085-44f3-91fd-d510b82acce8"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("e1748241-c085-44f3-91fd-d510b82acce8"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1115,18 +1115,18 @@
             uuid: "fd274252-5349-4038-8141-0e889cf89cfe",
           ),
         ]),
-        "logics::designer::position::Position": ((269.06558, -662.02014)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((269.06558, -662.02014)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967384: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::designer::model::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1158,18 +1158,18 @@
             uuid: "61e92e33-85b1-4225-a7fd-16dc8986c622",
           ),
         ]),
-        "logics::designer::position::Position": ((127.66999, -626.25)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((127.66999, -626.25)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967385: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::designer::model::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1201,18 +1201,18 @@
             uuid: "b0813fb4-9ea7-46b3-9af4-daab50ecc9d1",
           ),
         ]),
-        "logics::designer::position::Position": ((-60.640083, -625.44006)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-60.640083, -625.44006)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967386: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "XOR-2",
         ),
-        "logics::designer::model::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1244,18 +1244,18 @@
             uuid: "bebd1431-e6d6-4b0b-a71c-12a85b688c28",
           ),
         ]),
-        "logics::designer::position::Position": ((-60.640038, -548.44006)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-60.640038, -548.44006)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967387: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "XOR-2",
         ),
-        "logics::designer::model::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1287,74 +1287,74 @@
             uuid: "7becc5cc-d8f5-4849-a85e-e240dffdd445",
           ),
         ]),
-        "logics::designer::position::Position": ((127.67004, -549.25)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((127.67004, -549.25)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967388: (
       components: {
-        "logics::designer::model::ModelId": ("6ceb2975-3037-4bfb-9fcd-bb476251991b"),
-        "logics::designer::position::Position": ((-134.64005, -533.44006)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("6ceb2975-3037-4bfb-9fcd-bb476251991b"),
+        "logics::Position": ((-134.64005, -533.44006)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967389: (
       components: {
-        "logics::designer::model::ModelId": ("ffd12d96-bfba-49e6-abb0-326d4ad48406"),
-        "logics::designer::position::Position": ((-134.64005, -614.21985)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("ffd12d96-bfba-49e6-abb0-326d4ad48406"),
+        "logics::Position": ((-134.64005, -614.21985)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967390: (
       components: {
-        "logics::designer::model::ModelId": ("c47b3526-098d-4d76-a229-e3f721e7c0aa"),
-        "logics::designer::position::Position": ((-149.64005, -564.44006)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("c47b3526-098d-4d76-a229-e3f721e7c0aa"),
+        "logics::Position": ((-149.64005, -564.44006)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967391: (
       components: {
-        "logics::designer::model::ModelId": ("6b035d14-e74c-4217-9ba4-2c371a9e9bd1"),
-        "logics::designer::position::Position": ((-149.64005, -643.21985)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("6b035d14-e74c-4217-9ba4-2c371a9e9bd1"),
+        "logics::Position": ((-149.64005, -643.21985)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967392: (
       components: {
-        "logics::designer::model::ModelId": ("d7362c1b-728a-40cd-a935-f84d419aba65"),
-        "logics::designer::position::Position": ((-52.02999, -157.30002)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("d7362c1b-728a-40cd-a935-f84d419aba65"),
+        "logics::Position": ((-52.02999, -157.30002)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("784e1aab-097c-4bfb-86d5-0c1258b7f7df"),
           Joint("6ceb2975-3037-4bfb-9fcd-bb476251991b"),
           Joint("ffd12d96-bfba-49e6-abb0-326d4ad48406"),
@@ -1364,16 +1364,16 @@
     ),
     4294967393: (
       components: {
-        "logics::designer::model::ModelId": ("d019185d-00a5-4f6a-a487-1f3cb88d8047"),
-        "logics::designer::position::Position": ((-52.02999, -157.30002)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("d019185d-00a5-4f6a-a487-1f3cb88d8047"),
+        "logics::Position": ((-52.02999, -157.30002)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("4fee6512-3479-4e8e-b16d-6185e4e8fc54"),
           Joint("c47b3526-098d-4d76-a229-e3f721e7c0aa"),
           Joint("6b035d14-e74c-4217-9ba4-2c371a9e9bd1"),
@@ -1383,16 +1383,16 @@
     ),
     4294967394: (
       components: {
-        "logics::designer::model::ModelId": ("de8f1e5d-8c42-4d47-b0f0-0df5e9248e6c"),
-        "logics::designer::position::Position": ((-52.02999, -157.30002)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("de8f1e5d-8c42-4d47-b0f0-0df5e9248e6c"),
+        "logics::Position": ((-52.02999, -157.30002)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("4fee6512-3479-4e8e-b16d-6185e4e8fc54"),
           Pin("4a549863-6922-40a1-b14d-cd5a94bb1cf1"),
         ]),
@@ -1400,16 +1400,16 @@
     ),
     4294967395: (
       components: {
-        "logics::designer::model::ModelId": ("f9e349ed-23f5-45f0-a417-4d3d715b80de"),
-        "logics::designer::position::Position": ((-52.02999, -157.30002)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("f9e349ed-23f5-45f0-a417-4d3d715b80de"),
+        "logics::Position": ((-52.02999, -157.30002)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("784e1aab-097c-4bfb-86d5-0c1258b7f7df"),
           Pin("9686be24-6223-47df-8666-b1fcd13969db"),
         ]),
@@ -1417,88 +1417,88 @@
     ),
     4294967396: (
       components: {
-        "logics::designer::model::ModelId": ("500317ac-d9c6-48c9-8f35-c55c4acae0c0"),
-        "logics::designer::position::Position": ((54.306007, -548.44006)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("500317ac-d9c6-48c9-8f35-c55c4acae0c0"),
+        "logics::Position": ((54.306007, -548.44006)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967397: (
       components: {
-        "logics::designer::model::ModelId": ("7c0ea9a7-3645-42a6-a046-6e9e241e7d4e"),
-        "logics::designer::position::Position": ((54.306007, -614.9351)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("7c0ea9a7-3645-42a6-a046-6e9e241e7d4e"),
+        "logics::Position": ((54.306007, -614.9351)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967398: (
       components: {
-        "logics::designer::model::ModelId": ("639bb6ad-51fa-449c-bfe7-638151d8729d"),
-        "logics::designer::position::Position": ((20.305992, -625.44006)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("639bb6ad-51fa-449c-bfe7-638151d8729d"),
+        "logics::Position": ((20.305992, -625.44006)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967399: (
       components: {
-        "logics::designer::model::ModelId": ("0d26c61b-c36d-40ee-92a3-5ef29f7a1c64"),
-        "logics::designer::position::Position": ((20.305992, -675.9351)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("0d26c61b-c36d-40ee-92a3-5ef29f7a1c64"),
+        "logics::Position": ((20.305992, -675.9351)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967400: (
       components: {
-        "logics::designer::model::ModelId": ("57702386-490b-4c0c-bbc4-616638457946"),
-        "logics::designer::position::Position": ((17.306, -418.14)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("57702386-490b-4c0c-bbc4-616638457946"),
+        "logics::Position": ((17.306, -418.14)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967401: (
       components: {
-        "logics::designer::model::ModelId": ("db92bf00-9493-49c5-9877-2edf9b91042a"),
-        "logics::designer::position::Position": ((17.306, -466.93512)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("db92bf00-9493-49c5-9877-2edf9b91042a"),
+        "logics::Position": ((17.306, -466.93512)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967402: (
       components: {
-        "logics::designer::devices::binary_io::BinaryDisplay": (),
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::model::ModelId": ("bb98d37a-a550-44d6-9b39-350c9f0a7fe1"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::BinaryDisplay": (),
+        "logics::DeviceModel": (),
+        "logics::ModelId": ("bb98d37a-a550-44d6-9b39-350c9f0a7fe1"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1510,16 +1510,16 @@
             uuid: "79d404f3-ca8f-4d9f-a37d-bc37363cface",
           ),
         ]),
-        "logics::designer::position::Position": ((530.1502, -259.72537)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((530.1502, -259.72537)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967403: (
       components: {
-        "logics::designer::devices::binary_io::BinaryDisplay": (),
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::model::ModelId": ("c6fbb229-4d60-4c6e-a7b6-cc7d0a5182d4"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::BinaryDisplay": (),
+        "logics::DeviceModel": (),
+        "logics::ModelId": ("c6fbb229-4d60-4c6e-a7b6-cc7d0a5182d4"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1531,42 +1531,42 @@
             uuid: "7b8ed188-37de-45a0-b4ef-622eb4dfe7c4",
           ),
         ]),
-        "logics::designer::position::Position": ((530.3102, -299.00537)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((530.3102, -299.00537)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967404: (
       components: {
-        "logics::designer::model::ModelId": ("582fe761-1735-4985-b9dd-cfa26078390b"),
-        "logics::designer::position::Position": ((438.77567, -224.51093)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("582fe761-1735-4985-b9dd-cfa26078390b"),
+        "logics::Position": ((438.77567, -224.51093)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967405: (
       components: {
-        "logics::designer::model::ModelId": ("a6452a10-b4e7-42d9-9084-bad5f7e0a197"),
-        "logics::designer::position::Position": ((-130.0, 105.99999)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("a6452a10-b4e7-42d9-9084-bad5f7e0a197"),
+        "logics::Position": ((-130.0, 105.99999)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967406: (
       components: {
-        "logics::designer::devices::binary_io::BinarySwitch": (),
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::model::ModelId": ("d020d8b8-b3cf-4438-8738-cc2ca7f47d21"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::BinarySwitch": (),
+        "logics::DeviceModel": (),
+        "logics::ModelId": ("d020d8b8-b3cf-4438-8738-cc2ca7f47d21"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1578,18 +1578,18 @@
             uuid: "47ea1864-387a-493a-85b5-7fafc361e14c",
           ),
         ]),
-        "logics::designer::position::Position": ((-288.61005, -326.14)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-288.61005, -326.14)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967407: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::designer::model::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a486894b-c738-438c-bb9e-5d94cb8dcee0"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1621,48 +1621,48 @@
             uuid: "d0415f7e-1e2f-47de-af2e-4aa5a05cd2ee",
           ),
         ]),
-        "logics::designer::position::Position": ((129.69998, -418.95)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((129.69998, -418.95)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967408: (
       components: {
-        "logics::designer::model::ModelId": ("08d6d430-afff-4924-afd1-3baae129ee88"),
-        "logics::designer::position::Position": ((62.306, -407.93512)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("08d6d430-afff-4924-afd1-3baae129ee88"),
+        "logics::Position": ((62.306, -407.93512)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967409: (
       components: {
-        "logics::designer::model::ModelId": ("85918752-1857-4cac-9219-58bc6c5c3c95"),
-        "logics::designer::position::Position": ((62.306, -341.14)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("85918752-1857-4cac-9219-58bc6c5c3c95"),
+        "logics::Position": ((62.306, -341.14)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967410: (
       components: {
-        "logics::designer::model::ModelId": ("19860d2c-ff7f-4629-a343-e588a089f53c"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("19860d2c-ff7f-4629-a343-e588a089f53c"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("4eae3040-547d-4167-bde3-04a415a9a968"),
           Pin("f6e5f4cc-2916-4ae6-87d2-2d9674c5debe"),
         ]),
@@ -1670,16 +1670,16 @@
     ),
     4294967411: (
       components: {
-        "logics::designer::model::ModelId": ("1321f1e6-803e-4b5f-aed7-8880e817569e"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("1321f1e6-803e-4b5f-aed7-8880e817569e"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("bebd1431-e6d6-4b0b-a71c-12a85b688c28"),
           Pin("fb71c4fe-b32b-4706-995c-6bef5ffda800"),
         ]),
@@ -1687,16 +1687,16 @@
     ),
     4294967412: (
       components: {
-        "logics::designer::model::ModelId": ("6483bceb-cf60-4f4b-87b6-4df19f61fcdd"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("6483bceb-cf60-4f4b-87b6-4df19f61fcdd"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("bebd1431-e6d6-4b0b-a71c-12a85b688c28"),
           Joint("500317ac-d9c6-48c9-8f35-c55c4acae0c0"),
           Joint("7c0ea9a7-3645-42a6-a046-6e9e241e7d4e"),
@@ -1706,16 +1706,16 @@
     ),
     4294967413: (
       components: {
-        "logics::designer::model::ModelId": ("7f79357d-a396-4cfb-97ef-f64e165f2981"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("7f79357d-a396-4cfb-97ef-f64e165f2981"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("b0813fb4-9ea7-46b3-9af4-daab50ecc9d1"),
           Joint("639bb6ad-51fa-449c-bfe7-638151d8729d"),
           Joint("0d26c61b-c36d-40ee-92a3-5ef29f7a1c64"),
@@ -1725,16 +1725,16 @@
     ),
     4294967414: (
       components: {
-        "logics::designer::model::ModelId": ("d273de84-7c5f-4f73-b4d8-202c60eb1983"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("d273de84-7c5f-4f73-b4d8-202c60eb1983"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("483e9f57-9645-41e6-be8a-88c3feaea73b"),
           Joint("57702386-490b-4c0c-bbc4-616638457946"),
           Joint("db92bf00-9493-49c5-9877-2edf9b91042a"),
@@ -1744,25 +1744,25 @@
     ),
     4294967415: (
       components: {
-        "logics::designer::model::ModelId": ("165ef240-953a-49f1-8e0c-57312c480114"),
-        "logics::designer::position::Position": ((438.77567, 90.999985)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("165ef240-953a-49f1-8e0c-57312c480114"),
+        "logics::Position": ((438.77567, 90.999985)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967416: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "XOR-2",
         ),
-        "logics::designer::model::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("a1d8a1fb-a113-4295-955d-0b82c253cfac"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1794,18 +1794,18 @@
             uuid: "1e32a40a-135f-434d-86ce-13f8c436db5e",
           ),
         ]),
-        "logics::designer::position::Position": ((129.70003, -341.95)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((129.70003, -341.95)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967417: (
       components: {
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::devices::generic_chip::GenericChip": (
+        "logics::DeviceModel": (),
+        "logics::GenericChip": (
           name: "OR-2",
         ),
-        "logics::designer::model::ModelId": ("e1748241-c085-44f3-91fd-d510b82acce8"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::ModelId": ("e1748241-c085-44f3-91fd-d510b82acce8"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1837,16 +1837,16 @@
             uuid: "d02265d4-88fe-489a-b35f-e847b4ed3e07",
           ),
         ]),
-        "logics::designer::position::Position": ((271.09558, -454.7201)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((271.09558, -454.7201)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967418: (
       components: {
-        "logics::designer::devices::binary_io::BinarySwitch": (),
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::model::ModelId": ("235449a5-8e4c-4f8e-bcd5-df9be9f4f91d"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::BinarySwitch": (),
+        "logics::DeviceModel": (),
+        "logics::ModelId": ("235449a5-8e4c-4f8e-bcd5-df9be9f4f91d"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1858,22 +1858,22 @@
             uuid: "4fee6512-3479-4e8e-b16d-6185e4e8fc54",
           ),
         ]),
-        "logics::designer::position::Position": ((-290.64005, -565.875)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((-290.64005, -565.875)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967419: (
       components: {
-        "logics::designer::model::ModelId": ("f425c614-6430-4cdf-83e4-25a445ba87fd"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("f425c614-6430-4cdf-83e4-25a445ba87fd"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("4eae3040-547d-4167-bde3-04a415a9a968"),
           Joint("85918752-1857-4cac-9219-58bc6c5c3c95"),
           Joint("08d6d430-afff-4924-afd1-3baae129ee88"),
@@ -1883,10 +1883,10 @@
     ),
     4294967420: (
       components: {
-        "logics::designer::devices::binary_io::BinaryDisplay": (),
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::model::ModelId": ("c6fbb229-4d60-4c6e-a7b6-cc7d0a5182d4"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::BinaryDisplay": (),
+        "logics::DeviceModel": (),
+        "logics::ModelId": ("c6fbb229-4d60-4c6e-a7b6-cc7d0a5182d4"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1898,16 +1898,16 @@
             uuid: "05143c97-1ea0-4fa7-bca2-9e1e91a3b66f",
           ),
         ]),
-        "logics::designer::position::Position": ((530.31024, -222.00537)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((530.31024, -222.00537)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967421: (
       components: {
-        "logics::designer::devices::binary_io::BinaryDisplay": (),
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::model::ModelId": ("bb98d37a-a550-44d6-9b39-350c9f0a7fe1"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::BinaryDisplay": (),
+        "logics::DeviceModel": (),
+        "logics::ModelId": ("bb98d37a-a550-44d6-9b39-350c9f0a7fe1"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -1919,22 +1919,22 @@
             uuid: "466e162e-388b-4fa3-8839-d16aa0102a6e",
           ),
         ]),
-        "logics::designer::position::Position": ((530.15015, -336.72537)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((530.15015, -336.72537)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967422: (
       components: {
-        "logics::designer::model::ModelId": ("afb6b28e-15d2-4657-aa86-8e16f5eeede9"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("afb6b28e-15d2-4657-aa86-8e16f5eeede9"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("159b26d7-3466-4367-b760-3214d35cc992"),
           Joint("165ef240-953a-49f1-8e0c-57312c480114"),
           Joint("582fe761-1735-4985-b9dd-cfa26078390b"),
@@ -1944,16 +1944,16 @@
     ),
     4294967423: (
       components: {
-        "logics::designer::model::ModelId": ("bccf4af2-ef04-453c-9801-5b218ea68271"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("bccf4af2-ef04-453c-9801-5b218ea68271"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("537f9287-e682-47c6-985f-26b4e8cc9304"),
           Joint("11f783a7-a727-4a3a-894c-9a8685a48629"),
           Joint("52d1f15f-d4fa-4fb5-b37e-a451a9f0ecf4"),
@@ -1965,81 +1965,81 @@
     ),
     4294967424: (
       components: {
-        "logics::designer::model::ModelId": ("11f783a7-a727-4a3a-894c-9a8685a48629"),
-        "logics::designer::position::Position": ((347.754, -241.72012)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("11f783a7-a727-4a3a-894c-9a8685a48629"),
+        "logics::Position": ((347.754, -241.72012)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967425: (
       components: {
-        "logics::designer::model::ModelId": ("52d1f15f-d4fa-4fb5-b37e-a451a9f0ecf4"),
-        "logics::designer::position::Position": ((347.754, -290.06818)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("52d1f15f-d4fa-4fb5-b37e-a451a9f0ecf4"),
+        "logics::Position": ((347.754, -290.06818)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967426: (
       components: {
-        "logics::designer::model::ModelId": ("797fd1fc-5806-4163-9e41-cb01054dbf1e"),
-        "logics::designer::position::Position": ((72.23707, -290.06818)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("797fd1fc-5806-4163-9e41-cb01054dbf1e"),
+        "logics::Position": ((72.23707, -290.06818)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967427: (
       components: {
-        "logics::designer::model::ModelId": ("81278027-57a7-4cae-9b45-4c3f4c7bf9ae"),
-        "logics::designer::position::Position": ((72.23707, -356.49716)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("81278027-57a7-4cae-9b45-4c3f4c7bf9ae"),
+        "logics::Position": ((72.23707, -356.49716)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967428: (
       components: {
-        "logics::designer::model::ModelId": ("8efbd555-534c-4c82-b60b-61e4930c5fa1"),
-        "logics::designer::position::Position": ((-130.0, 25.220135)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("8efbd555-534c-4c82-b60b-61e4930c5fa1"),
+        "logics::Position": ((-130.0, 25.220135)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967429: (
       components: {
-        "logics::designer::model::ModelId": ("f0898429-02d2-48e5-9f01-3c080ff86950"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("f0898429-02d2-48e5-9f01-3c080ff86950"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("537f9287-e682-47c6-985f-26b4e8cc9304"),
           Joint("4e6f0385-630a-413f-be99-5b3abf8db0e7"),
           Joint("85a770d3-ca3c-4733-aa5b-6fa236d6f583"),
@@ -2051,341 +2051,341 @@
     ),
     4294967430: (
       components: {
-        "logics::designer::model::ModelId": ("4e6f0385-630a-413f-be99-5b3abf8db0e7"),
-        "logics::designer::position::Position": ((332.55743, -241.72012)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("4e6f0385-630a-413f-be99-5b3abf8db0e7"),
+        "logics::Position": ((332.55743, -241.72012)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967431: (
       components: {
-        "logics::designer::model::ModelId": ("85a770d3-ca3c-4733-aa5b-6fa236d6f583"),
-        "logics::designer::position::Position": ((332.55743, -282.06818)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("85a770d3-ca3c-4733-aa5b-6fa236d6f583"),
+        "logics::Position": ((332.55743, -282.06818)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967432: (
       components: {
-        "logics::designer::model::ModelId": ("210de1c9-fd51-4ae3-b937-1793d3d42d90"),
-        "logics::designer::position::Position": ((64.53932, -282.06818)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("210de1c9-fd51-4ae3-b937-1793d3d42d90"),
+        "logics::Position": ((64.53932, -282.06818)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967433: (
       components: {
-        "logics::designer::model::ModelId": ("3964ab8c-c2a5-4a8e-9954-085752585571"),
-        "logics::designer::position::Position": ((64.53932, -432.6801)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("3964ab8c-c2a5-4a8e-9954-085752585571"),
+        "logics::Position": ((64.53932, -432.6801)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967434: (
       components: {
-        "logics::designer::model::ModelId": ("453337bb-f488-4900-aaf8-467177bcc51f"),
-        "logics::designer::position::Position": ((330.18555, -454.7201)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("453337bb-f488-4900-aaf8-467177bcc51f"),
+        "logics::Position": ((330.18555, -454.7201)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967435: (
       components: {
-        "logics::designer::model::ModelId": ("f8cb19cc-bcb3-495e-b671-ad478be82124"),
-        "logics::designer::position::Position": ((330.18555, -494.3476)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("f8cb19cc-bcb3-495e-b671-ad478be82124"),
+        "logics::Position": ((330.18555, -494.3476)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967436: (
       components: {
-        "logics::designer::model::ModelId": ("47e34559-9b88-4f27-b956-5ed464503f7f"),
-        "logics::designer::position::Position": ((68.097046, -494.3476)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("47e34559-9b88-4f27-b956-5ed464503f7f"),
+        "logics::Position": ((68.097046, -494.3476)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967437: (
       components: {
-        "logics::designer::model::ModelId": ("f3871834-59af-4ce3-9b0f-abb9daa24ffb"),
-        "logics::designer::position::Position": ((68.097046, -561.94507)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("f3871834-59af-4ce3-9b0f-abb9daa24ffb"),
+        "logics::Position": ((68.097046, -561.94507)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967438: (
       components: {
-        "logics::designer::model::ModelId": ("64f663ef-265f-4f21-b9c8-1dd483cbc0a6"),
-        "logics::designer::position::Position": ((343.23074, -454.7201)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("64f663ef-265f-4f21-b9c8-1dd483cbc0a6"),
+        "logics::Position": ((343.23074, -454.7201)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967439: (
       components: {
-        "logics::designer::model::ModelId": ("477d018a-1db7-4c3d-a122-6f797dbc2973"),
-        "logics::designer::position::Position": ((343.23074, -502.64905)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("477d018a-1db7-4c3d-a122-6f797dbc2973"),
+        "logics::Position": ((343.23074, -502.64905)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967440: (
       components: {
-        "logics::designer::model::ModelId": ("1cef4d59-e775-44f1-9344-80afec2a0e2c"),
-        "logics::designer::position::Position": ((75.2126, -502.64905)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("1cef4d59-e775-44f1-9344-80afec2a0e2c"),
+        "logics::Position": ((75.2126, -502.64905)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967441: (
       components: {
-        "logics::designer::model::ModelId": ("5f3b6927-8f75-46e4-8929-d42dcd286b9e"),
-        "logics::designer::position::Position": ((75.2126, -640.2159)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("5f3b6927-8f75-46e4-8929-d42dcd286b9e"),
+        "logics::Position": ((75.2126, -640.2159)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967442: (
       components: {
-        "logics::designer::model::ModelId": ("480ef57d-8065-43d0-b8ec-791baa3c1d99"),
-        "logics::designer::position::Position": ((407.1522, -123.95003)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("480ef57d-8065-43d0-b8ec-791baa3c1d99"),
+        "logics::Position": ((407.1522, -123.95003)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967443: (
       components: {
-        "logics::designer::model::ModelId": ("ffb0e775-467e-4e45-9306-59c7f9ce2ef0"),
-        "logics::designer::position::Position": ((407.1522, -258.1126)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("ffb0e775-467e-4e45-9306-59c7f9ce2ef0"),
+        "logics::Position": ((407.1522, -258.1126)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967444: (
       components: {
-        "logics::designer::model::ModelId": ("ef3169aa-aa87-43a3-b66a-575f9bcbd145"),
-        "logics::designer::position::Position": ((418.89282, -341.95)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("ef3169aa-aa87-43a3-b66a-575f9bcbd145"),
+        "logics::Position": ((418.89282, -341.95)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967445: (
       components: {
-        "logics::designer::model::ModelId": ("76d5646c-2be9-4b94-9d28-98418c8053c9"),
-        "logics::designer::position::Position": ((418.89282, -297.24805)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("76d5646c-2be9-4b94-9d28-98418c8053c9"),
+        "logics::Position": ((418.89282, -297.24805)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967446: (
       components: {
-        "logics::designer::model::ModelId": ("ecc1c1c7-9f54-4ef3-9918-8ed373cc80fc"),
-        "logics::designer::position::Position": ((468.46442, -549.25)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("ecc1c1c7-9f54-4ef3-9918-8ed373cc80fc"),
+        "logics::Position": ((468.46442, -549.25)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967447: (
       components: {
-        "logics::designer::model::ModelId": ("bcdabc8c-e8b0-4f0f-85dc-81e771c12fa0"),
-        "logics::designer::position::Position": ((468.46442, -336.3832)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("bcdabc8c-e8b0-4f0f-85dc-81e771c12fa0"),
+        "logics::Position": ((468.46442, -336.3832)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967448: (
       components: {
-        "logics::designer::model::ModelId": ("ae05c480-9762-4562-bb8a-db75ee5134b0"),
-        "logics::designer::position::Position": ((494.5548, -662.02014)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("ae05c480-9762-4562-bb8a-db75ee5134b0"),
+        "logics::Position": ((494.5548, -662.02014)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967449: (
       components: {
-        "logics::designer::model::ModelId": ("e9d6f16b-4bda-4111-af8b-229103ad165f"),
-        "logics::designer::position::Position": ((494.5548, -396.39075)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("e9d6f16b-4bda-4111-af8b-229103ad165f"),
+        "logics::Position": ((494.5548, -396.39075)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967450: (
       components: {
-        "logics::designer::model::ModelId": ("aea0c9b4-27c9-47f3-bc23-0dd950d5d747"),
-        "logics::designer::position::Position": ((200.38718, -418.95)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("aea0c9b4-27c9-47f3-bc23-0dd950d5d747"),
+        "logics::Position": ((200.38718, -418.95)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967451: (
       components: {
-        "logics::designer::model::ModelId": ("4237dfd7-f882-46d3-a85a-76c009eb8674"),
-        "logics::designer::position::Position": ((200.38718, -444.4317)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("4237dfd7-f882-46d3-a85a-76c009eb8674"),
+        "logics::Position": ((200.38718, -444.4317)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967452: (
       components: {
-        "logics::designer::model::ModelId": ("448cf061-08c6-4a9f-8f11-ef37b922877a"),
-        "logics::designer::position::Position": ((198.95222, -626.25)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("448cf061-08c6-4a9f-8f11-ef37b922877a"),
+        "logics::Position": ((198.95222, -626.25)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967453: (
       components: {
-        "logics::designer::model::ModelId": ("5e9776ae-f7fd-494f-b6fb-ea8566fcbc8b"),
-        "logics::designer::position::Position": ((198.95222, -652.5016)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("5e9776ae-f7fd-494f-b6fb-ea8566fcbc8b"),
+        "logics::Position": ((198.95222, -652.5016)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967454: (
       components: {
-        "logics::designer::model::ModelId": ("7fac3542-a9a1-4df6-b875-4343972a2db5"),
-        "logics::designer::position::Position": ((-145.0, 75.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("7fac3542-a9a1-4df6-b875-4343972a2db5"),
+        "logics::Position": ((-145.0, 75.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
     4294967455: (
       components: {
-        "logics::designer::model::ModelId": ("e4de574c-7d23-4a04-9e14-75f20d614420"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("e4de574c-7d23-4a04-9e14-75f20d614420"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("d02265d4-88fe-489a-b35f-e847b4ed3e07"),
           Joint("453337bb-f488-4900-aaf8-467177bcc51f"),
           Joint("f8cb19cc-bcb3-495e-b671-ad478be82124"),
@@ -2397,16 +2397,16 @@
     ),
     4294967456: (
       components: {
-        "logics::designer::model::ModelId": ("dbab5f4d-ff5b-4cf9-b16a-da42ab06879f"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("dbab5f4d-ff5b-4cf9-b16a-da42ab06879f"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("d02265d4-88fe-489a-b35f-e847b4ed3e07"),
           Joint("64f663ef-265f-4f21-b9c8-1dd483cbc0a6"),
           Joint("477d018a-1db7-4c3d-a122-6f797dbc2973"),
@@ -2418,16 +2418,16 @@
     ),
     4294967457: (
       components: {
-        "logics::designer::model::ModelId": ("585e4e6e-6203-4122-ad45-bf999c2ef56f"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("585e4e6e-6203-4122-ad45-bf999c2ef56f"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("5caf934b-012f-48b6-9dfa-1ec5129c0257"),
           Joint("480ef57d-8065-43d0-b8ec-791baa3c1d99"),
           Joint("ffb0e775-467e-4e45-9306-59c7f9ce2ef0"),
@@ -2437,16 +2437,16 @@
     ),
     4294967458: (
       components: {
-        "logics::designer::model::ModelId": ("5b68448b-282e-4b7c-8940-99161d438854"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("5b68448b-282e-4b7c-8940-99161d438854"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("1e32a40a-135f-434d-86ce-13f8c436db5e"),
           Joint("ef3169aa-aa87-43a3-b66a-575f9bcbd145"),
           Joint("76d5646c-2be9-4b94-9d28-98418c8053c9"),
@@ -2456,16 +2456,16 @@
     ),
     4294967459: (
       components: {
-        "logics::designer::model::ModelId": ("25ec570b-dcf7-4770-a37e-894642240934"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("25ec570b-dcf7-4770-a37e-894642240934"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("7becc5cc-d8f5-4849-a85e-e240dffdd445"),
           Joint("ecc1c1c7-9f54-4ef3-9918-8ed373cc80fc"),
           Joint("bcdabc8c-e8b0-4f0f-85dc-81e771c12fa0"),
@@ -2475,10 +2475,10 @@
     ),
     4294967460: (
       components: {
-        "logics::designer::devices::binary_io::BinaryDisplay": (),
-        "logics::designer::devices::device::DeviceModel": (),
-        "logics::designer::model::ModelId": ("b26c3657-8c26-4456-9247-3ca31f38347d"),
-        "logics::designer::pin::PinModelCollection": ([
+        "logics::BinaryDisplay": (),
+        "logics::DeviceModel": (),
+        "logics::ModelId": ("b26c3657-8c26-4456-9247-3ca31f38347d"),
+        "logics::PinModelCollection": ([
           (
             signal_state: (
               previous_signal: Low,
@@ -2490,22 +2490,22 @@
             uuid: "7a0e6540-d785-48a3-8443-d932314fad9a",
           ),
         ]),
-        "logics::designer::position::Position": ((531.0812, -397.69528)),
-        "logics::designer::rotation::Rotation": (0.0),
+        "logics::Position": ((531.0812, -397.69528)),
+        "logics::Rotation": (0.0),
       },
     ),
     4294967461: (
       components: {
-        "logics::designer::model::ModelId": ("aec84a31-5015-4209-a3ec-650924e608ac"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("aec84a31-5015-4209-a3ec-650924e608ac"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("fd274252-5349-4038-8141-0e889cf89cfe"),
           Joint("ae05c480-9762-4562-bb8a-db75ee5134b0"),
           Joint("e9d6f16b-4bda-4111-af8b-229103ad165f"),
@@ -2515,16 +2515,16 @@
     ),
     4294967462: (
       components: {
-        "logics::designer::model::ModelId": ("09b233c0-8e9b-4a75-a213-fb0b161689f7"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("09b233c0-8e9b-4a75-a213-fb0b161689f7"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("61e92e33-85b1-4225-a7fd-16dc8986c622"),
           Joint("448cf061-08c6-4a9f-8f11-ef37b922877a"),
           Joint("5e9776ae-f7fd-494f-b6fb-ea8566fcbc8b"),
@@ -2534,16 +2534,16 @@
     ),
     4294967463: (
       components: {
-        "logics::designer::model::ModelId": ("364a7576-ab46-4b92-983d-f3c39be31fcd"),
-        "logics::designer::position::Position": ((0.0, 0.0)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("364a7576-ab46-4b92-983d-f3c39be31fcd"),
+        "logics::Position": ((0.0, 0.0)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::WireModel": (),
-        "logics::designer::wire::WireNodes": ([
+        "logics::WireModel": (),
+        "logics::WireNodes": ([
           Pin("d0415f7e-1e2f-47de-af2e-4aa5a05cd2ee"),
           Joint("aea0c9b4-27c9-47f3-bc23-0dd950d5d747"),
           Joint("4237dfd7-f882-46d3-a85a-76c009eb8674"),
@@ -2553,15 +2553,15 @@
     ),
     8589934627: (
       components: {
-        "logics::designer::model::ModelId": ("4a3e686f-ff24-4ac2-a690-0bdffec8f266"),
-        "logics::designer::position::Position": ((-145.0, -3.7798615)),
-        "logics::designer::rotation::Rotation": (0.0),
-        "logics::designer::signal::SignalState": (
+        "logics::ModelId": ("4a3e686f-ff24-4ac2-a690-0bdffec8f266"),
+        "logics::Position": ((-145.0, -3.7798615)),
+        "logics::Rotation": (0.0),
+        "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
           next_signals: [],
         ),
-        "logics::designer::wire::wire_joint::WireJointModel": (),
+        "logics::WireJointModel": (),
       },
     ),
   },
