@@ -1,5 +1,5 @@
-use bevy::prelude::*;
-use bevy_prototype_lyon::prelude::*;
+use bevy::{prelude::*, transform::TransformSystems};
+use bevy_prototype_lyon::{plugin::BuildShapes, prelude::*};
 use moonshine_view::prelude::*;
 use uuid::Uuid;
 use wire_joint::{create_wire_joint, WireJointModel};
@@ -51,12 +51,20 @@ impl Plugin for WirePlugin {
                 .chain()
                 .run_if(resource_equals(IsCursorCaptured(false))),
         )
-        .add_systems(Update, (cancel_wire_placement, update_wire_views).chain())
+        .add_systems(Update, cancel_wire_placement)
         .add_systems(
             Update,
             update_wire_view_signal_colors.after(propagate_signals),
         )
-        .add_systems(Update, update_wire_bbox.after(create_wire_joint));
+        // These read the pins' GlobalTransform, so they have to run after transform propagation,
+        // otherwise freshly spawned pins are still at the origin. Running before BuildShapes lets
+        // lyon mesh the updated paths in the same frame.
+        .add_systems(
+            PostUpdate,
+            (update_wire_views, update_wire_bbox)
+                .after(TransformSystems::Propagate)
+                .before(BuildShapes),
+        );
         //TODO: observers or Changed<> Filter
     }
 }
@@ -215,6 +223,37 @@ fn build_wire_view(
         .insert(WireViewBundle::new(&render_settings));
 }
 
+/// Resolves the world positions of all nodes of a wire.
+/// Pin positions are taken from the pins' [`GlobalTransform`],
+/// so this has to run after transform propagation to be up to date.
+pub fn wire_points(
+    wire_nodes: &WireNodes,
+    q_wire_joints: &Query<(&ModelId, &Position), With<WireJointModel>>,
+    q_pins: &Query<(&GlobalTransform, &PinView)>,
+    model_registry: &ModelRegistry,
+) -> Vec<Vec2> {
+    wire_nodes
+        .0
+        .iter()
+        .map(|wire_node| match wire_node {
+            WireNode::Joint(joint_uuid) => {
+                q_wire_joints
+                    .get(model_registry.get_model_entity(joint_uuid))
+                    .unwrap()
+                    .1
+                     .0
+            }
+            WireNode::Pin(pin_uuid) => q_pins
+                .iter()
+                .find(|(_, pin_view)| pin_view.uuid == *pin_uuid)
+                .unwrap()
+                .0
+                .translation()
+                .truncate(),
+        })
+        .collect()
+}
+
 #[allow(clippy::type_complexity)]
 pub fn update_wire_views(
     q_wires: Query<(&mut WireNodes, &Viewable<WireModel>, Entity)>,
@@ -229,27 +268,7 @@ pub fn update_wire_views(
     for (wire, wire_viewable, wire_entity) in q_wires.iter() {
         let mut wire_shape = q_wire_views.get_mut(wire_viewable.view().entity()).unwrap();
 
-        //TODO: duplicate code, only update bounding box then use values from there
-        let mut points: Vec<Vec2> = wire
-            .0
-            .iter()
-            .map(|wire_node| match wire_node {
-                WireNode::Joint(joint_uuid) => {
-                    q_wire_joints
-                        .get(model_registry.get_model_entity(joint_uuid))
-                        .unwrap()
-                        .1
-                         .0
-                }
-                WireNode::Pin(pin_uuid) => q_pins
-                    .iter()
-                    .find(|(_, pin_view)| pin_view.uuid == *pin_uuid)
-                    .unwrap()
-                    .0
-                    .translation()
-                    .truncate(),
-            })
-            .collect();
+        let mut points = wire_points(wire, &q_wire_joints, &q_pins, &model_registry);
 
         //TODO: optimize by checking if dragged first otherwise only change if changed,
         //maybe get dragged wire first then update changed ones
@@ -279,33 +298,13 @@ pub fn update_wire_bbox(
     model_registry: Res<ModelRegistry>,
 ) {
     for (wire_nodes, wire_viewable) in q_wires.iter() {
-        //TODO: duplicate
-        let wire_points: Vec<Vec2> = wire_nodes
-            .0
-            .iter()
-            .map(|wire_node| match wire_node {
-                WireNode::Joint(joint_uuid) => {
-                    q_wire_joints
-                        .get(model_registry.get_model_entity(joint_uuid))
-                        .unwrap()
-                        .1
-                         .0
-                }
-                WireNode::Pin(pin_uuid) => q_pins
-                    .iter()
-                    .find(|(_, pin_view)| pin_view.uuid == *pin_uuid)
-                    .unwrap()
-                    .0
-                    .translation()
-                    .truncate(),
-            })
-            .collect();
+        let points = wire_points(wire_nodes, &q_wire_joints, &q_pins, &model_registry);
 
         let mut wire_bbox = q_wire_views.get_mut(wire_viewable.view().entity()).unwrap();
 
         match &mut wire_bbox.bounding_shape {
             BoundingShape::Wire(wire_shape) => {
-                wire_shape.points = wire_points;
+                wire_shape.points = points;
             }
             _ => panic!("invalid bounding shape for wire"),
         }

@@ -3,8 +3,9 @@ use std::f32::consts::FRAC_PI_2;
 use bevy::{
     prelude::*,
     shape::{Aabb2d, BoundingVolume},
+    transform::TransformSystems,
 };
-use bevy_prototype_lyon::prelude::*;
+use bevy_prototype_lyon::{plugin::BuildShapes, prelude::*};
 use moonshine_view::{View, Viewable};
 
 use crate::{
@@ -23,7 +24,7 @@ use super::{
     render_settings::CircuitBoardRenderingSettings,
     rotation::Rotation,
     shape_path::build_path,
-    wire::{create_wire, wire_joint::WireJointModel, WireModel, WireNode, WireNodes, WireView},
+    wire::{create_wire, wire_joint::WireJointModel, wire_points, WireModel, WireNodes, WireView},
 };
 
 //TODO: split file, highlighting, selecting(box)
@@ -49,7 +50,13 @@ impl Plugin for SelectionPlugin {
                 rotate_selected_devices.run_if(on_message::<RotateEvent>),
             )
             .add_systems(PostUpdate, update_dragged_entities_position)
-            .add_systems(PostUpdate, highlight_selected_wires)
+            // reads the pins' GlobalTransform, see wire::wire_points
+            .add_systems(
+                PostUpdate,
+                highlight_selected_wires
+                    .after(TransformSystems::Propagate)
+                    .before(BuildShapes),
+            )
             .add_systems(PostUpdate, highlight_selected_devices); //TODO: observers?
     }
 }
@@ -108,10 +115,13 @@ pub struct WireSelectionOutlineBundle {
 }
 
 impl WireSelectionOutlineBundle {
-    pub fn new(render_settings: &CircuitBoardRenderingSettings) -> Self {
+    pub fn new(render_settings: &CircuitBoardRenderingSettings, points: Vec<Vec2>) -> Self {
         Self {
             selection_outline: WireSelectionOutline,
-            shape: ShapeBuilder::with(&shapes::Line(Vec2::ZERO, Vec2::ZERO))
+            shape: ShapeBuilder::with(&shapes::Polygon {
+                points,
+                closed: false,
+            })
                 .stroke((
                     render_settings.device_stroke_color_selected,
                     render_settings.wire_line_width + 2.0,
@@ -494,7 +504,7 @@ pub fn highlight_selected_wires(
     model_registry: Res<ModelRegistry>,
 ) {
     // add outline if missing
-    for (_, viewable) in q_selected_wires.iter() {
+    for (wire_nodes, viewable) in q_selected_wires.iter() {
         let view_entity = viewable.view().entity();
         let mut has_outline = false;
         find_descendant!(q_children, view_entity, q_selection_outlines, |_| {
@@ -502,8 +512,9 @@ pub fn highlight_selected_wires(
         });
 
         if !has_outline {
+            let points = wire_points(wire_nodes, &q_wire_joints, &q_pins, &model_registry);
             commands.entity(view_entity).with_children(|cb| {
-                cb.spawn(WireSelectionOutlineBundle::new(&render_settings));
+                cb.spawn(WireSelectionOutlineBundle::new(&render_settings, points));
             });
         }
     }
@@ -531,27 +542,7 @@ pub fn highlight_selected_wires(
             q_selected_wires,
             selection_outline_entity
         ) {
-            //TODO: duplicate code
-            let points: Vec<Vec2> = wire_nodes
-                .0
-                .iter()
-                .map(|wire_node| match wire_node {
-                    WireNode::Joint(joint_uuid) => {
-                        q_wire_joints
-                            .get(model_registry.get_model_entity(joint_uuid))
-                            .unwrap()
-                            .1
-                             .0
-                    }
-                    WireNode::Pin(pin_uuid) => q_pins
-                        .iter()
-                        .find(|(_, pin_view)| pin_view.uuid == *pin_uuid)
-                        .unwrap()
-                        .0
-                        .translation()
-                        .truncate(),
-                })
-                .collect();
+            let points = wire_points(wire_nodes, &q_wire_joints, &q_pins, &model_registry);
 
             selection_outline_shape.path = build_path(&shapes::Polygon {
                 points,
