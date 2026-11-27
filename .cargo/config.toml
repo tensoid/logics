@@ -1,0 +1,3 @@
+[build]
+# leave a few cores free so the desktop stays responsive while building
+jobs = 12
