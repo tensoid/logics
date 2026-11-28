@@ -28,7 +28,7 @@ use crate::{
             bus::Splitter,
             custom_chip::ChipInterface,
             generic_chip::GenericChip,
-            memory::{MemoryContents, Ram},
+            memory::{Matrix, MemoryContents, Ram},
         },
         pin::{DevicePins, PinModel, PinOf},
         signal::{Signal, SignalState, Value},
@@ -70,7 +70,7 @@ pub struct ChipInstance {
     pub outputs: Vec<usize>,
 }
 
-/// A RAM or ROM of the circuit, with a copy of its contents that the simulation works on.
+/// A RAM, ROM or matrix of the circuit, with a copy of its contents that the simulation works on.
 /// The contents are written to the model after the ticks of a frame, when they changed.
 #[derive(Debug)]
 pub struct MemoryInstance {
@@ -78,9 +78,11 @@ pub struct MemoryInstance {
     /// The net slots of the address and the data input, bit 0 first.
     pub address: Vec<usize>,
     pub data: Vec<usize>,
-    /// The net slots of write enable and clock, only a RAM has them.
+    /// The net slots of write enable and clock, a ROM does not have them.
     pub write: Option<(usize, usize)>,
-    /// The drive slots of the output.
+    /// The net slot of the clear input of a matrix.
+    pub clear: Option<usize>,
+    /// The drive slots of the output, a matrix does not have one.
     pub output: Vec<usize>,
     pub words: Vec<u64>,
     /// Set when a word was written, the contents have to be written to the model.
@@ -233,7 +235,7 @@ pub fn rebuild_netlist(
     q_splitters: Query<&DevicePins, With<Splitter>>,
     q_pin_models: Query<&PinModel>,
     q_chips: Query<(&GenericChip, &DevicePins)>,
-    q_memories: Query<(Entity, &DevicePins, &MemoryContents, Has<Ram>)>,
+    q_memories: Query<(Entity, &DevicePins, &MemoryContents, Has<Ram>, Has<Matrix>)>,
     q_widths: Query<&NetWidth>,
     chip_library: Res<ChipLibrary>,
     mut notifications: MessageWriter<Notification>,
@@ -446,32 +448,36 @@ pub fn rebuild_netlist(
 
     // memories: their inputs are read from the nets, their output is driven like a chip output
     let mut memories = Vec::new();
-    for (device, device_pins, contents, is_ram) in q_memories.iter() {
+    for (device, device_pins, contents, is_ram, is_matrix) in q_memories.iter() {
         let find = |label: &str| device_pins.find(&q_pin_models, label);
         let slots_of = |label: &str| -> Option<Vec<usize>> {
             let pin = find(label)?;
             let width = q_pin_models.get(pin).ok()?.width.max(1) as usize;
             Some(nets[net_of_endpoint[*index.get(&pin)?]].slots[..width].to_vec())
         };
-        let Some(output) = find("Q").and_then(|pin| Some((pin, *drive_of.get(&pin)?))) else {
+        let output = find("Q").and_then(|pin| Some((pin, *drive_of.get(&pin)?)));
+        if output.is_none() && !is_matrix {
             continue;
-        };
+        }
         let (Some(address), data) = (slots_of("A"), slots_of("D").unwrap_or_default()) else {
             continue;
         };
-        let write = match is_ram {
+        let write = match is_ram || is_matrix {
             true => slots_of("WE")
                 .zip(slots_of("C"))
                 .map(|(write_enable, clock)| (write_enable[0], clock[0])),
             false => None,
         };
-        chip_outputs.insert(output.0);
+        if let Some((pin, _)) = output {
+            chip_outputs.insert(pin);
+        }
         memories.push(MemoryInstance {
             device,
             address,
             data,
             write,
-            output: output.1.range().collect(),
+            clear: slots_of("CLR").map(|clear| clear[0]),
+            output: output.map_or(Vec::new(), |(_, slots)| slots.range().collect()),
             words: contents.0.clone(),
             written: false,
         });

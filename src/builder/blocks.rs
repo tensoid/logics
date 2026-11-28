@@ -280,6 +280,8 @@ pub struct Cpu {
     pub halted: DeviceRef,
     pub pc: DeviceRef,
     pub accumulator: DeviceRef,
+    /// The 16x16 matrix display, written by `PIX`.
+    pub matrix: DeviceRef,
 }
 
 /// The instructions of the [`cpu`], as bytes. The high 4 bits of the first byte are the
@@ -334,6 +336,14 @@ pub mod instructions {
     pub fn not() -> Vec<u64> {
         vec![0xB0]
     }
+    /// The pixel A of the matrix (`y * 16 + x`) ← c, 0 is off and FF fully on.
+    pub fn pix(c: u64) -> Vec<u64> {
+        vec![0xC0, c]
+    }
+    /// Clears the matrix.
+    pub fn cls() -> Vec<u64> {
+        vec![0xD0]
+    }
     /// Stops the CPU.
     pub fn hlt() -> Vec<u64> {
         vec![0xF0]
@@ -368,8 +378,12 @@ pub mod control {
     pub const HALT: u64 = 1 << 12;
     /// The instruction is done, the next step is 0 (fetch).
     pub const STEP_RESET: u64 = 1 << 13;
+    /// The matrix stores the operand register at the pixel the accumulator addresses.
+    pub const VIDEO_WRITE: u64 = 1 << 14;
+    /// The matrix is cleared.
+    pub const VIDEO_CLEAR: u64 = 1 << 15;
     /// The number of control lines.
-    pub const WIDTH: u8 = 14;
+    pub const WIDTH: u8 = 16;
 
     /// The bits of a microcode address: the operation (bits 0 to 3), the step
     /// (bits 4 and 5) and whether the accumulator is 0 (bit 6).
@@ -386,7 +400,7 @@ pub mod control {
 ///    the others are done here
 /// 2. instructions with an operand are done here
 ///
-/// The last step of an instruction resets the step counter. Operations 12 to 14 do nothing.
+/// The last step of an instruction resets the step counter. Operation 14 does nothing.
 pub fn microcode() -> Vec<u64> {
     use control::*;
     // the ALU operations, see ALU_OPERATIONS
@@ -413,6 +427,8 @@ pub fn microcode() -> Vec<u64> {
                 0x9 => (true, alu_to_a(or)),
                 0xA => (true, alu_to_a(xor)),
                 0xB => (false, A_LOAD | alu(not)),
+                0xC => (true, VIDEO_WRITE),
+                0xD => (false, VIDEO_CLEAR),
                 0xF => (false, HALT),
                 _ => (false, 0),
             };
@@ -447,6 +463,21 @@ pub fn fibonacci_program() -> Vec<u64> {
         jmp(repeat),
     ]
     .concat()
+}
+
+/// A program that draws a diagonal line on the matrix, from the bottom right to the top left,
+/// then halts. It uses the address 0x20 for the distance between the pixels (17).
+pub fn line_program() -> Vec<u64> {
+    use instructions::*;
+    let step = 0x20;
+    let start = ldi(0xFF);
+    let repeat = start.len() as u64;
+    // pix, jz, sub, jmp are 2 bytes each
+    let end = repeat + 8;
+    let mut program = [start, pix(0xFF), jz(end), sub(step), jmp(repeat), hlt()].concat();
+    program.resize(step as usize, 0);
+    program.push(17);
+    program
 }
 
 /// A simple 8 bit CPU with a von Neumann architecture: program and data are in one RAM of
@@ -627,6 +658,24 @@ pub fn cpu_with_microcode(b: &mut CircuitBuilder, program: &[u64], microcode: &[
     b.connect(line(control::OUT_LOAD), out_register.pin("EN"));
     b.connect(accumulator.pin("Q"), out_register.pin("D"));
 
+    // the matrix display: the accumulator addresses the pixel, the operand is its value
+    let matrix = b.place("MATRIX", 3800.0, 250.0);
+    b.width(matrix, 8);
+    b.connect(clock_gated.clone(), matrix.pin("C"));
+    let clearing = gate(
+        b,
+        "OR-2",
+        "CLS",
+        3500.0,
+        -100.0,
+        reset.pin("Q"),
+        line(control::VIDEO_CLEAR),
+    );
+    b.connect(clearing, matrix.pin("CLR"));
+    b.connect(line(control::VIDEO_WRITE), matrix.pin("WE"));
+    b.connect(accumulator.pin("Q"), matrix.pin("A"));
+    b.connect(operand.pin("Q"), matrix.pin("D"));
+
     // what to look at
     let out_display = b.place("BUS OUT", 3500.0, 900.0);
     b.connect(out_register.pin("Q"), out_display.pin("Q"));
@@ -654,6 +703,7 @@ pub fn cpu_with_microcode(b: &mut CircuitBuilder, program: &[u64], microcode: &[
         (step_display, "STEP"),
         (halted_light, "HALTED"),
         (ram, "RAM"),
+        (matrix, "SCREEN"),
     ] {
         b.name(device, name);
     }
@@ -665,5 +715,6 @@ pub fn cpu_with_microcode(b: &mut CircuitBuilder, program: &[u64], microcode: &[
         halted: halted_light,
         pc: pc_display,
         accumulator: accumulator_display,
+        matrix,
     }
 }

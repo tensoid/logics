@@ -11,6 +11,7 @@ pub mod generic_chip;
 pub mod grid;
 pub mod hex;
 pub mod lights;
+pub mod matrix;
 pub mod memory;
 pub mod pin;
 pub mod render_settings;
@@ -63,6 +64,7 @@ impl Plugin for ViewPlugin {
             .add_observer(bus::build_bus_output_view)
             .add_observer(bus::build_splitter_view)
             .add_observer(memory::build_memory_view)
+            .add_observer(matrix::build_matrix_view)
             .add_observer(rebuild_updated_chip_view)
             .add_observer(build_segment_view)
             .add_observer(build_node_view);
@@ -77,6 +79,7 @@ impl Plugin for ViewPlugin {
                 update_hex_views,
                 lights::update_lights,
                 bus::update_bus_values,
+                matrix::update_matrix_pixels,
                 render_board_text_at_screen_size,
                 update_device_name_labels,
                 update_wire_signal_colors,

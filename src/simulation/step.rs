@@ -37,7 +37,8 @@ pub fn evaluate_chips(mut netlist: ResMut<Netlist>) {
 
 /// Reads and writes every memory. Like chips, memories see the nets of the last tick:
 /// a RAM stores its data on the rising edge of its clock while write enable is high,
-/// the output shows the word at the address (after the write).
+/// the output shows the word at the address (after the write). A matrix is cleared while
+/// its `CLR` is high.
 pub fn evaluate_memories(mut netlist: ResMut<Netlist>) {
     let netlist = &mut *netlist;
     let number = |slots: &[usize], signals: &[Signal]| -> Option<u64> {
@@ -52,6 +53,16 @@ pub fn evaluate_memories(mut netlist: ResMut<Netlist>) {
     };
 
     for memory in netlist.memories.iter_mut() {
+        if memory
+            .clear
+            .is_some_and(|clear| netlist.current[clear] == Signal::High)
+        {
+            if memory.words.iter().any(|&word| word != 0) {
+                memory.words.fill(0);
+                memory.written = true;
+            }
+            continue;
+        }
         let address = number(&memory.address, &netlist.current)
             .map(|address| address as usize)
             .filter(|&address| address < memory.words.len());

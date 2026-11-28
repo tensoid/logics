@@ -25,7 +25,7 @@ use clock::Clock;
 use device::{DeviceModel, DeviceRegistry, RegisterDevice};
 use generic_chip::GenericChip;
 use hex::{HexDisplay, HexInput};
-use memory::{AddressWidth, MemoryContents, Ram, Rom};
+use memory::{AddressWidth, Matrix, MemoryContents, Ram, Rom};
 
 use super::{
     chips::{builtin::*, ChipLibrary, RegisterChip},
@@ -47,6 +47,7 @@ impl Plugin for DeviceModelPlugin {
             .register_type::<BusOutput>()
             .register_type::<Splitter>()
             .register_type::<Ram>()
+            .register_type::<Matrix>()
             .register_type::<Rom>()
             .register_type::<MemoryContents>()
             .register_type::<AddressWidth>()
@@ -108,6 +109,7 @@ impl Plugin for DeviceModelPlugin {
             .register_chip(&LOW)
             .register_device::<HexInput>()
             .register_device::<HexDisplay>()
+            .register_device::<Matrix>()
             .register_device::<BusInput>()
             .register_device::<BusOutput>();
     }

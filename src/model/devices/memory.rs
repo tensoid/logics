@@ -1,9 +1,11 @@
-//! Memory: RAM and ROM.
+//! Memory: RAM, ROM and the matrix display.
 //!
 //! A memory has `2^address width` words of the data width ([`DeviceWidth`]), stored in
 //! [`MemoryContents`] and saved with the device. The output `Q` always shows the word at the
 //! address `A`. A RAM stores the data `D` at `A` on the rising edge of the clock `C` while the
 //! write enable `WE` is high.
+//!
+//! A [`Matrix`] is a RAM that shows its words as pixels instead of putting them out.
 
 use bevy::prelude::*;
 
@@ -36,6 +38,21 @@ pub struct Ram;
 #[require(DeviceModel)]
 pub struct Rom;
 
+/// A square display of `2^(address width / 2)` pixels per side, the words of its memory are
+/// the pixels: address `y * side + x`, from the top left. It stores the data `D` at `A` like a
+/// RAM, `CLR` clears it while high. A pixel is off at 0 and brightest at the largest value
+/// of the data width.
+#[derive(Component, Reflect, Clone, Default)]
+#[type_path = "logics"]
+#[reflect(Component)]
+#[require(DeviceModel)]
+pub struct Matrix;
+
+/// The address width of a matrix when it is placed: 16x16 pixels.
+pub const DEFAULT_MATRIX_ADDRESS_WIDTH: u8 = 8;
+/// The largest matrix: 32x32 pixels.
+pub const MAX_MATRIX_ADDRESS_WIDTH: u8 = 10;
+
 /// The words of a memory, one per address.
 #[derive(Component, Reflect, Clone, Default, Debug, PartialEq)]
 #[type_path = "logics"]
@@ -56,6 +73,29 @@ pub fn ram_size() -> Vec2 {
 /// Size of a ROM, a bit bigger than its two pins need, for its name.
 pub fn rom_size() -> Vec2 {
     chip_size(2, 1)
+}
+
+/// Size of a matrix, the same for every resolution: the pixels get smaller.
+pub fn matrix_size() -> Vec2 {
+    Vec2::new(250.0, 225.0)
+}
+
+/// The pixels per side of a matrix with `address` bits.
+pub fn matrix_side(address: u8) -> usize {
+    1 << (address / 2)
+}
+
+/// The pins of a matrix: from the top `A`, `D`, `WE`, `C` and `CLR` on the left.
+pub fn matrix_pins(address: u8, data: u8) -> Vec<PinModel> {
+    let size = matrix_size();
+    let inputs = [("CLR", 1), ("C", 1), ("WE", 1), ("D", data), ("A", address)];
+    inputs
+        .iter()
+        .enumerate()
+        .map(|(i, &(label, width))| {
+            PinModel::input(label, pin_offset(size, Side::Left, i, inputs.len())).with_width(width)
+        })
+        .collect()
 }
 
 /// The pins of a RAM: from the top `A`, `D`, `WE` and `C` on the left, `Q` on the right.
@@ -115,6 +155,31 @@ impl Device for Ram {
     }
 }
 
+impl Device for Matrix {
+    fn create_bundle(position: Position) -> impl Bundle {
+        let address = DEFAULT_MATRIX_ADDRESS_WIDTH;
+        (
+            Matrix,
+            position,
+            DeviceWidth(1),
+            AddressWidth(address),
+            MemoryContents(vec![0; 1 << address]),
+            DevicePins::spawn(SpawnIter(matrix_pins(address, 1).into_iter())),
+        )
+    }
+
+    fn info() -> DeviceInfo {
+        DeviceInfo {
+            id: "MATRIX",
+            category: DeviceCategory::InputOutput,
+            inputs: 5,
+            outputs: 0,
+            symbol: DeviceSymbol::Text("MTX"),
+            size: matrix_size(),
+        }
+    }
+}
+
 impl Device for Rom {
     fn create_bundle(position: Position) -> impl Bundle {
         memory_bundle(
@@ -139,10 +204,14 @@ impl Device for Rom {
 /// The pins of a memory with the given widths, `None` if `device` is no memory.
 pub fn memory_pins(world: &World, device: Entity, address: u8, data: u8) -> Option<Vec<PinModel>> {
     let entity = world.get_entity(device).ok()?;
-    match (entity.contains::<Ram>(), entity.contains::<Rom>()) {
-        (true, _) => Some(ram_pins(address, data)),
-        (_, true) => Some(rom_pins(address, data)),
-        _ => None,
+    if entity.contains::<Ram>() {
+        Some(ram_pins(address, data))
+    } else if entity.contains::<Rom>() {
+        Some(rom_pins(address, data))
+    } else if entity.contains::<Matrix>() {
+        Some(matrix_pins(address, data))
+    } else {
+        None
     }
 }
 
@@ -162,6 +231,13 @@ pub fn set_address_width(world: &mut World, device: Entity, address: u8) -> Resu
     if !(1..=MAX_ADDRESS_WIDTH).contains(&address) {
         return Err(format!(
             "the address width has to be between 1 and {MAX_ADDRESS_WIDTH}"
+        ));
+    }
+    if world.get::<Matrix>(device).is_some()
+        && (!address.is_multiple_of(2) || address > MAX_MATRIX_ADDRESS_WIDTH)
+    {
+        return Err(format!(
+            "the address width of a matrix has to be even and at most {MAX_MATRIX_ADDRESS_WIDTH}"
         ));
     }
     let data = world.get::<DeviceWidth>(device).map_or(1, |width| width.0);

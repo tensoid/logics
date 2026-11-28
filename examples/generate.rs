@@ -12,7 +12,7 @@ use logics::{
     builder::{
         blocks::{
             adder, adder_from_chips, alu_chip, alu_circuit, cpu, fibonacci_program,
-            full_adder_chip, ALU_CHIP,
+            full_adder_chip, line_program, ALU_CHIP,
         },
         BuildError, CircuitBuilder,
     },
@@ -27,7 +27,8 @@ use logics::{
 };
 use moonshine_save::prelude::*;
 
-const NAMES: &str = "adder-4, adder-8, adder-8-chips, bus-demo, alu-chip, alu-demo, cpu-demo";
+const NAMES: &str =
+    "adder-4, adder-8, adder-8-chips, bus-demo, alu-chip, alu-demo, cpu-demo, cpu-line-demo";
 
 /// Builds the circuit called `name` into `world`, `None` if there is no such circuit.
 fn generate(name: &str, world: &mut World) -> Option<Result<(), BuildError>> {
@@ -54,6 +55,12 @@ fn generate(name: &str, world: &mut World) -> Option<Result<(), BuildError>> {
                 return Some(Err(error));
             }
             cpu(&mut builder, &fibonacci_program());
+        }
+        "cpu-line-demo" => {
+            if let Err(error) = library_alu(world) {
+                return Some(Err(error));
+            }
+            cpu(&mut builder, &line_program());
         }
         _ => return None,
     }

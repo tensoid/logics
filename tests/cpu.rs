@@ -6,10 +6,15 @@ use bevy::prelude::*;
 use common::TestCircuit;
 use logics::{
     builder::{
-        blocks::{alu_chip, cpu, fibonacci_program, instructions, instructions::*, Cpu},
+        blocks::{
+            alu_chip, cpu, fibonacci_program, instructions, instructions::*, line_program, Cpu,
+        },
         BuiltCircuit, CircuitBuilder,
     },
-    model::signal::{Signal, SignalState},
+    model::{
+        devices::memory::MemoryContents,
+        signal::{Signal, SignalState},
+    },
 };
 
 /// One step of an instruction is one clock cycle of 24 ticks.
@@ -160,4 +165,56 @@ fn the_microcode_adds_logic_instructions() {
 #[test]
 fn halt_does_not_output() {
     assert_eq!(run(&program(&[ldi(5), hlt()], &[])), 0);
+}
+
+#[test]
+fn it_draws_a_line_on_the_matrix() {
+    let (mut circuit, built, cpu) = build(&line_program());
+    run_until_halted(&mut circuit, &built, &cpu);
+    let pixels = &circuit
+        .app
+        .world()
+        .get::<MemoryContents>(built.device(cpu.matrix))
+        .unwrap()
+        .0;
+    for (address, &pixel) in pixels.iter().enumerate() {
+        let (x, y) = (address % 16, address / 16);
+        let expected = if x == y { 0xFF } else { 0 };
+        assert_eq!(pixel, expected, "pixel ({x}, {y})");
+    }
+
+    // RESET clears the screen
+    circuit.set_switch(built.device(cpu.reset), Signal::High);
+    circuit.tick(TICKS_PER_STEP);
+    let pixels = &circuit
+        .app
+        .world()
+        .get::<MemoryContents>(built.device(cpu.matrix))
+        .unwrap()
+        .0;
+    assert!(pixels.iter().all(|&pixel| pixel == 0));
+}
+
+#[test]
+fn cls_clears_the_matrix() {
+    let code = [
+        ldi(5),
+        pix(0xFF),
+        ldi(9),
+        pix(0x80),
+        cls(),
+        ldi(3),
+        pix(0xFF),
+        hlt(),
+    ];
+    let (mut circuit, built, cpu) = build(&program(&code, &[]));
+    run_until_halted(&mut circuit, &built, &cpu);
+    let pixels = &circuit
+        .app
+        .world()
+        .get::<MemoryContents>(built.device(cpu.matrix))
+        .unwrap()
+        .0;
+    let lit: Vec<usize> = (0..256).filter(|&i| pixels[i] != 0).collect();
+    assert_eq!(lit, [3], "only the pixel drawn after CLS");
 }
