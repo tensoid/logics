@@ -12,16 +12,24 @@ pub enum DeviceCategory {
     Gates,
     FlipFlops,
     InputOutput,
+    /// Custom chips, see [`crate::model::devices::custom_chip`].
+    Custom,
 }
 
 impl DeviceCategory {
-    pub const ALL: [Self; 3] = [Self::Gates, Self::FlipFlops, Self::InputOutput];
+    pub const ALL: [Self; 4] = [
+        Self::Gates,
+        Self::FlipFlops,
+        Self::InputOutput,
+        Self::Custom,
+    ];
 
     pub fn label(self) -> &'static str {
         match self {
             Self::Gates => "Gates",
             Self::FlipFlops => "Flip-Flops",
             Self::InputOutput => "Input / Output",
+            Self::Custom => "Custom",
         }
     }
 }
@@ -89,6 +97,27 @@ impl DeviceRegistry {
             info.id
         );
         self.devices.push((info, Box::new(spawn)));
+    }
+
+    /// Registers a device, or replaces the device with the same id.
+    pub fn register_or_replace(
+        &mut self,
+        info: DeviceInfo,
+        spawn: impl Fn(&mut Commands, Position) -> Entity + Send + Sync + 'static,
+    ) {
+        match self
+            .devices
+            .iter_mut()
+            .find(|(registered, _)| registered.id == info.id)
+        {
+            Some(registered) => *registered = (info, Box::new(spawn)),
+            None => self.devices.push((info, Box::new(spawn))),
+        }
+    }
+
+    /// The device with the given id.
+    pub fn info(&self, id: &str) -> Option<&DeviceInfo> {
+        self.devices().find(|info| info.id == id)
     }
 }
 

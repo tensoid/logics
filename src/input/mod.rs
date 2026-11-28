@@ -8,7 +8,9 @@ use bevy::{
         keyboard::{Key, KeyboardInput},
         ButtonState,
     },
+    input_focus::InputFocus,
     prelude::*,
+    text::EditableText,
 };
 
 use crate::{
@@ -17,9 +19,10 @@ use crate::{
         copy_paste::{CopySelection, PasteClipboard},
         selection::{DeleteSelected, RotateSelected, SelectAll},
     },
-    io::{LoadRequest, NewFile, SaveRequest},
+    io::{chips::SaveAsChip, LoadRequest, NewFile, SaveRequest},
     sets::DesignerSet,
     simulation::control::{StepSimulation, ToggleSimulation},
+    ui::rename::RenameSelected,
 };
 
 pub struct InputPlugin;
@@ -35,6 +38,8 @@ impl Plugin for InputPlugin {
             .bind(KeyChord::ctrl('c'), CopySelection)
             .bind(KeyChord::ctrl('v'), PasteClipboard)
             .bind(KeyChord::ctrl('s'), SaveRequest)
+            .bind(KeyChord::ctrl_shift('s'), SaveAsChip)
+            .bind(KeyChord::key(KeyCode::F2), RenameSelected)
             .bind(KeyChord::ctrl('l'), LoadRequest)
             .bind(KeyChord::ctrl('n'), NewFile)
             .bind(KeyChord::ctrl('a'), SelectAll)
@@ -154,8 +159,20 @@ fn handle_keybindings(
     mut key_presses: MessageReader<KeyboardInput>,
     keys: Res<ButtonInput<KeyCode>>,
     keymap: Res<Keymap>,
+    focus: Option<Res<InputFocus>>,
+    q_text_fields: Query<(), With<EditableText>>,
     mut commands: Commands,
 ) {
+    // typing into a text field is not a shortcut, the presses are read (and dropped)
+    // so they do not trigger shortcuts once the field is closed
+    let typing = focus
+        .and_then(|focus| focus.get())
+        .is_some_and(|focused| q_text_fields.contains(focused));
+    if typing {
+        key_presses.clear();
+        return;
+    }
+
     // modifiers are matched by position, they are at the same place on every layout
     let ctrl = keys.any_pressed([
         KeyCode::ControlLeft,

@@ -5,10 +5,12 @@
 
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
+use moonshine_core::kind::Kind;
 use moonshine_view::prelude::*;
 
 use crate::{
     model::{
+        devices::custom_chip::InsideChip,
         position::Position,
         signal::{Signal, SignalState},
         wire::{WireGraph, WireNode, WireSegment},
@@ -20,8 +22,23 @@ use crate::{
     },
 };
 
-impl ViewableKind for WireSegment {}
-impl ViewableKind for WireNode {}
+/// Wire segments on the board, not the ones inside custom chips.
+pub struct SegmentViewKind;
+
+impl Kind for SegmentViewKind {
+    type Filter = (With<WireSegment>, Without<InsideChip>);
+}
+
+impl ViewableKind for SegmentViewKind {}
+
+/// Wire nodes on the board, not the ones inside custom chips.
+pub struct NodeViewKind;
+
+impl Kind for NodeViewKind {
+    type Filter = (With<WireNode>, Without<InsideChip>);
+}
+
+impl ViewableKind for NodeViewKind {}
 
 /// Height of wires above the board: segments, node dots.
 const SEGMENT_Z: f32 = 0.005;
@@ -77,8 +94,8 @@ fn dot(radius: f32) -> tess::path::Path {
 
 /// Builds the view of a segment once its [`Viewable`] is spawned.
 pub fn build_segment_view(
-    event: On<Add<Viewable<WireSegment>>>,
-    q_segments: Query<(&Viewable<WireSegment>, &SignalState)>,
+    event: On<Add<Viewable<SegmentViewKind>>>,
+    q_segments: Query<(&Viewable<SegmentViewKind>, &SignalState)>,
     render_settings: Res<CircuitBoardRenderingSettings>,
     mut commands: Commands,
 ) {
@@ -104,8 +121,8 @@ pub fn build_segment_view(
 
 /// Builds the view of a node once its [`Viewable`] is spawned.
 pub fn build_node_view(
-    event: On<Add<Viewable<WireNode>>>,
-    q_nodes: Query<(&Viewable<WireNode>, &Position, &SignalState)>,
+    event: On<Add<Viewable<NodeViewKind>>>,
+    q_nodes: Query<(&Viewable<NodeViewKind>, &Position, &SignalState)>,
     render_settings: Res<CircuitBoardRenderingSettings>,
     mut commands: Commands,
 ) {
@@ -139,7 +156,7 @@ pub fn build_node_view(
 
 /// Moves the lines of segments to their endpoints.
 pub fn update_segment_views(
-    q_segments: Query<(Entity, &Viewable<WireSegment>)>,
+    q_segments: Query<(Entity, &Viewable<SegmentViewKind>)>,
     wire_graph: WireGraph,
     mut q_views: Query<(&mut SegmentView, &mut Shape, &mut BoundingBox)>,
 ) {
@@ -162,7 +179,7 @@ pub fn update_segment_views(
 
 /// Moves the views of nodes to their position and sizes their dot by their number of segments.
 pub fn update_node_views(
-    q_nodes: Query<(Entity, &Viewable<WireNode>, &Position)>,
+    q_nodes: Query<(Entity, &Viewable<NodeViewKind>, &Position)>,
     wire_graph: WireGraph,
     mut q_views: Query<(&mut NodeView, &mut Transform, &Children)>,
     mut q_dots: Query<&mut Shape, With<NodeDot>>,
@@ -195,12 +212,12 @@ pub fn update_node_views(
 #[allow(clippy::type_complexity)]
 pub fn update_wire_signal_colors(
     q_segments: Query<
-        (&Viewable<WireSegment>, &SignalState),
-        Or<(Changed<SignalState>, Added<Viewable<WireSegment>>)>,
+        (&Viewable<SegmentViewKind>, &SignalState),
+        Or<(Changed<SignalState>, Added<Viewable<SegmentViewKind>>)>,
     >,
     q_nodes: Query<
-        (&Viewable<WireNode>, &SignalState),
-        Or<(Changed<SignalState>, Added<Viewable<WireNode>>)>,
+        (&Viewable<NodeViewKind>, &SignalState),
+        Or<(Changed<SignalState>, Added<Viewable<NodeViewKind>>)>,
     >,
     q_children: Query<&Children>,
     mut q_shapes: Query<&mut Shape>,

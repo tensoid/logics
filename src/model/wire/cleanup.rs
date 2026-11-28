@@ -11,6 +11,8 @@
 //!    and the two segments become one.
 //!
 //! Crossing segments are not connected, only nodes on segments are.
+//!
+//! The circuits inside custom chips are left alone, they are not part of the board.
 
 use bevy::{
     ecs::entity::{EntityHashMap, EntityHashSet},
@@ -19,6 +21,7 @@ use bevy::{
 };
 
 use crate::model::{
+    devices::custom_chip::InsideChip,
     pin::{PinModel, PinOf},
     position::Position,
     rotation::Rotation,
@@ -60,24 +63,24 @@ struct Graph {
 impl Graph {
     fn read(world: &mut World) -> Self {
         let segments = world
-            .query_filtered::<(Entity, &SegmentStart, &SegmentEnd), With<WireSegment>>()
+            .query_filtered::<(Entity, &SegmentStart, &SegmentEnd), (With<WireSegment>, Without<InsideChip>)>()
             .iter(world)
             .map(|(segment, start, end)| (segment, start.0, end.0))
             .collect();
 
         let nodes = world
-            .query_filtered::<(Entity, &Position), With<WireNode>>()
+            .query_filtered::<(Entity, &Position), (With<WireNode>, Without<InsideChip>)>()
             .iter(world)
             .map(|(node, position)| (node, position.0))
             .collect();
 
         let devices: EntityHashMap<(Position, Rotation)> = world
-            .query::<(Entity, &Position, &Rotation)>()
+            .query_filtered::<(Entity, &Position, &Rotation), Without<InsideChip>>()
             .iter(world)
             .map(|(device, position, rotation)| (device, (*position, *rotation)))
             .collect();
         let pins = world
-            .query::<(Entity, &PinModel, &PinOf)>()
+            .query_filtered::<(Entity, &PinModel, &PinOf), Without<InsideChip>>()
             .iter(world)
             .filter_map(|(pin, model, pin_of)| {
                 let (position, rotation) = devices.get(&pin_of.0)?;

@@ -23,7 +23,10 @@ use crate::{
         tool::ToolState,
     },
     model::{
-        devices::device::DeviceModel,
+        devices::{
+            custom_chip::{ChipInterface, ChipInternals},
+            device::DeviceModel,
+        },
         editor::{Dragged, EditCommitted, Selected},
         grid::snap_to_grid,
         pin::DevicePins,
@@ -134,6 +137,9 @@ pub fn copy_selection(world: &mut World) {
         .deny_component::<StartOfSegments>()
         .deny_component::<EndOfSegments>()
         .deny_component::<ObservedBy>()
+        // pasted custom chips get a new circuit inside, see `expand_custom_chips`
+        .deny_component::<ChipInterface>()
+        .deny_component::<ChipInternals>()
         .extract_entities(
             devices
                 .iter()

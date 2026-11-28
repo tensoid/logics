@@ -6,12 +6,14 @@
 pub mod action;
 pub mod binary_io;
 pub mod clock;
+pub mod custom_chip;
 pub mod device;
 pub mod generic_chip;
 pub mod hex;
 pub mod layout;
 
 use bevy::prelude::*;
+use moonshine_save::prelude::Loaded;
 
 use action::perform_device_action;
 use binary_io::{BinaryDisplay, BinarySwitch};
@@ -41,6 +43,19 @@ impl Plugin for DeviceModelPlugin {
             .register_type::<Clock>()
             .register_type::<HexInput>()
             .register_type::<HexDisplay>()
+            .register_type::<custom_chip::DeviceName>()
+            .register_type::<custom_chip::CustomChip>()
+            .register_type::<custom_chip::InsideChip>()
+            .register_type::<custom_chip::ChipInternals>()
+            .register_type::<custom_chip::ChipInterface>()
+            .register_type::<custom_chip::EmbeddedChips>()
+            .init_resource::<custom_chip::ChipDefinitions>()
+            .init_resource::<custom_chip::EmbeddedChips>()
+            .add_observer(custom_chip::embed_chip_definition)
+            .add_observer(|_: On<Loaded>, mut commands: Commands| {
+                commands.queue(custom_chip::register_embedded_chips);
+            })
+            .add_systems(PostUpdate, custom_chip::expand_custom_chips)
             .add_observer(perform_device_action);
 
         // registration order is the order in the chip selector

@@ -6,12 +6,15 @@
 //!
 //! The netlist is only rebuilt when the circuit changes (see [`mark_netlist_dirty`]).
 
-use bevy::{ecs::entity::EntityHashMap, prelude::*};
+use bevy::{
+    ecs::entity::{EntityHashMap, EntityHashSet},
+    prelude::*,
+};
 use moonshine_save::prelude::Loaded;
 
 use crate::model::{
     chips::{ChipLibrary, ChipLogic},
-    devices::generic_chip::GenericChip,
+    devices::{custom_chip::ChipInterface, generic_chip::GenericChip},
     pin::{DevicePins, PinModel, PinOf},
     wire::{SegmentEnd, SegmentStart, WireNode},
 };
@@ -23,7 +26,8 @@ pub struct Net {
     pub drivers: Vec<Entity>,
     /// Input pins that read the signal of the net.
     pub readers: Vec<Entity>,
-    /// Wire segments and nodes of the net, they show its signal.
+    /// Wire segments, nodes and the pins of custom chips (see [`ChipInterface`]) of the net,
+    /// they show its signal.
     pub wires: Vec<Entity>,
 }
 
@@ -53,19 +57,16 @@ impl Default for Netlist {
     }
 }
 
+/// The components the netlist is built from.
+type NetlistParts = (PinOf, SegmentStart, SegmentEnd, GenericChip, ChipInterface);
+
 /// Marks the netlist dirty whenever pins, segments or chips are added, removed or
 /// reconnected (inserting a segment end again replaces it).
-pub fn mark_netlist_dirty(
-    _: On<Insert<(PinOf, SegmentStart, SegmentEnd, GenericChip)>>,
-    mut netlist: ResMut<Netlist>,
-) {
+pub fn mark_netlist_dirty(_: On<Insert<NetlistParts>>, mut netlist: ResMut<Netlist>) {
     netlist.dirty = true;
 }
 
-pub fn mark_netlist_dirty_on_remove(
-    _: On<Remove<(PinOf, SegmentStart, SegmentEnd, GenericChip)>>,
-    mut netlist: ResMut<Netlist>,
-) {
+pub fn mark_netlist_dirty_on_remove(_: On<Remove<NetlistParts>>, mut netlist: ResMut<Netlist>) {
     netlist.dirty = true;
 }
 
@@ -78,11 +79,13 @@ pub fn netlist_is_dirty(netlist: Res<Netlist>) -> bool {
 }
 
 /// Rebuilds the [`Netlist`] from the model.
+#[allow(clippy::too_many_arguments)]
 pub fn rebuild_netlist(
     mut netlist: ResMut<Netlist>,
     q_pins: Query<(Entity, &PinModel)>,
     q_nodes: Query<Entity, With<WireNode>>,
     q_segments: Query<(Entity, &SegmentStart, &SegmentEnd)>,
+    q_custom_chips: Query<(&DevicePins, &ChipInterface)>,
     q_pin_models: Query<&PinModel>,
     q_chips: Query<(&GenericChip, &DevicePins)>,
     chip_library: Res<ChipLibrary>,
@@ -107,6 +110,18 @@ pub fn rebuild_netlist(
         }
     }
 
+    // the pins of custom chips are joined with the pins inside them. Neither of them drives
+    // or reads the net, the devices inside do, they only show the signal.
+    let mut joined = EntityHashSet::default();
+    for (pins, interface) in q_custom_chips.iter() {
+        for (pin, inside) in pins.iter().zip(interface.0.iter().copied()) {
+            if let (Some(&a), Some(&b)) = (index.get(&pin), index.get(&inside)) {
+                sets.union(a, b);
+                joined.extend([pin, inside]);
+            }
+        }
+    }
+
     // one net per set
     let mut net_of_set: EntityHashMap<usize> = EntityHashMap::default();
     let mut nets: Vec<Net> = Vec::new();
@@ -120,9 +135,10 @@ pub fn rebuild_netlist(
 
     for (i, (pin, model)) in pins.iter().enumerate() {
         let net = net_of(i, &mut nets);
-        match model.is_output() {
-            true => nets[net].drivers.push(*pin),
-            false => nets[net].readers.push(*pin),
+        match (joined.contains(pin), model.is_output()) {
+            (true, _) => nets[net].wires.push(*pin),
+            (false, true) => nets[net].drivers.push(*pin),
+            (false, false) => nets[net].readers.push(*pin),
         }
     }
 

@@ -6,8 +6,13 @@ use moonshine_core::kind::Kind;
 use moonshine_view::prelude::*;
 
 use crate::{
+    assets::common_assets::CommonAssets,
     model::{
-        devices::{action::DeviceAction, device::DeviceModel},
+        devices::{
+            action::DeviceAction,
+            custom_chip::{DeviceName, InsideChip},
+            device::DeviceModel,
+        },
         position::Position,
         rotation::Rotation,
     },
@@ -121,13 +126,74 @@ pub fn render_board_text_at_screen_size(
     }
 }
 
+/// The name of a device, shown above it, see [`DeviceName`].
+#[derive(Component)]
+pub struct DeviceNameLabel;
+
+/// Shows the name of every named device above it.
+#[allow(clippy::too_many_arguments, clippy::type_complexity)]
+pub fn update_device_name_labels(
+    q_devices: Query<(
+        Entity,
+        Ref<Viewable<DeviceViewKind>>,
+        Option<Ref<DeviceName>>,
+    )>,
+    mut removed: RemovedComponents<DeviceName>,
+    q_views: Query<(&DeviceView, Option<&Children>)>,
+    mut q_labels: Query<&mut Text2d, With<DeviceNameLabel>>,
+    common_assets: Res<CommonAssets>,
+    render_settings: Res<CircuitBoardRenderingSettings>,
+    mut commands: Commands,
+) {
+    let removed: Vec<Entity> = removed.read().collect();
+
+    for (device, viewable, name) in q_devices.iter() {
+        let renamed = name.as_ref().is_some_and(|name| name.is_changed());
+        if !renamed && !viewable.is_added() && !removed.contains(&device) {
+            continue;
+        }
+
+        let view = viewable.view().entity();
+        let Ok((device_view, children)) = q_views.get(view) else {
+            continue;
+        };
+        let label = children
+            .into_iter()
+            .flatten()
+            .copied()
+            .find(|&child| q_labels.contains(child));
+
+        match (name, label) {
+            (Some(name), Some(label)) => {
+                if let Ok(mut text) = q_labels.get_mut(label) {
+                    text.0 = name.0.clone();
+                }
+            }
+            (Some(name), None) => {
+                commands.entity(view).with_child((
+                    DeviceNameLabel,
+                    device_label(
+                        name.0.clone(),
+                        &common_assets.font,
+                        render_settings.device_name_font_size,
+                        Vec3::new(0.0, device_view.extents.y / 2.0 + 9.0, 0.02),
+                    ),
+                ));
+            }
+            (None, Some(label)) => commands.entity(label).despawn(),
+            (None, None) => {}
+        }
+    }
+}
+
 /// A part of a device view that performs an action when clicked, e.g. the switch button.
 /// Has to be pickable.
 #[derive(Component, Clone, Copy)]
 pub struct DeviceButton(pub DeviceAction);
 
 impl Kind for DeviceViewKind {
-    type Filter = With<DeviceModel>;
+    /// Devices on the board, not the ones inside custom chips.
+    type Filter = (With<DeviceModel>, Without<InsideChip>);
 }
 
 impl ViewableKind for DeviceViewKind {}

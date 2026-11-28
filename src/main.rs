@@ -3,9 +3,18 @@ use bevy_pancam::PanCamPlugin;
 use bevy_prototype_lyon::prelude::*;
 
 use logics::{
-    assets::AssetsPlugin, camera::CameraPlugin, debug::DebugPlugin, history::HistoryPlugin,
-    input::InputPlugin, interaction::InteractionPlugin, io::IoPlugin, model::ModelPlugin,
-    sets::SetsPlugin, simulation::SimulationPlugin, ui::UIPlugin, view::ViewPlugin,
+    assets::AssetsPlugin,
+    camera::CameraPlugin,
+    debug::DebugPlugin,
+    history::HistoryPlugin,
+    input::InputPlugin,
+    interaction::InteractionPlugin,
+    io::{chips::ChipLibraryPlugin, IoPlugin},
+    model::ModelPlugin,
+    sets::SetsPlugin,
+    simulation::SimulationPlugin,
+    ui::UIPlugin,
+    view::ViewPlugin,
 };
 
 fn main() {
@@ -37,6 +46,7 @@ fn main() {
             ViewPlugin,
             InteractionPlugin,
             IoPlugin,
+            ChipLibraryPlugin,
             InputPlugin,
             UIPlugin,
             HistoryPlugin,

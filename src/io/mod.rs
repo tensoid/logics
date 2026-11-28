@@ -1,5 +1,7 @@
 //! Saving and loading circuits to files.
 
+pub mod chips;
+
 use std::{env::current_exe, path::PathBuf};
 
 use bevy::{
@@ -10,7 +12,7 @@ use rfd::AsyncFileDialog;
 
 use crossbeam_channel::{bounded, Receiver, Sender};
 
-use crate::sets::DesignerSet;
+use crate::{model::devices::custom_chip::EmbeddedChips, sets::DesignerSet};
 
 /// Opens a file dialog (unless a file is already open) and saves the circuit.
 #[derive(Message, Clone)]
@@ -114,11 +116,13 @@ struct AsyncSender<T>(Sender<T>);
 pub fn new_file(
     q_entities: Query<Entity, With<Save>>,
     mut active_save_file: ResMut<ActiveSaveFile>,
+    mut embedded_chips: ResMut<EmbeddedChips>,
     mut commands: Commands,
 ) {
     for entity in q_entities.iter() {
         commands.entity(entity).try_despawn();
     }
+    embedded_chips.0.clear();
 
     active_save_file.path = None;
 }
@@ -199,6 +203,7 @@ fn handle_load_request(sender: Res<AsyncSender<LoadFilePick>>) {
 pub fn save_world(path: PathBuf) -> SaveWorld {
     SaveWorld::default_into_file(path)
         .include_resource::<SaveFormat>()
+        .include_resource::<EmbeddedChips>()
         // ObservedBy references observer entities (e.g. of entity observers),
         // those are recreated at runtime and must not be saved.
         .exclude_component::<ObservedBy>()
@@ -217,16 +222,20 @@ fn check_loaded_save_format(_: On<Loaded>, mut save_format: ResMut<SaveFormat>) 
     }
 }
 
-/// Gets the "saves" folder, found the same way bevy finds the "assets" folder:
+fn get_saves_folder() -> PathBuf {
+    project_folder("saves")
+}
+
+/// A folder of the project (e.g. "saves"), found the same way bevy finds the "assets" folder:
 /// in the project root when started with `cargo run` (`CARGO_MANIFEST_DIR` is set),
 /// otherwise next to the executable.
-fn get_saves_folder() -> PathBuf {
+pub fn project_folder(name: &str) -> PathBuf {
     let base = std::env::var_os("CARGO_MANIFEST_DIR")
         .map(PathBuf::from)
         .or_else(|| current_exe().ok()?.parent().map(PathBuf::from))
         .unwrap_or_default();
 
-    base.join("saves")
+    base.join(name)
 }
 
 fn update_window_title(

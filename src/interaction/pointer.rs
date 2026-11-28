@@ -17,14 +17,12 @@ use bevy_prototype_lyon::prelude::*;
 use moonshine_view::prelude::*;
 
 use crate::{
-    model::{
-        devices::action::DeviceAction,
-        wire::{WireNode, WireSegment},
-    },
+    model::devices::action::DeviceAction,
     view::{
         device::{DeviceButton, DeviceViewKind},
         pin::PinView,
         render_settings::CircuitBoardRenderingSettings,
+        wire::{NodeViewKind, SegmentViewKind},
     },
 };
 
@@ -84,8 +82,8 @@ pub struct PointerHits<'w, 's> {
     pin_views: Query<'w, 's, &'static PinView>,
     device_buttons: Query<'w, 's, &'static DeviceButton>,
     device_views: Query<'w, 's, &'static View<DeviceViewKind>>,
-    segment_views: Query<'w, 's, &'static View<WireSegment>>,
-    node_views: Query<'w, 's, &'static View<WireNode>>,
+    segment_views: Query<'w, 's, &'static View<SegmentViewKind>>,
+    node_views: Query<'w, 's, &'static View<NodeViewKind>>,
 }
 
 impl PointerHits<'_, '_> {

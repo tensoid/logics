@@ -377,3 +377,23 @@ pub fn disable_board_zoom_over_ui(
         }
     }
 }
+
+/// Rebuilds the chip selector when devices are added or replaced (e.g. a new custom chip).
+pub fn rebuild_chip_selector_on_change(
+    registry: Res<DeviceRegistry>,
+    q_selector: Query<Entity, With<ChipSelector>>,
+    mut first_run: Local<bool>,
+    mut commands: Commands,
+) {
+    // the first run sees every resource as changed, the selector was just built
+    if !std::mem::replace(&mut *first_run, true) {
+        return;
+    }
+    if !registry.is_changed() || q_selector.is_empty() {
+        return;
+    }
+    for selector in q_selector.iter() {
+        commands.entity(selector).despawn();
+    }
+    commands.run_system_cached(spawn_chip_selector);
+}

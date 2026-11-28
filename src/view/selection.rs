@@ -7,14 +7,12 @@ use bevy_prototype_lyon::prelude::*;
 use moonshine_view::prelude::*;
 
 use crate::{
-    model::{
-        editor::Selected,
-        wire::{WireGraph, WireSegment},
-    },
+    model::{editor::Selected, wire::WireGraph},
     view::{
         device::{DeviceView, DeviceViewKind},
         render_settings::CircuitBoardRenderingSettings,
         shape_path::build_path,
+        wire::SegmentViewKind,
     },
 };
 
@@ -75,7 +73,7 @@ fn segment_outline(
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn update_selection_outlines(
     q_devices: Query<(&Viewable<DeviceViewKind>, Has<Selected>)>,
-    q_segments: Query<(Entity, &Viewable<WireSegment>, Has<Selected>)>,
+    q_segments: Query<(Entity, &Viewable<SegmentViewKind>, Has<Selected>)>,
     q_device_views: Query<&DeviceView>,
     q_outlines: Query<&SelectionOutline>,
     wire_graph: WireGraph,

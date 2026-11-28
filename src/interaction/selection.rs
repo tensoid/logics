@@ -11,7 +11,7 @@ use crate::{
         tool::ToolState,
     },
     model::{
-        devices::device::DeviceModel,
+        devices::{custom_chip::InsideChip, device::DeviceModel},
         editor::{Dragged, EditCommitted, Selected},
         grid::snap_to_grid,
         position::Position,
@@ -23,7 +23,7 @@ use crate::{
         device::{DeviceView, DeviceViewKind},
         render_settings::CircuitBoardRenderingSettings,
         shape_path::build_path,
-        wire::SegmentView,
+        wire::{SegmentView, SegmentViewKind},
     },
 };
 
@@ -36,7 +36,13 @@ pub struct SelectionBox {
 #[allow(clippy::type_complexity)]
 pub fn select_all(
     mut commands: Commands,
-    q_entities: Query<Entity, Or<(With<DeviceModel>, With<WireSegment>)>>,
+    q_entities: Query<
+        Entity,
+        (
+            Or<(With<DeviceModel>, With<WireSegment>)>,
+            Without<InsideChip>,
+        ),
+    >,
 ) {
     for device in q_entities.iter() {
         commands.entity(device).insert(Selected);
@@ -194,7 +200,7 @@ pub fn update_selection_box(
     cursor: Res<CursorWorldPosition>,
     mut q_selection_box: Query<(&mut Shape, &SelectionBox)>,
     q_device_views: Query<(&View<DeviceViewKind>, &BoundingBox), With<DeviceView>>,
-    q_segment_views: Query<(&View<WireSegment>, &BoundingBox), With<SegmentView>>,
+    q_segment_views: Query<(&View<SegmentViewKind>, &BoundingBox), With<SegmentView>>,
     q_selected: Query<(), With<Selected>>,
     mut commands: Commands,
 ) {
