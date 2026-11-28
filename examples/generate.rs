@@ -10,7 +10,10 @@ use std::path::PathBuf;
 use bevy::prelude::*;
 use logics::{
     builder::{
-        blocks::{adder, adder_from_chips, alu_chip, alu_circuit, full_adder_chip, ALU_CHIP},
+        blocks::{
+            adder, adder_from_chips, alu_chip, alu_circuit, cpu, fibonacci_program,
+            full_adder_chip, ALU_CHIP,
+        },
         BuildError, CircuitBuilder,
     },
     io::{project_folder, save_world, IoPlugin},
@@ -24,7 +27,7 @@ use logics::{
 };
 use moonshine_save::prelude::*;
 
-const NAMES: &str = "adder-4, adder-8, adder-8-chips, bus-demo, alu-chip, alu-demo";
+const NAMES: &str = "adder-4, adder-8, adder-8-chips, bus-demo, alu-chip, alu-demo, cpu-demo";
 
 /// Builds the circuit called `name` into `world`, `None` if there is no such circuit.
 fn generate(name: &str, world: &mut World) -> Option<Result<(), BuildError>> {
@@ -46,6 +49,12 @@ fn generate(name: &str, world: &mut World) -> Option<Result<(), BuildError>> {
         // the circuit of the ALU chip, saved into the chip library it becomes the chip
         "alu-chip" => alu_circuit(&mut builder),
         "alu-demo" => return Some(alu_demo(world)),
+        "cpu-demo" => {
+            if let Err(error) = library_alu(world) {
+                return Some(Err(error));
+            }
+            cpu(&mut builder, &fibonacci_program());
+        }
         _ => return None,
     }
     Some(builder.build(world).map(|_| ()))
@@ -138,10 +147,9 @@ fn bus_demo(world: &mut World) -> Result<(), BuildError> {
     Ok(())
 }
 
-/// The ALU chip with inputs and outputs: 100 + 57.
-///
-/// The chip is the one in the chip library (`alu-chip`), so the demo uses exactly that version.
-fn alu_demo(world: &mut World) -> Result<(), BuildError> {
+/// Makes the ALU chip known, the one in the chip library (`alu-chip`) if there is one,
+/// so circuits that use it have exactly that version.
+fn library_alu(world: &mut World) -> Result<(), BuildError> {
     let library_file = project_folder("chips").join(format!("{ALU_CHIP}.ron"));
     match std::fs::read_to_string(&library_file) {
         Ok(text) => {
@@ -155,6 +163,12 @@ fn alu_demo(world: &mut World) -> Result<(), BuildError> {
             alu_chip(world)?;
         }
     }
+    Ok(())
+}
+
+/// The ALU chip with inputs and outputs: 100 + 57.
+fn alu_demo(world: &mut World) -> Result<(), BuildError> {
+    library_alu(world)?;
     let mut b = CircuitBuilder::new();
     let alu = b.place(ALU_CHIP, 0.0, 0.0);
     let a = b.place("BUS IN", -450.0, 200.0);

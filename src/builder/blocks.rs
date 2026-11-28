@@ -268,3 +268,378 @@ pub fn alu_chip(world: &mut World) -> Result<ChipDefinition, BuildError> {
     alu_circuit(&mut builder);
     builder.build_chip(world, ALU_CHIP)
 }
+
+/// The devices of a CPU built with [`cpu`], to look at its state.
+pub struct Cpu {
+    pub ram: DeviceRef,
+    /// Shows the value of the output register.
+    pub out: DeviceRef,
+    /// Light that is on when the CPU halted.
+    pub halted: DeviceRef,
+    pub pc: DeviceRef,
+    pub accumulator: DeviceRef,
+}
+
+/// The instructions of the [`cpu`]: the high 4 bits of a byte are the operation,
+/// the low 4 bits an address `a` or a number `n`.
+pub mod instructions {
+    /// A ← RAM[a] (operation 0)
+    pub fn lda(a: u64) -> u64 {
+        a
+    }
+    /// A ← A + RAM[a]
+    pub fn add(a: u64) -> u64 {
+        0x10 | a
+    }
+    /// A ← A - RAM[a]
+    pub fn sub(a: u64) -> u64 {
+        0x20 | a
+    }
+    /// RAM[a] ← A
+    pub fn sta(a: u64) -> u64 {
+        0x30 | a
+    }
+    /// A ← n
+    pub fn ldi(n: u64) -> u64 {
+        0x40 | n
+    }
+    /// PC ← a
+    pub fn jmp(a: u64) -> u64 {
+        0x50 | a
+    }
+    /// PC ← a, if A is 0
+    pub fn jz(a: u64) -> u64 {
+        0x60 | a
+    }
+    /// OUT ← A
+    pub const OUT: u64 = 0x70;
+    /// Stops the CPU.
+    pub const HLT: u64 = 0xF0;
+}
+
+/// A program that computes the Fibonacci numbers and outputs them, forever
+/// (they wrap around at 256). It uses the addresses 13 to 15 as variables.
+pub fn fibonacci_program() -> Vec<u64> {
+    use instructions::*;
+    let (x, y, t) = (13, 14, 15);
+    vec![
+        ldi(0),
+        sta(x),
+        ldi(1),
+        sta(y),
+        // loop: output x, then (x, y) = (y, x + y)
+        lda(x),
+        OUT,
+        add(y),
+        sta(t),
+        lda(y),
+        sta(x),
+        lda(t),
+        sta(y),
+        jmp(4),
+    ]
+}
+
+/// A simple 8 bit CPU with a von Neumann architecture: program and data are in one RAM of
+/// 16 bytes, loaded with `program`. An instruction is one byte (see [`instructions`]) and takes
+/// two clock cycles: FETCH loads it into the instruction register and counts up the program
+/// counter, EXECUTE does it. The arithmetic is done by the ALU chip ([`alu_chip`] has to be made
+/// first).
+///
+/// Registers only take a new value when a bus multiplexer in front of them selects it,
+/// otherwise they load their own value again. All of them are clocked together,
+/// except the halt flip-flop, which stops the clock.
+pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
+    // a two input gate
+    // every device that does something gets a name, shown above it on the board
+    let gate =
+        |b: &mut CircuitBuilder, id: &str, name: &str, x: f32, y: f32, a: PinRef, other: PinRef| {
+            let gate = b.place(id, x, y);
+            b.name(gate, name);
+            b.connect(a, gate.pin("A"));
+            b.connect(other, gate.pin("B"));
+            gate.pin("Q")
+        };
+    let not = |b: &mut CircuitBuilder, name: &str, x: f32, y: f32, a: PinRef| {
+        let gate = b.place("NOT", x, y);
+        b.name(gate, name);
+        b.connect(a, gate.pin("A"));
+        gate.pin("Q")
+    };
+    // `low` while `select` is low, `high` while it is high
+    let mux = |b: &mut CircuitBuilder,
+               name: &str,
+               x: f32,
+               y: f32,
+               width: u8,
+               select: PinRef,
+               low: PinRef,
+               high: PinRef| {
+        let mux = b.place("BUS MUX", x, y);
+        b.name(mux, name);
+        b.width(mux, width);
+        b.connect(select, mux.pin("S"));
+        b.connect(low, mux.pin("A"));
+        b.connect(high, mux.pin("B"));
+        mux.pin("Q")
+    };
+    let register = |b: &mut CircuitBuilder, name: &str, x: f32, y: f32, width: u8| {
+        let register = b.place("BUS REG", x, y);
+        b.name(register, name);
+        b.width(register, width);
+        register
+    };
+
+    // clock and halt
+    let clock = b.place("CLOCK", -1500.0, 0.0);
+    let halt_ff = b.place("D-FF", -1200.0, -300.0);
+    b.name(halt_ff, "HALT FF");
+    let running = not(b, "RUNNING", -1200.0, -100.0, halt_ff.pin("Q"));
+    let clock_gated = gate(
+        b,
+        "AND-2",
+        "CLK GATE",
+        -1000.0,
+        0.0,
+        clock.pin("Q"),
+        running,
+    );
+    b.connect(clock.pin("Q"), halt_ff.pin("C"));
+
+    // phase: low is FETCH, high is EXECUTE
+    let phase_ff = b.place("T-FF", -1200.0, 300.0);
+    b.name(phase_ff, "PHASE");
+    let high = b.place("HIGH", -1500.0, 350.0);
+    b.connect(high.pin("Q"), phase_ff.pin("T"));
+    b.connect(clock_gated.clone(), phase_ff.pin("C"));
+    let phase = phase_ff.pin("Q");
+
+    // program counter
+    let pc = register(b, "PC REG", -500.0, 700.0, 4);
+    let increment = b.place("ADD", -800.0, 900.0);
+    b.width(increment, 4);
+    b.name(increment, "PC+1");
+    b.connect(high.pin("Q"), increment.pin("CIN"));
+    b.connect(pc.pin("Q"), increment.pin("A"));
+    b.connect(clock_gated.clone(), pc.pin("C"));
+
+    // memory, the address is the program counter while fetching, the operand while executing
+    let ram = b.place("RAM", 0.0, 300.0);
+    b.contents(ram, program.iter().copied());
+    b.connect(clock_gated.clone(), ram.pin("C"));
+
+    // instruction register, loaded while fetching
+    let ir = register(b, "IR REG", 400.0, 700.0, 8);
+    b.connect(clock_gated.clone(), ir.pin("C"));
+    let ir_next = mux(
+        b,
+        "IR LOAD",
+        200.0,
+        700.0,
+        8,
+        phase.clone(),
+        ram.pin("Q"),
+        ir.pin("Q"),
+    );
+    b.connect(ir_next, ir.pin("D"));
+    let ir_bits = b.place("SPLIT", 650.0, 700.0);
+    b.name(ir_bits, "IR BITS");
+    b.connect(ir.pin("Q"), ir_bits.pin("B"));
+    let bit = |bit: usize| ir_bits.pin(bit.to_string());
+
+    // the operand: the low 4 bits, as address and as 8 bit number
+    let operand = b.place_rotated("SPLIT", 900.0, 1050.0, 2);
+    b.width(operand, 4);
+    b.name(operand, "OPERAND");
+    let operand_8 = b.place_rotated("SPLIT", 900.0, 1450.0, 2);
+    b.name(operand_8, "OPERAND 8");
+    for k in 0..4 {
+        b.connect_all([
+            bit(k),
+            operand.pin(k.to_string()),
+            operand_8.pin(k.to_string()),
+        ]);
+    }
+    let address = mux(
+        b,
+        "ADDR SEL",
+        -250.0,
+        400.0,
+        4,
+        phase.clone(),
+        pc.pin("Q"),
+        operand.pin("B"),
+    );
+    b.connect(address, ram.pin("A"));
+
+    // decoding: bits 4 and 5 pick one of four, bit 6 the group, bit 7 is halt
+    let decoder = b.place("DEC-2", 1000.0, 500.0);
+    b.name(decoder, "DECODE");
+    b.connect(bit(4), decoder.pin("A0"));
+    b.connect(bit(5), decoder.pin("A1"));
+    let low_group = not(b, "GROUP 0", 1000.0, 200.0, bit(6));
+    // every instruction only acts while executing
+    let executing = |b: &mut CircuitBuilder, name: &str, x: f32, y: f32, signal: PinRef| {
+        gate(b, "AND-2", name, x, y, signal, phase.clone())
+    };
+    const NAMES: [&str; 8] = ["LDA", "ADD", "SUB", "STA", "LDI", "JMP", "JZ", "OUT"];
+    let mut decoded = Vec::new();
+    for (index, group) in [(0, low_group.clone()), (1, bit(6))] {
+        for k in 0..4 {
+            let name = NAMES[index * 4 + k];
+            let y = 900.0 - 200.0 * (index * 4 + k) as f32;
+            let selected = gate(
+                b,
+                "AND-2",
+                &format!("IS {name}"),
+                1300.0,
+                y,
+                decoder.pin(format!("Q{k}")),
+                group.clone(),
+            );
+            decoded.push(executing(b, name, 1550.0, y, selected));
+        }
+    }
+    let [lda, add, sub, sta, ldi, jmp, jz, out] = decoded.try_into().unwrap();
+    let halting = executing(b, "HLT", 1550.0, -800.0, bit(7));
+    let halted_next = gate(
+        b,
+        "OR-2",
+        "HALT SET",
+        -1450.0,
+        -350.0,
+        halt_ff.pin("Q"),
+        halting,
+    );
+    b.connect(halted_next, halt_ff.pin("D"));
+
+    // ALU: LDA passes B (operation 7), ADD is 0, SUB is 1
+    let alu = b.place(ALU_CHIP, 2100.0, 400.0);
+    b.name(alu, "ALU");
+    let operation = b.place_rotated("SPLIT", 1850.0, 0.0, 2);
+    b.width(operation, 3);
+    b.name(operation, "ALU OP");
+    let load_or_sub = gate(
+        b,
+        "OR-2",
+        "LDA/SUB",
+        1800.0,
+        300.0,
+        lda.clone(),
+        sub.clone(),
+    );
+    b.connect(load_or_sub, operation.pin("0"));
+    b.connect_all([lda.clone(), operation.pin("1"), operation.pin("2")]);
+    b.connect(operation.pin("B"), alu.pin("OP"));
+    b.connect(ram.pin("Q"), alu.pin("B"));
+
+    // accumulator: from the ALU (LDA, ADD, SUB), the operand (LDI), or kept
+    let accumulator = register(b, "A REG", 2800.0, 500.0, 8);
+    b.connect(clock_gated.clone(), accumulator.pin("C"));
+    b.connect(accumulator.pin("Q"), alu.pin("A"));
+    let from_alu = gate(b, "OR-2", "LDA/ADD", 2200.0, 900.0, lda, add);
+    let from_alu = gate(b, "OR-2", "FROM ALU", 2400.0, 950.0, from_alu, sub);
+    let kept_or_operand = mux(
+        b,
+        "LDI SEL",
+        2400.0,
+        1250.0,
+        8,
+        ldi,
+        accumulator.pin("Q"),
+        operand_8.pin("B"),
+    );
+    let accumulator_next = mux(
+        b,
+        "A SEL",
+        2600.0,
+        700.0,
+        8,
+        from_alu,
+        kept_or_operand,
+        alu.pin("Y"),
+    );
+    b.connect(accumulator_next, accumulator.pin("D"));
+
+    // store
+    b.connect(accumulator.pin("Q"), ram.pin("D"));
+    b.connect(sta, ram.pin("WE"));
+
+    // jumps: the program counter counts up while fetching, jumps while executing
+    let zero = b.place("CMP", 2800.0, 100.0);
+    b.name(zero, "A = 0");
+    b.connect(accumulator.pin("Q"), zero.pin("A"));
+    let jump_if_zero = gate(b, "AND-2", "JZ TAKEN", 2600.0, -200.0, jz, zero.pin("EQ"));
+    let jumping = gate(b, "OR-2", "JUMP", 2600.0, -400.0, jmp, jump_if_zero);
+    let kept_or_jumped = mux(
+        b,
+        "JUMP SEL",
+        -700.0,
+        1250.0,
+        4,
+        jumping,
+        pc.pin("Q"),
+        operand.pin("B"),
+    );
+    let pc_next = mux(
+        b,
+        "PC SEL",
+        -500.0,
+        1000.0,
+        4,
+        phase.clone(),
+        increment.pin("S"),
+        kept_or_jumped,
+    );
+    b.connect(pc_next, pc.pin("D"));
+
+    // output register
+    let out_register = register(b, "OUT REG", 3200.0, 900.0, 8);
+    b.connect(clock_gated.clone(), out_register.pin("C"));
+    let out_next = mux(
+        b,
+        "OUT LOAD",
+        3000.0,
+        1100.0,
+        8,
+        out,
+        out_register.pin("Q"),
+        accumulator.pin("Q"),
+    );
+    b.connect(out_next, out_register.pin("D"));
+
+    // what to look at
+    let out_display = b.place("BUS OUT", 3500.0, 900.0);
+    b.connect(out_register.pin("Q"), out_display.pin("Q"));
+    let pc_display = b.place("BUS OUT", -200.0, 900.0);
+    b.width(pc_display, 4);
+    b.connect(pc.pin("Q"), pc_display.pin("Q"));
+    let accumulator_display = b.place("BUS OUT", 3200.0, 500.0);
+    b.connect(accumulator.pin("Q"), accumulator_display.pin("Q"));
+    let ir_display = b.place("BUS OUT", 600.0, 1000.0);
+    b.connect(ir.pin("Q"), ir_display.pin("Q"));
+    let phase_light = b.place("LED", -900.0, 300.0);
+    b.connect(phase, phase_light.pin("Q"));
+    let halted_light = b.place("LED", -900.0, -300.0);
+    b.connect(halt_ff.pin("Q"), halted_light.pin("Q"));
+    for (device, name) in [
+        (clock, "CLOCK"),
+        (out_display, "OUT"),
+        (pc_display, "PC"),
+        (accumulator_display, "A"),
+        (ir_display, "IR"),
+        (phase_light, "EXECUTE"),
+        (halted_light, "HALTED"),
+        (ram, "RAM"),
+    ] {
+        b.name(device, name);
+    }
+
+    Cpu {
+        ram,
+        out: out_display,
+        halted: halted_light,
+        pc: pc_display,
+        accumulator: accumulator_display,
+    }
+}
