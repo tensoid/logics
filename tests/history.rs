@@ -151,3 +151,76 @@ fn loading_a_file_starts_a_new_history() {
     circuit.undo();
     assert_eq!(devices(&mut circuit), 1);
 }
+
+fn unsaved(circuit: &TestCircuit) -> bool {
+    circuit
+        .app
+        .world()
+        .resource::<logics::io::unsaved::UnsavedChanges>()
+        .0
+}
+
+/// Saves into the active save file, as Ctrl+S does once a file is open.
+fn save_active_file(circuit: &mut TestCircuit, path: &std::path::Path) {
+    circuit
+        .app
+        .world_mut()
+        .resource_mut::<logics::io::ActiveSaveFile>()
+        .path = Some(path.to_path_buf());
+    circuit.send(logics::io::SaveRequest);
+    circuit.app.update();
+}
+
+#[test]
+fn unsaved_changes_follow_the_saved_state_through_undo_and_redo() {
+    let mut circuit = TestCircuit::new();
+    assert!(!unsaved(&circuit), "a new circuit has nothing to save");
+
+    circuit.place("SWITCH", 0.0, 0.0);
+    circuit.commit();
+    assert!(unsaved(&circuit));
+
+    let path = temp_save_path("unsaved");
+    save_active_file(&mut circuit, &path);
+    let _ = std::fs::remove_file(&path);
+    assert!(!unsaved(&circuit), "saved");
+
+    circuit.place("NOT", 100.0, 0.0);
+    circuit.commit();
+    assert!(unsaved(&circuit));
+
+    circuit.undo();
+    assert!(!unsaved(&circuit), "back at the saved state");
+    circuit.undo();
+    assert!(unsaved(&circuit), "before the saved state");
+    circuit.redo();
+    assert!(!unsaved(&circuit));
+
+    // a new edit after undoing replaces the saved state in the history
+    circuit.undo();
+    circuit.place("NOT", 100.0, 0.0);
+    circuit.commit();
+    circuit.undo();
+    assert!(
+        unsaved(&circuit),
+        "the saved state is gone from the history"
+    );
+}
+
+#[test]
+fn a_loaded_circuit_has_no_unsaved_changes() {
+    let mut circuit = TestCircuit::new();
+    circuit.place("SWITCH", 0.0, 0.0);
+    circuit.commit();
+    let path = temp_save_path("loaded-unsaved");
+    circuit.save(&path);
+    assert!(
+        unsaved(&circuit),
+        "saved into another file, not the active one"
+    );
+
+    assert!(circuit.load(&path));
+    let _ = std::fs::remove_file(&path);
+    circuit.app.update();
+    assert!(!unsaved(&circuit));
+}

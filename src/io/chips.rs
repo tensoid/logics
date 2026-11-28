@@ -15,7 +15,11 @@ use rfd::AsyncFileDialog;
 use moonshine_save::prelude::*;
 
 use crate::{
-    io::{project_folder, save_world, ActiveSaveFile},
+    io::{
+        project_folder, save_world,
+        unsaved::{may_discard, DiscardingAction},
+        ActiveSaveFile,
+    },
     model::{
         devices::custom_chip::{
             circuit_of, register_chip, update_placed_chips, ChipDefinition, ChipDefinitions,
@@ -23,6 +27,7 @@ use crate::{
         },
         editor::Selected,
     },
+    notification::{notify, Notification},
 };
 
 /// Opens a file dialog in the chip library and saves the circuit as chip,
@@ -96,7 +101,11 @@ pub fn load_chip_library(world: &mut World) {
                 register_chip(world, definition).map_err(|error| error.to_string())
             });
         if let Err(error) = result {
-            error!("Failed to load the chip {}: {error}", path.display());
+            let file = path.file_name().unwrap_or_default().to_string_lossy();
+            notify(
+                world,
+                Notification::error(format!("Failed to load the chip {file}: {error}")),
+            );
         }
     }
 }
@@ -123,7 +132,10 @@ fn handle_chip_file_picked(world: &mut World) {
     let picks: Vec<ChipFilePick> = world.resource::<ChipFileReceiver>().0.try_iter().collect();
     for ChipFilePick(path) in picks {
         if let Err(error) = save_as_chip(world, &path) {
-            error!("Failed to save the circuit as chip: {error}");
+            notify(
+                world,
+                Notification::error(format!("The circuit is no chip: {error}")),
+            );
         }
     }
 }
@@ -143,8 +155,12 @@ fn update_chip_from_circuit(world: &mut World, path: &Path) -> Result<(), String
     let definition =
         ChipDefinition::from_circuit(&name, &circuit, &registry).map_err(|e| e.to_string())?;
     register_chip(world, definition).map_err(|error| error.to_string())?;
-    update_placed_chips(world, &name);
-    info!("Saved the circuit as chip {name}");
+    let updated = update_placed_chips(world, &name);
+    let text = match updated {
+        0 => format!("Saved the chip {name}"),
+        count => format!("Saved the chip {name}, updated {count} placed"),
+    };
+    notify(world, Notification::info(text));
     Ok(())
 }
 
@@ -160,10 +176,9 @@ pub fn update_chip_after_save(world: &mut World, path: &Path) {
         return;
     }
     if let Err(error) = update_chip_from_circuit(world, path) {
-        warn!(
-            "{} is in the chip library, but is no chip: {error}",
-            path.display()
-        );
+        let file = path.file_name().unwrap_or_default().to_string_lossy();
+        let text = format!("{file} is in the chip library, but is no chip: {error}");
+        notify(world, Notification::error(text));
     }
 }
 
@@ -175,18 +190,27 @@ fn edit_selected_chip(world: &mut World) {
         .map(|chip| chip.name.clone())
         .collect();
     let [name] = selected.as_slice() else {
+        notify(
+            world,
+            Notification::error("Select one placed chip to edit it"),
+        );
         return;
     };
+    let name = name.clone();
+    if !may_discard(world, DiscardingAction::EditChip) {
+        return;
+    }
 
     let path = chips_folder().join(format!("{name}.ron"));
     if !path.exists() {
-        let Some(definition) = world.resource::<ChipDefinitions>().get(name) else {
+        let Some(definition) = world.resource::<ChipDefinitions>().get(&name) else {
             return;
         };
         let written = std::fs::create_dir_all(chips_folder())
             .and_then(|()| std::fs::write(&path, &definition.circuit));
         if let Err(error) = written {
-            error!("Failed to add the chip {name} to the chip library: {error}");
+            let text = format!("Failed to add the chip {name} to the chip library: {error}");
+            notify(world, Notification::error(text));
             return;
         }
     }

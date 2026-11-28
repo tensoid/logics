@@ -24,6 +24,8 @@ use bevy::{
 use moonshine_save::save::Save;
 use serde::de::DeserializeSeed;
 
+use crate::notification::{notify, Notification};
+
 use crate::model::{
     devices::{
         binary_io::{BinaryDisplay, BinarySwitch},
@@ -566,10 +568,13 @@ pub fn update_outdated_chips(world: &mut World) {
             .is_some_and(|known| *known != definition);
         if outdated {
             let count = update_placed_chips(world, &definition.name);
-            info!(
-                "Updated {count} placed {} chips to the chip library",
+            let text = format!(
+                "Updated {count} placed {} to the chip library",
                 definition.name
             );
+            notify(world, Notification::info(text));
+            // the circuit is not the one in the file anymore
+            world.write_message(crate::model::editor::EditCommitted);
         }
     }
 }
@@ -618,7 +623,8 @@ pub fn register_embedded_chips(world: &mut World) {
         }
         let name = definition.name.clone();
         if let Err(error) = register_chip(world, definition) {
-            error!("Failed to load the embedded chip {name}: {error}");
+            let text = format!("Failed to load the chip {name} of this circuit: {error}");
+            notify(world, Notification::error(text));
         }
     }
 }

@@ -19,6 +19,8 @@ pub struct UiTheme {
     pub card_border: Color,
     /// Border of hovered and pressed cards.
     pub accent: Color,
+    /// Border of error notifications.
+    pub error: Color,
     pub card_radius: f32,
     /// How fast card colors follow their state, higher is faster.
     pub card_fade_speed: f32,
@@ -47,6 +49,7 @@ impl Default for UiTheme {
             card_background_pressed: Color::srgb(0.15, 0.16, 0.24),
             card_border: Color::srgb(0.29, 0.32, 0.46),
             accent: Color::srgb(0.45, 0.90, 0.50),
+            error: Color::srgb(0.90, 0.30, 0.30),
             card_radius: 6.0,
             card_fade_speed: 18.0,
 

@@ -27,6 +27,8 @@ fn main() {
                     canvas: Some("#logics-canvas".into()),
                     ..default()
                 }),
+                // closing asks about unsaved changes first, see `io::unsaved`
+                close_when_requested: false,
                 ..default()
             })
             .set(AssetPlugin {

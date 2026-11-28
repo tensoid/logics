@@ -16,6 +16,7 @@ use self::{
 
 pub mod button;
 pub mod chip_selector;
+pub mod notifications;
 pub mod rename;
 pub mod simulation_controls;
 pub mod theme;
@@ -25,10 +26,16 @@ pub struct UIPlugin;
 impl Plugin for UIPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<UiTheme>()
+            .init_resource::<notifications::PendingNotifications>()
+            .add_systems(Update, notifications::collect_notifications)
             .init_resource::<DragLeftPanel>()
             .add_systems(
                 OnEnter(AppState::Ready),
-                (spawn_chip_selector, spawn_simulation_controls),
+                (
+                    spawn_chip_selector,
+                    spawn_simulation_controls,
+                    notifications::spawn_notification_stack,
+                ),
             )
             .add_systems(
                 Update,
@@ -36,6 +43,11 @@ impl Plugin for UIPlugin {
                     (update_button_states, fade_button_colors).chain(),
                     update_simulation_controls,
                     rebuild_chip_selector_on_change,
+                    (
+                        notifications::show_notifications,
+                        notifications::expire_notifications,
+                    )
+                        .chain(),
                     show_delete_hint.run_if(in_state(ToolState::Dragging)),
                 )
                     .in_set(DesignerSet::SyncView),

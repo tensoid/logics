@@ -1,6 +1,7 @@
 //! Saving and loading circuits to files.
 
 pub mod chips;
+pub mod unsaved;
 
 use std::{env::current_exe, path::PathBuf};
 
@@ -12,7 +13,11 @@ use rfd::AsyncFileDialog;
 
 use crossbeam_channel::{bounded, Receiver, Sender};
 
-use crate::{model::devices::custom_chip::EmbeddedChips, sets::DesignerSet};
+use crate::{
+    model::devices::custom_chip::EmbeddedChips,
+    notification::{notify, Notification},
+    sets::DesignerSet,
+};
 
 /// Opens a file dialog (unless a file is already open) and saves the circuit.
 #[derive(Message, Clone)]
@@ -54,7 +59,17 @@ impl Plugin for IoPlugin {
     fn build(&self, app: &mut App) {
         app.add_message::<SaveRequest>()
             .add_message::<LoadRequest>()
-            .add_message::<NewFile>();
+            .add_message::<NewFile>()
+            .add_message::<unsaved::FileSaved>()
+            .add_message::<unsaved::FileCleared>()
+            .init_resource::<unsaved::UnsavedChanges>()
+            .init_resource::<unsaved::DiscardDialog>()
+            .add_systems(First, unsaved::handle_discard_answer)
+            .add_systems(
+                Update,
+                unsaved::handle_close_requested
+                    .run_if(resource_exists::<Messages<bevy::window::WindowCloseRequested>>),
+            );
 
         // pick save file
         let (stx, srx) = bounded::<SaveFilePick>(1);
@@ -78,7 +93,10 @@ impl Plugin for IoPlugin {
 
         app.add_systems(
             Update,
-            update_window_title.run_if(resource_changed::<ActiveSaveFile>),
+            update_window_title.run_if(
+                resource_changed::<ActiveSaveFile>
+                    .or_else(resource_changed::<unsaved::UnsavedChanges>),
+            ),
         );
 
         app.init_resource::<ActiveSaveFile>();
@@ -113,18 +131,25 @@ struct AsyncReceiver<T>(Receiver<T>);
 #[derive(Resource, Deref)]
 struct AsyncSender<T>(Sender<T>);
 
-pub fn new_file(
-    q_entities: Query<Entity, With<Save>>,
-    mut active_save_file: ResMut<ActiveSaveFile>,
-    mut embedded_chips: ResMut<EmbeddedChips>,
-    mut commands: Commands,
-) {
-    for entity in q_entities.iter() {
-        commands.entity(entity).try_despawn();
+/// Clears the circuit for a new file, after asking about unsaved changes.
+pub fn new_file(world: &mut World) {
+    if !unsaved::may_discard(world, unsaved::DiscardingAction::NewFile) {
+        return;
     }
-    embedded_chips.0.clear();
 
-    active_save_file.path = None;
+    let saved: Vec<Entity> = world
+        .query_filtered::<Entity, With<Save>>()
+        .iter(world)
+        .collect();
+    for entity in saved {
+        // entities inside chips are despawned with their chip
+        if let Ok(entity) = world.get_entity_mut(entity) {
+            entity.despawn();
+        }
+    }
+    world.resource_mut::<EmbeddedChips>().0.clear();
+    world.resource_mut::<ActiveSaveFile>().path = None;
+    world.write_message(unsaved::FileCleared);
 }
 
 fn handle_save_file_picked_result(
@@ -179,8 +204,11 @@ fn handle_save_request(
         .detach();
 }
 
-fn handle_load_request(sender: Res<AsyncSender<LoadFilePick>>) {
-    let sender = sender.clone();
+fn handle_load_request(world: &mut World) {
+    if !unsaved::may_discard(world, unsaved::DiscardingAction::Load) {
+        return;
+    }
+    let sender = world.resource::<AsyncSender<LoadFilePick>>().0.clone();
 
     AsyncComputeTaskPool::get()
         .spawn(async move {
@@ -199,10 +227,17 @@ fn handle_load_request(sender: Res<AsyncSender<LoadFilePick>>) {
         .detach();
 }
 
-/// Saves the circuit into a file. A file in the chip library also updates its chip.
+/// Saves the circuit into its save file. A file in the chip library also updates its chip.
 fn save_file(commands: &mut Commands, path: PathBuf) {
     commands.trigger_save(save_world(path.clone()));
-    commands.queue(move |world: &mut World| chips::update_chip_after_save(world, &path));
+    commands.write_message(unsaved::FileSaved);
+    let name = path
+        .file_name()
+        .map_or(String::new(), |name| name.to_string_lossy().into_owned());
+    commands.queue(move |world: &mut World| {
+        notify(world, Notification::info(format!("Saved {name}")));
+        chips::update_chip_after_save(world, &path);
+    });
 }
 
 /// Creates the save event for saving all models into the given file.
@@ -244,15 +279,21 @@ pub fn project_folder(name: &str) -> PathBuf {
     base.join(name)
 }
 
+/// Shows the name of the save file, with `*` while it has unsaved changes.
 fn update_window_title(
     active_save_file: Res<ActiveSaveFile>,
+    unsaved: Res<unsaved::UnsavedChanges>,
     mut window: Single<&mut Window, With<PrimaryWindow>>,
 ) {
-    window.title = match &active_save_file.path {
+    let name = match &active_save_file.path {
         Some(path) => path
             .file_name()
             .map(|name| name.to_string_lossy().into_owned())
             .unwrap_or_else(|| path.display().to_string()),
         None => "New File".into(),
+    };
+    window.title = match unsaved.0 {
+        true => format!("*{name}"),
+        false => name,
     };
 }

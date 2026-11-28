@@ -37,6 +37,7 @@ impl Plugin for ModelPlugin {
         // Saved types are registered explicitly, so saving does not depend on
         // bevy's `reflect_auto_register` feature.
         app.add_message::<editor::EditCommitted>()
+            .add_message::<crate::notification::Notification>()
             .register_type::<Signal>()
             .register_type::<SignalState>()
             .register_type::<PinType>()

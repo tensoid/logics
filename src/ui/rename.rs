@@ -16,6 +16,7 @@ use crate::{
         devices::{custom_chip::DeviceName, device::DeviceModel},
         editor::{EditCommitted, Selected},
     },
+    notification::Notification,
     ui::{button::text, theme::UiTheme},
 };
 
@@ -40,10 +41,12 @@ pub fn open_rename_field(
     common_assets: Res<CommonAssets>,
     theme: Res<UiTheme>,
     mut focus: ResMut<InputFocus>,
+    mut notifications: MessageWriter<Notification>,
     mut commands: Commands,
 ) {
     let mut selected = q_selected.iter();
     let (Some((device, name)), None) = (selected.next(), selected.next()) else {
+        notifications.write(Notification::error("Select one device to rename it"));
         return;
     };
     if !q_open.is_empty() {
