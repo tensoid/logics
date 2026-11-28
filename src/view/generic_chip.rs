@@ -6,6 +6,7 @@ use moonshine_view::prelude::*;
 use crate::{
     assets::common_assets::CommonAssets,
     model::{
+        chips::ChipLibrary,
         devices::{generic_chip::GenericChip, layout::chip_size},
         pin::{DevicePins, PinModel},
         position::Position,
@@ -31,6 +32,7 @@ pub fn build_generic_chip_view(
         &GenericChip,
     )>,
     q_pins: Query<&PinModel>,
+    chip_library: Res<ChipLibrary>,
     common_assets: Res<CommonAssets>,
     render_settings: Res<CircuitBoardRenderingSettings>,
     mut commands: Commands,
@@ -47,6 +49,9 @@ pub fn build_generic_chip_view(
     let inputs = pins.iter().filter(|(_, pin)| pin.is_input()).count();
     let outputs = pins.len() - inputs;
     let extents = chip_size(inputs, outputs);
+    let show_pin_labels = chip_library
+        .get(&generic_chip.name)
+        .is_none_or(|chip| chip.show_pin_labels);
 
     commands
         .entity(viewable.view().entity())
@@ -69,20 +74,20 @@ pub fn build_generic_chip_view(
                     true => Vec2::new(12.0, 0.0),
                     false => Vec2::new(-12.0, 0.0),
                 };
-                device.spawn((
-                    pin_view(
-                        render_settings,
-                        *pin,
-                        model,
-                        render_settings.chip_pin_radius,
-                    ),
-                    children![pin_label(
+                let mut pin_view = device.spawn(pin_view(
+                    render_settings,
+                    *pin,
+                    model,
+                    render_settings.chip_pin_radius,
+                ));
+                if show_pin_labels {
+                    pin_view.with_child(pin_label(
                         render_settings,
                         model.label.clone(),
                         font,
-                        label_offset
-                    )],
-                ));
+                        label_offset,
+                    ));
+                }
             }
         });
 }

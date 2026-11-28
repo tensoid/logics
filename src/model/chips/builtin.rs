@@ -7,6 +7,7 @@ use Signal::*;
 pub static AND_2: ChipDef = ChipDef {
     id: "AND-2",
     category: DeviceCategory::Gates,
+    show_pin_labels: false,
     symbol: "&",
     inputs: &["B", "A"],
     outputs: &["Q"],
@@ -16,6 +17,7 @@ pub static AND_2: ChipDef = ChipDef {
 pub static NAND_2: ChipDef = ChipDef {
     id: "NAND-2",
     category: DeviceCategory::Gates,
+    show_pin_labels: false,
     symbol: "!&",
     inputs: &["B", "A"],
     outputs: &["Q"],
@@ -25,6 +27,7 @@ pub static NAND_2: ChipDef = ChipDef {
 pub static OR_2: ChipDef = ChipDef {
     id: "OR-2",
     category: DeviceCategory::Gates,
+    show_pin_labels: false,
     symbol: "|",
     inputs: &["B", "A"],
     outputs: &["Q"],
@@ -34,6 +37,7 @@ pub static OR_2: ChipDef = ChipDef {
 pub static XOR_2: ChipDef = ChipDef {
     id: "XOR-2",
     category: DeviceCategory::Gates,
+    show_pin_labels: false,
     symbol: "^",
     inputs: &["B", "A"],
     outputs: &["Q"],
@@ -43,6 +47,7 @@ pub static XOR_2: ChipDef = ChipDef {
 pub static NOT: ChipDef = ChipDef {
     id: "NOT",
     category: DeviceCategory::Gates,
+    show_pin_labels: false,
     symbol: "!",
     inputs: &["A"],
     outputs: &["Q"],
@@ -53,6 +58,7 @@ pub static NOT: ChipDef = ChipDef {
 pub static JK_FF: ChipDef = ChipDef {
     id: "JK-FF",
     category: DeviceCategory::FlipFlops,
+    show_pin_labels: true,
     symbol: "JK",
     inputs: &["K", "C", "J"],
     outputs: &["Q"],
@@ -75,6 +81,7 @@ pub static JK_FF: ChipDef = ChipDef {
 pub static D_FF: ChipDef = ChipDef {
     id: "D-FF",
     category: DeviceCategory::FlipFlops,
+    show_pin_labels: true,
     symbol: "D",
     inputs: &["C", "D"],
     outputs: &["Q"],
@@ -90,6 +97,7 @@ pub static D_FF: ChipDef = ChipDef {
 pub static T_FF: ChipDef = ChipDef {
     id: "T-FF",
     category: DeviceCategory::FlipFlops,
+    show_pin_labels: true,
     symbol: "T",
     inputs: &["C", "T"],
     outputs: &["Q"],

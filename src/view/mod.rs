@@ -25,7 +25,10 @@ use crate::{
 use binary_io::{build_binary_display_view, build_binary_switch_view, update_binary_value_labels};
 use bounding_box::update_device_bounding_boxes;
 use clock::build_clock_view;
-use device::{update_device_positions, update_device_rotation, DeviceViewKind};
+use device::{
+    render_board_text_at_screen_size, update_device_positions, update_device_rotation,
+    DeviceViewKind,
+};
 use generic_chip::build_generic_chip_view;
 use grid::GridPlugin;
 use hex::{build_hex_display_view, build_hex_input_view, update_hex_views};
@@ -65,6 +68,7 @@ impl Plugin for ViewPlugin {
                 update_device_rotation,
                 update_binary_value_labels,
                 update_hex_views,
+                render_board_text_at_screen_size,
                 update_wire_signal_colors,
             )
                 .in_set(DesignerSet::SyncView),

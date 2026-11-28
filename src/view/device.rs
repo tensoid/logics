@@ -68,6 +68,7 @@ pub fn device_label(
     (
         Name::new("Label"),
         Text2d::new(text),
+        BoardText { size: font_size },
         TextFont {
             font: font.clone().into(),
             font_size: FontSize::Px(font_size),
@@ -81,6 +82,44 @@ pub fn device_label(
 }
 
 pub struct DeviceViewKind;
+
+/// Text on the board, with its font size in world units.
+///
+/// Text is drawn from glyphs rendered at its font size. Scaling these glyphs with the zoom
+/// makes small text blurry, so board text is rendered at the size it has on the screen instead,
+/// see [`render_board_text_at_screen_size`].
+#[derive(Component, Clone, Copy)]
+pub struct BoardText {
+    pub size: f32,
+}
+
+/// Renders the glyphs of board text at the size the text has on the screen,
+/// and scales the text so it keeps its size on the board.
+///
+/// The screen size is rounded to whole pixels, so zooming does not render the glyphs
+/// of every font size in between.
+pub fn render_board_text_at_screen_size(
+    camera: Single<Ref<Projection>, With<Camera>>,
+    mut q_text: Query<(Ref<BoardText>, &mut TextFont, &mut Transform)>,
+) {
+    let Projection::Orthographic(projection) = camera.as_ref() else {
+        return;
+    };
+    let zoom_changed = camera.is_changed();
+
+    for (text, mut font, mut transform) in q_text.iter_mut() {
+        if !zoom_changed && !text.is_added() {
+            continue;
+        }
+
+        let screen_size = (text.size / projection.scale).round().max(1.0);
+        let font_size = FontSize::Px(screen_size);
+        if font.font_size != font_size {
+            font.font_size = font_size;
+            transform.scale = Vec3::splat(text.size / screen_size);
+        }
+    }
+}
 
 /// A part of a device view that performs an action when clicked, e.g. the switch button.
 /// Has to be pickable.

@@ -39,6 +39,9 @@ pub struct ChipDef {
     pub category: DeviceCategory,
     /// Short symbol shown on the preview in the chip selector.
     pub symbol: &'static str,
+    /// Whether the labels of the pins are shown on the chip. Not needed for gates,
+    /// whose inputs are interchangeable.
+    pub show_pin_labels: bool,
 }
 
 impl ChipDef {
