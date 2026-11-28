@@ -24,7 +24,7 @@ use bevy::prelude::*;
 
 use devices::DeviceModelPlugin;
 use pin::{DevicePins, PinModel, PinOf, PinType};
-use signal::{Signal, SignalState};
+use signal::{SignalState, Value};
 use wire::{
     cleanup::cleanup_wires, EndOfSegments, SegmentEnd, SegmentStart, StartOfSegments, WireNode,
     WireSegment,
@@ -38,8 +38,8 @@ impl Plugin for ModelPlugin {
         // bevy's `reflect_auto_register` feature.
         app.add_message::<editor::EditCommitted>()
             .add_message::<crate::notification::Notification>()
-            .register_type::<Signal>()
             .register_type::<SignalState>()
+            .register_type::<Value>()
             .register_type::<PinType>()
             .register_type::<PinModel>()
             .register_type::<PinOf>()

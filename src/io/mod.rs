@@ -44,7 +44,7 @@ pub struct SaveFormat {
 }
 
 impl SaveFormat {
-    pub const CURRENT: Self = Self { version: 3 };
+    pub const CURRENT: Self = Self { version: 4 };
 }
 
 impl Default for SaveFormat {

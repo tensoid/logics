@@ -1,7 +1,7 @@
 (
   resources: {
     "logics::SaveFormat": (
-      version: 3,
+      version: 4,
     ),
   },
   entities: {
@@ -10,8 +10,8 @@
         "logics::SegmentEnd": (4294967227),
         "logics::SegmentStart": (4294967237),
         "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
+          previous: (bits: 0, conflict: 0),
+          current: (bits: 0, conflict: 0),
         ),
         "logics::WireSegment": (),
       },
@@ -21,12 +21,12 @@
         "logics::PinModel": (
           pin_type: Output,
           label: "Q",
-          offset: (25.0, 0.0),
+          offset: (25.0, 0.0), width: 1,
         ),
         "logics::PinOf": (4294967230),
         "logics::SignalState": (
-          previous_signal: High,
-          signal: High,
+          previous: (bits: 1, conflict: 0),
+          current: (bits: 1, conflict: 0),
         ),
         "logics::StartOfSegments": ([
           4294967235,
@@ -41,12 +41,12 @@
         "logics::PinModel": (
           pin_type: Input,
           label: "A",
-          offset: (-25.0, 0.0),
+          offset: (-25.0, 0.0), width: 1,
         ),
         "logics::PinOf": (4294967230),
         "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
+          previous: (bits: 0, conflict: 0),
+          current: (bits: 0, conflict: 0),
         ),
       },
     ),
@@ -55,12 +55,12 @@
         "logics::PinModel": (
           pin_type: Output,
           label: "Q",
-          offset: (37.5, 0.0),
+          offset: (37.5, 0.0), width: 1,
         ),
         "logics::PinOf": (4294967232),
         "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
+          previous: (bits: 0, conflict: 0),
+          current: (bits: 0, conflict: 0),
         ),
         "logics::StartOfSegments": ([
           4294967231,
@@ -75,12 +75,12 @@
         "logics::PinModel": (
           pin_type: Input,
           label: "Q",
-          offset: (-25.0, 0.0),
+          offset: (-25.0, 0.0), width: 1,
         ),
         "logics::PinOf": (4294967234),
         "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
+          previous: (bits: 0, conflict: 0),
+          current: (bits: 0, conflict: 0),
         ),
       },
     ),
@@ -89,12 +89,12 @@
         "logics::PinModel": (
           pin_type: Output,
           label: "Q",
-          offset: (25.0, 0.0),
+          offset: (25.0, 0.0), width: 1,
         ),
         "logics::PinOf": (4294967236),
         "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
+          previous: (bits: 0, conflict: 0),
+          current: (bits: 0, conflict: 0),
         ),
         "logics::StartOfSegments": ([
           4294967233,
@@ -109,12 +109,12 @@
         "logics::PinModel": (
           pin_type: Input,
           label: "A",
-          offset: (-25.0, 0.0),
+          offset: (-25.0, 0.0), width: 1,
         ),
         "logics::PinOf": (4294967236),
         "logics::SignalState": (
-          previous_signal: High,
-          signal: High,
+          previous: (bits: 1, conflict: 0),
+          current: (bits: 1, conflict: 0),
         ),
       },
     ),
@@ -137,8 +137,8 @@
         "logics::SegmentEnd": (4294967225),
         "logics::SegmentStart": (4294967226),
         "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
+          previous: (bits: 0, conflict: 0),
+          current: (bits: 0, conflict: 0),
         ),
         "logics::WireSegment": (),
       },
@@ -159,8 +159,8 @@
         "logics::SegmentEnd": (4294967237),
         "logics::SegmentStart": (4294967228),
         "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
+          previous: (bits: 0, conflict: 0),
+          current: (bits: 0, conflict: 0),
         ),
         "logics::WireSegment": (),
       },
@@ -181,8 +181,8 @@
         "logics::SegmentEnd": (4294967229),
         "logics::SegmentStart": (4294967224),
         "logics::SignalState": (
-          previous_signal: High,
-          signal: High,
+          previous: (bits: 1, conflict: 0),
+          current: (bits: 1, conflict: 0),
         ),
         "logics::WireSegment": (),
       },
@@ -208,8 +208,8 @@
         ]),
         "logics::Position": ((-75.0, -125.0)),
         "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
+          previous: (bits: 0, conflict: 0),
+          current: (bits: 0, conflict: 0),
         ),
         "logics::StartOfSegments": ([
           4294967223,

@@ -26,6 +26,8 @@ pub struct PinModel {
     /// Where the pin is, relative to the center of its device before rotation,
     /// see [`crate::model::devices::layout`].
     pub offset: Vec2,
+    /// The number of bits, 1 for a single wire, more for a bus.
+    pub width: u8,
 }
 
 impl PinModel {
@@ -34,6 +36,7 @@ impl PinModel {
             pin_type: PinType::Input,
             label: label.into(),
             offset,
+            width: 1,
         }
     }
 
@@ -42,6 +45,7 @@ impl PinModel {
             pin_type: PinType::Output,
             label: label.into(),
             offset,
+            width: 1,
         }
     }
 

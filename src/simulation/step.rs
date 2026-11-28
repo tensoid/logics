@@ -3,59 +3,57 @@
 use bevy::prelude::*;
 
 use crate::{
-    model::signal::{PinSignal, Signal, SignalState, TrackedSignal},
+    model::signal::{PinSignal, Signal},
     simulation::netlist::Netlist,
 };
 
 /// Computes the outputs of all chips from their inputs.
-pub fn evaluate_chips(netlist: Res<Netlist>, mut q_signals: Query<&mut SignalState>) {
+///
+/// Inputs are the signals of the nets of the last tick, outputs go to the drive slots,
+/// the nets get them in [`resolve_nets`]. So a signal passes one chip per tick.
+pub fn evaluate_chips(mut netlist: ResMut<Netlist>) {
+    let netlist = &mut *netlist;
     let mut inputs: Vec<PinSignal> = Vec::new();
     let mut outputs: Vec<Signal> = Vec::new();
 
     for chip in netlist.chips.iter() {
         inputs.clear();
-        inputs.extend(chip.inputs.iter().map(|&pin| {
-            q_signals
-                .get(pin)
-                .map(PinSignal::from)
-                .unwrap_or(PinSignal::steady(Signal::Low))
+        inputs.extend(chip.inputs.iter().map(|&slot| PinSignal {
+            previous: netlist.previous[slot],
+            current: netlist.current[slot],
         }));
 
         outputs.clear();
-        outputs.extend(chip.outputs.iter().map(|&pin| {
-            q_signals
-                .get(pin)
-                .map(|state| state.get_signal())
-                .unwrap_or_default()
-        }));
+        outputs.extend(chip.outputs.iter().map(|&slot| netlist.drive_current[slot]));
 
         (chip.logic)(&inputs, &mut outputs);
 
-        for (&pin, &signal) in chip.outputs.iter().zip(outputs.iter()) {
-            if let Ok(mut state) = q_signals.get_mut(pin) {
-                state.set_signal_tracked(signal);
-            }
+        for (&slot, &signal) in chip.outputs.iter().zip(outputs.iter()) {
+            netlist.drive_previous[slot] = netlist.drive_current[slot];
+            netlist.drive_current[slot] = signal;
         }
     }
 }
 
-/// Sets the signal of every net on its input pins and wires.
+/// Sets the signal of every net from the output pins driving it, bit by bit.
 ///
-/// A net without drivers is low, a net whose drivers disagree is in conflict.
-pub fn resolve_nets(netlist: Res<Netlist>, mut q_signals: Query<&mut SignalState>) {
+/// A bit without drivers is low, a bit whose drivers disagree is in conflict.
+pub fn resolve_nets(mut netlist: ResMut<Netlist>) {
+    let netlist = &mut *netlist;
     for net in netlist.nets.iter() {
-        let signal = resolve(
-            net.drivers
-                .iter()
-                .filter_map(|&pin| q_signals.get(pin).ok().map(|state| state.get_signal())),
-        );
-
-        for &entity in net.readers.iter().chain(net.wires.iter()) {
-            if let Ok(mut state) = q_signals.get_mut(entity) {
-                state.set_signal_tracked(signal);
-            }
+        for bit in 0..net.slots.width {
+            let slot = net.slots.first + bit;
+            let signal = resolve(
+                net.drivers
+                    .iter()
+                    .filter(|drive| bit < drive.width)
+                    .map(|drive| netlist.drive_current[drive.first + bit]),
+            );
+            netlist.previous[slot] = netlist.current[slot];
+            netlist.current[slot] = signal;
         }
     }
+    netlist.changed = true;
 }
 
 /// The signal of a net driven by the given signals.
