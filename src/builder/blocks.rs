@@ -272,6 +272,8 @@ pub fn alu_chip(world: &mut World) -> Result<ChipDefinition, BuildError> {
 /// The devices of a CPU built with [`cpu`], to look at its state.
 pub struct Cpu {
     pub ram: DeviceRef,
+    /// Button that starts the program again.
+    pub reset: DeviceRef,
     /// Shows the value of the output register.
     pub out: DeviceRef,
     /// Light that is on when the CPU halted.
@@ -346,11 +348,11 @@ pub fn fibonacci_program() -> Vec<u64> {
 /// counter, EXECUTE does it. The arithmetic is done by the ALU chip ([`alu_chip`] has to be made
 /// first).
 ///
-/// Registers only take a new value when a bus multiplexer in front of them selects it,
-/// otherwise they load their own value again. All of them are clocked together,
-/// except the halt flip-flop, which stops the clock.
+/// It is built from parts like the 74 series chips of a breadboard CPU: registers with enable
+/// (74HC377), a loadable counter as program counter (74HC161) and a decoder with enable
+/// (74HC138). RESET clears the registers and the program counter and starts the program again
+/// (the RAM keeps its contents).
 pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
-    // a two input gate
     // every device that does something gets a name, shown above it on the board
     let gate =
         |b: &mut CircuitBuilder, id: &str, name: &str, x: f32, y: f32, a: PinRef, other: PinRef| {
@@ -366,34 +368,14 @@ pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
         b.connect(a, gate.pin("A"));
         gate.pin("Q")
     };
-    // `low` while `select` is low, `high` while it is high
-    let mux = |b: &mut CircuitBuilder,
-               name: &str,
-               x: f32,
-               y: f32,
-               width: u8,
-               select: PinRef,
-               low: PinRef,
-               high: PinRef| {
-        let mux = b.place("BUS MUX", x, y);
-        b.name(mux, name);
-        b.width(mux, width);
-        b.connect(select, mux.pin("S"));
-        b.connect(low, mux.pin("A"));
-        b.connect(high, mux.pin("B"));
-        mux.pin("Q")
-    };
-    let register = |b: &mut CircuitBuilder, name: &str, x: f32, y: f32, width: u8| {
-        let register = b.place("BUS REG", x, y);
-        b.name(register, name);
-        b.width(register, width);
-        register
-    };
 
-    // clock and halt
+    // clock, reset and halt
     let clock = b.place("CLOCK", -1500.0, 0.0);
-    let halt_ff = b.place("D-FF", -1200.0, -300.0);
+    let reset = b.place("BUTTON", -1500.0, -600.0);
+    let halt_ff = b.place("JK-FF", -1200.0, -300.0);
     b.name(halt_ff, "HALT FF");
+    b.connect(clock.pin("Q"), halt_ff.pin("C"));
+    b.connect(reset.pin("Q"), halt_ff.pin("K"));
     let running = not(b, "RUNNING", -1200.0, -100.0, halt_ff.pin("Q"));
     let clock_gated = gate(
         b,
@@ -404,7 +386,15 @@ pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
         clock.pin("Q"),
         running,
     );
-    b.connect(clock.pin("Q"), halt_ff.pin("C"));
+    // the registers with enable, all clocked and cleared together
+    let register = |b: &mut CircuitBuilder, name: &str, x: f32, y: f32, width: u8| {
+        let register = b.place("BUS REG EN", x, y);
+        b.name(register, name);
+        b.width(register, width);
+        b.connect(clock_gated.clone(), register.pin("C"));
+        b.connect(reset.pin("Q"), register.pin("CLR"));
+        register
+    };
 
     // phase: low is FETCH, high is EXECUTE
     let phase_ff = b.place("T-FF", -1200.0, 300.0);
@@ -413,15 +403,15 @@ pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
     b.connect(high.pin("Q"), phase_ff.pin("T"));
     b.connect(clock_gated.clone(), phase_ff.pin("C"));
     let phase = phase_ff.pin("Q");
+    let fetching = not(b, "FETCH", -900.0, 500.0, phase.clone());
 
-    // program counter
-    let pc = register(b, "PC REG", -500.0, 700.0, 4);
-    let increment = b.place("ADD", -800.0, 900.0);
-    b.width(increment, 4);
-    b.name(increment, "PC+1");
-    b.connect(high.pin("Q"), increment.pin("CIN"));
-    b.connect(pc.pin("Q"), increment.pin("A"));
+    // program counter: counts up while fetching, loads the operand when jumping
+    let pc = b.place("BUS CNT LD", -500.0, 700.0);
+    b.name(pc, "PC CNT");
+    b.width(pc, 4);
     b.connect(clock_gated.clone(), pc.pin("C"));
+    b.connect(reset.pin("Q"), pc.pin("CLR"));
+    b.connect(fetching.clone(), pc.pin("EN"));
 
     // memory, the address is the program counter while fetching, the operand while executing
     let ram = b.place("RAM", 0.0, 300.0);
@@ -430,18 +420,8 @@ pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
 
     // instruction register, loaded while fetching
     let ir = register(b, "IR REG", 400.0, 700.0, 8);
-    b.connect(clock_gated.clone(), ir.pin("C"));
-    let ir_next = mux(
-        b,
-        "IR LOAD",
-        200.0,
-        700.0,
-        8,
-        phase.clone(),
-        ram.pin("Q"),
-        ir.pin("Q"),
-    );
-    b.connect(ir_next, ir.pin("D"));
+    b.connect(fetching, ir.pin("EN"));
+    b.connect(ram.pin("Q"), ir.pin("D"));
     let ir_bits = b.place("SPLIT", 650.0, 700.0);
     b.name(ir_bits, "IR BITS");
     b.connect(ir.pin("Q"), ir_bits.pin("B"));
@@ -460,58 +440,26 @@ pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
             operand_8.pin(k.to_string()),
         ]);
     }
-    let address = mux(
-        b,
-        "ADDR SEL",
-        -250.0,
-        400.0,
-        4,
-        phase.clone(),
-        pc.pin("Q"),
-        operand.pin("B"),
-    );
-    b.connect(address, ram.pin("A"));
+    b.connect(operand.pin("B"), pc.pin("D"));
+    let address = b.place("BUS MUX", -250.0, 400.0);
+    b.name(address, "ADDR SEL");
+    b.width(address, 4);
+    b.connect(phase.clone(), address.pin("S"));
+    b.connect(pc.pin("Q"), address.pin("A"));
+    b.connect(operand.pin("B"), address.pin("B"));
+    b.connect(address.pin("Q"), ram.pin("A"));
 
-    // decoding: bits 4 and 5 pick one of four, bit 6 the group, bit 7 is halt
-    let decoder = b.place("DEC-2", 1000.0, 500.0);
+    // decoding: bits 4 to 6 pick the operation, only while executing; bit 7 is halt
+    let decoder = b.place("DEC-3", 1300.0, 300.0);
     b.name(decoder, "DECODE");
-    b.connect(bit(4), decoder.pin("A0"));
-    b.connect(bit(5), decoder.pin("A1"));
-    let low_group = not(b, "GROUP 0", 1000.0, 200.0, bit(6));
-    // every instruction only acts while executing
-    let executing = |b: &mut CircuitBuilder, name: &str, x: f32, y: f32, signal: PinRef| {
-        gate(b, "AND-2", name, x, y, signal, phase.clone())
-    };
-    const NAMES: [&str; 8] = ["LDA", "ADD", "SUB", "STA", "LDI", "JMP", "JZ", "OUT"];
-    let mut decoded = Vec::new();
-    for (index, group) in [(0, low_group.clone()), (1, bit(6))] {
-        for k in 0..4 {
-            let name = NAMES[index * 4 + k];
-            let y = 900.0 - 200.0 * (index * 4 + k) as f32;
-            let selected = gate(
-                b,
-                "AND-2",
-                &format!("IS {name}"),
-                1300.0,
-                y,
-                decoder.pin(format!("Q{k}")),
-                group.clone(),
-            );
-            decoded.push(executing(b, name, 1550.0, y, selected));
-        }
+    b.connect(phase.clone(), decoder.pin("EN"));
+    for k in 0..3 {
+        b.connect(bit(4 + k), decoder.pin(format!("A{k}")));
     }
-    let [lda, add, sub, sta, ldi, jmp, jz, out] = decoded.try_into().unwrap();
-    let halting = executing(b, "HLT", 1550.0, -800.0, bit(7));
-    let halted_next = gate(
-        b,
-        "OR-2",
-        "HALT SET",
-        -1450.0,
-        -350.0,
-        halt_ff.pin("Q"),
-        halting,
-    );
-    b.connect(halted_next, halt_ff.pin("D"));
+    let [lda, add, sub, sta, ldi, jmp, jz, out] =
+        std::array::from_fn(|k| decoder.pin(format!("Q{k}")));
+    let halting = gate(b, "AND-2", "HLT", 1300.0, -500.0, bit(7), phase.clone());
+    b.connect(halting, halt_ff.pin("J"));
 
     // ALU: LDA passes B (operation 7), ADD is 0, SUB is 1
     let alu = b.place(ALU_CHIP, 2100.0, 400.0);
@@ -533,80 +481,36 @@ pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
     b.connect(operation.pin("B"), alu.pin("OP"));
     b.connect(ram.pin("Q"), alu.pin("B"));
 
-    // accumulator: from the ALU (LDA, ADD, SUB), the operand (LDI), or kept
+    // accumulator: loads from the ALU (LDA, ADD, SUB) or the operand (LDI)
     let accumulator = register(b, "A REG", 2800.0, 500.0, 8);
-    b.connect(clock_gated.clone(), accumulator.pin("C"));
     b.connect(accumulator.pin("Q"), alu.pin("A"));
     let from_alu = gate(b, "OR-2", "LDA/ADD", 2200.0, 900.0, lda, add);
     let from_alu = gate(b, "OR-2", "FROM ALU", 2400.0, 950.0, from_alu, sub);
-    let kept_or_operand = mux(
-        b,
-        "LDI SEL",
-        2400.0,
-        1250.0,
-        8,
-        ldi,
-        accumulator.pin("Q"),
-        operand_8.pin("B"),
-    );
-    let accumulator_next = mux(
-        b,
-        "A SEL",
-        2600.0,
-        700.0,
-        8,
-        from_alu,
-        kept_or_operand,
-        alu.pin("Y"),
-    );
-    b.connect(accumulator_next, accumulator.pin("D"));
+    let loading = gate(b, "OR-2", "A LOAD", 2600.0, 1000.0, from_alu, ldi.clone());
+    b.connect(loading, accumulator.pin("EN"));
+    let accumulator_next = b.place("BUS MUX", 2600.0, 700.0);
+    b.name(accumulator_next, "A SEL");
+    b.connect(ldi, accumulator_next.pin("S"));
+    b.connect(alu.pin("Y"), accumulator_next.pin("A"));
+    b.connect(operand_8.pin("B"), accumulator_next.pin("B"));
+    b.connect(accumulator_next.pin("Q"), accumulator.pin("D"));
 
     // store
     b.connect(accumulator.pin("Q"), ram.pin("D"));
     b.connect(sta, ram.pin("WE"));
 
-    // jumps: the program counter counts up while fetching, jumps while executing
+    // jumps: the program counter loads the operand
     let zero = b.place("CMP", 2800.0, 100.0);
     b.name(zero, "A = 0");
     b.connect(accumulator.pin("Q"), zero.pin("A"));
     let jump_if_zero = gate(b, "AND-2", "JZ TAKEN", 2600.0, -200.0, jz, zero.pin("EQ"));
     let jumping = gate(b, "OR-2", "JUMP", 2600.0, -400.0, jmp, jump_if_zero);
-    let kept_or_jumped = mux(
-        b,
-        "JUMP SEL",
-        -700.0,
-        1250.0,
-        4,
-        jumping,
-        pc.pin("Q"),
-        operand.pin("B"),
-    );
-    let pc_next = mux(
-        b,
-        "PC SEL",
-        -500.0,
-        1000.0,
-        4,
-        phase.clone(),
-        increment.pin("S"),
-        kept_or_jumped,
-    );
-    b.connect(pc_next, pc.pin("D"));
+    b.connect(jumping, pc.pin("LD"));
 
     // output register
     let out_register = register(b, "OUT REG", 3200.0, 900.0, 8);
-    b.connect(clock_gated.clone(), out_register.pin("C"));
-    let out_next = mux(
-        b,
-        "OUT LOAD",
-        3000.0,
-        1100.0,
-        8,
-        out,
-        out_register.pin("Q"),
-        accumulator.pin("Q"),
-    );
-    b.connect(out_next, out_register.pin("D"));
+    b.connect(out, out_register.pin("EN"));
+    b.connect(accumulator.pin("Q"), out_register.pin("D"));
 
     // what to look at
     let out_display = b.place("BUS OUT", 3500.0, 900.0);
@@ -624,6 +528,7 @@ pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
     b.connect(halt_ff.pin("Q"), halted_light.pin("Q"));
     for (device, name) in [
         (clock, "CLOCK"),
+        (reset, "RESET"),
         (out_display, "OUT"),
         (pc_display, "PC"),
         (accumulator_display, "A"),
@@ -637,6 +542,7 @@ pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
 
     Cpu {
         ram,
+        reset,
         out: out_display,
         halted: halted_light,
         pc: pc_display,

@@ -115,3 +115,24 @@ fn it_computes_fibonacci_numbers() {
     assert_eq!(outputs[..10], [0, 1, 2, 3, 5, 8, 13, 21, 34, 55]);
     assert!(!halted(&mut circuit, &built, &cpu));
 }
+
+#[test]
+fn reset_starts_the_program_again() {
+    // output 7, halt
+    let (mut circuit, built, cpu) = build(&program(&[ldi(7), OUT, HLT], &[]));
+    circuit.tick(TICKS_PER_INSTRUCTION * 4);
+    assert!(halted(&mut circuit, &built, &cpu));
+    assert_eq!(value(&mut circuit, built.device(cpu.out)), 7);
+
+    let reset = built.device(cpu.reset);
+    circuit.set_switch(reset, Signal::High);
+    circuit.tick(TICKS_PER_INSTRUCTION);
+    assert!(!halted(&mut circuit, &built, &cpu));
+    assert_eq!(value(&mut circuit, built.device(cpu.out)), 0, "cleared");
+    assert_eq!(value(&mut circuit, built.device(cpu.pc)), 0);
+
+    circuit.set_switch(reset, Signal::Low);
+    circuit.tick(TICKS_PER_INSTRUCTION * 4);
+    assert!(halted(&mut circuit, &built, &cpu));
+    assert_eq!(value(&mut circuit, built.device(cpu.out)), 7, "ran again");
+}

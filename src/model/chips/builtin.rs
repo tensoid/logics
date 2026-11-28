@@ -224,6 +224,33 @@ pub static DEC_2: ChipDef = ChipDef {
     },
 };
 
+/// Decoder with enable, like the 74HC138: while `EN` is high, of the outputs `Q0` to `Q7`
+/// the one numbered by `A0` to `A2` is high. While `EN` is low all of them are low.
+pub static DEC_3: ChipDef = ChipDef {
+    id: "DEC-3",
+    category: DeviceCategory::Plexers,
+    show_pin_labels: true,
+    symbol: "D3",
+    inputs: &["EN", "A0", "A1", "A2"],
+    outputs: &["Q0", "Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7"],
+    bus_pins: &[],
+    default_width: 1,
+    logic: |i, o| {
+        let selected = match i[0].current {
+            Low => return o.fill(Low),
+            Conflict => return o.fill(Conflict),
+            High => value(&i[1..]),
+        };
+        for (index, output) in o.iter_mut().enumerate() {
+            *output = match selected {
+                Some(selected) if selected == index => High,
+                Some(_) => Low,
+                None => Conflict,
+            };
+        }
+    },
+};
+
 /// 4 bit register: stores `D0` to `D3` on the rising edge of the clock `C`.
 pub static REG_4: ChipDef = ChipDef {
     id: "REG-4",
@@ -306,6 +333,75 @@ pub static BUS_CNT: ChipDef = ChipDef {
             (Low, true) => value_of(o).map_or(0, |count| count.wrapping_add(1)),
         };
         write_value(o, count);
+    },
+};
+
+/// Bus register with enable and clear, like the 74HC377: stores the bus `D` on the rising edge
+/// of the clock `C` while `EN` is high, otherwise keeps its value. While `CLR` is high it is 0.
+pub static BUS_REG_EN: ChipDef = ChipDef {
+    id: "BUS REG EN",
+    category: DeviceCategory::FlipFlops,
+    show_pin_labels: true,
+    symbol: "RE",
+    inputs: &["CLR", "EN", "C", "D"],
+    outputs: &["Q"],
+    bus_pins: &["D", "Q"],
+    default_width: 8,
+    logic: |i, o| {
+        let [clear, enable, clock] = [i[0], i[1], i[2]];
+        match (clear.current, enable.current, clock.rising_edge()) {
+            (High, ..) => o.fill(Low),
+            (Conflict, ..) => o.fill(Conflict),
+            (Low, _, false) | (Low, Low, true) => {}
+            (Low, Conflict, true) => o.fill(Conflict),
+            (Low, High, true) => {
+                for (output, input) in o.iter_mut().zip(&i[3..]) {
+                    *output = input.current;
+                }
+            }
+        }
+    },
+};
+
+/// Loadable bus counter, like the 74HC161: on the rising edge of the clock `C` it loads the
+/// bus `D` while `LD` is high, otherwise it counts up while `EN` is high (wrapping around at its
+/// width). While `CLR` is high it is 0. The carry `CO` is high while it counts and is at its
+/// highest value, to chain counters.
+pub static BUS_CNT_LD: ChipDef = ChipDef {
+    id: "BUS CNT LD",
+    category: DeviceCategory::FlipFlops,
+    show_pin_labels: true,
+    symbol: "CL",
+    inputs: &["CLR", "LD", "EN", "C", "D"],
+    outputs: &["CO", "Q"],
+    bus_pins: &["D", "Q"],
+    default_width: 8,
+    logic: |i, o| {
+        let [clear, load, enable, clock] = [i[0], i[1], i[2], i[3]];
+        let width = o.len() - 1;
+        let mask = (1usize << width) - 1;
+        let (carry, count) = o.split_at_mut(1);
+        match (clear.current, load.current, enable.current) {
+            (High, ..) => write_value(count, 0),
+            (Conflict, ..) | (Low, Conflict, _) => count.fill(Conflict),
+            (Low, High, _) if clock.rising_edge() => {
+                for (output, input) in count.iter_mut().zip(&i[4..]) {
+                    *output = input.current;
+                }
+            }
+            (Low, Low, Conflict) if clock.rising_edge() => count.fill(Conflict),
+            (Low, Low, High) if clock.rising_edge() => {
+                // a counter in conflict starts over
+                let next = value_of(count).map_or(0, |value| (value + 1) & mask);
+                write_value(count, next);
+            }
+            _ => {}
+        }
+        carry[0] = match (enable.current, value_of(count)) {
+            (Conflict, _) | (_, None) => Conflict,
+            (High, Some(value)) if value == mask => High,
+            _ => Low,
+        };
     },
 };
 
@@ -444,8 +540,29 @@ mod tests {
     }
 
     const BUILTIN_CHIPS: &[&ChipDef] = &[
-        &AND_2, &NAND_2, &OR_2, &XOR_2, &NOT, &JK_FF, &D_FF, &T_FF, &HIGH, &LOW, &MUX_2, &MUX_4,
-        &DEC_2, &REG_4, &CNT_4, &BUS_REG, &BUS_CNT, &BUS_MUX, &ADD, &CMP,
+        &AND_2,
+        &NAND_2,
+        &OR_2,
+        &XOR_2,
+        &NOT,
+        &JK_FF,
+        &D_FF,
+        &T_FF,
+        &HIGH,
+        &LOW,
+        &MUX_2,
+        &MUX_4,
+        &DEC_2,
+        &DEC_3,
+        &REG_4,
+        &CNT_4,
+        &BUS_REG,
+        &BUS_REG_EN,
+        &BUS_CNT,
+        &BUS_CNT_LD,
+        &BUS_MUX,
+        &ADD,
+        &CMP,
     ];
 
     /// Runs the logic of a chip.
@@ -554,6 +671,65 @@ mod tests {
         // BUS REG with 4 bits: inputs C, D
         let inputs: Vec<PinSignal> = [RISING].into_iter().chain(bits(9, 4)).collect();
         assert_eq!(number(&eval_all(&BUS_REG, &inputs, &[Low; 4])), 9);
+    }
+
+    #[test]
+    fn decoder_with_enable() {
+        // DEC-3: inputs EN, A0, A1, A2; 6 selects Q6
+        let six = [s(High), s(Low), s(High), s(High)];
+        let outputs = eval_all(&DEC_3, &six, &[Low; 8]);
+        assert_eq!(outputs.iter().position(|&q| q == High), Some(6));
+        assert_eq!(outputs.iter().filter(|&&q| q == High).count(), 1);
+        let disabled = [s(Low), s(Low), s(High), s(High)];
+        assert_eq!(eval_all(&DEC_3, &disabled, &[High; 8]), [Low; 8]);
+    }
+
+    #[test]
+    fn register_with_enable() {
+        // BUS REG EN with 4 bits: inputs CLR, EN, C, D
+        let register = |clear, enable, clock, stored| {
+            let inputs: Vec<PinSignal> = [s(clear), s(enable), clock]
+                .into_iter()
+                .chain(bits(9, 4))
+                .collect();
+            let stored: Vec<Signal> = bits(stored, 4).iter().map(|b| b.current).collect();
+            number(&eval_all(&BUS_REG_EN, &inputs, &stored))
+        };
+        assert_eq!(register(Low, High, RISING, 3), 9, "loads");
+        assert_eq!(register(Low, Low, RISING, 3), 3, "keeps while disabled");
+        assert_eq!(
+            register(Low, High, s(High), 3),
+            3,
+            "only on the rising edge"
+        );
+        assert_eq!(register(High, High, RISING, 3), 0, "clears");
+    }
+
+    #[test]
+    fn loadable_counter() {
+        // BUS CNT LD with 4 bits: inputs CLR, LD, EN, C, D, outputs CO, Q
+        let counter = |clear, load, enable, stored| {
+            let inputs: Vec<PinSignal> = [s(clear), s(load), s(enable), RISING]
+                .into_iter()
+                .chain(bits(9, 4))
+                .collect();
+            let outputs: Vec<Signal> = [Low]
+                .into_iter()
+                .chain(bits(stored, 4).iter().map(|b| b.current))
+                .collect();
+            let outputs = eval_all(&BUS_CNT_LD, &inputs, &outputs);
+            (number(&outputs[1..]), outputs[0] == High)
+        };
+        assert_eq!(counter(Low, Low, High, 3), (4, false), "counts");
+        assert_eq!(
+            counter(Low, Low, Low, 3),
+            (3, false),
+            "keeps while disabled"
+        );
+        assert_eq!(counter(Low, High, High, 3), (9, false), "loading wins");
+        assert_eq!(counter(Low, Low, High, 14), (15, true), "carry at 15");
+        assert_eq!(counter(Low, Low, High, 15), (0, false), "wraps around");
+        assert_eq!(counter(High, High, High, 7), (0, false), "clears");
     }
 
     #[test]
