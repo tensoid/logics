@@ -43,6 +43,8 @@ pub struct DeviceInfo {
     pub inputs: usize,
     pub outputs: usize,
     pub symbol: DeviceSymbol,
+    /// Size of the device body before rotation, see [`crate::model::devices::layout`].
+    pub size: Vec2,
 }
 
 /// A device with its own model and view, e.g. a clock or a binary switch.

@@ -4,10 +4,13 @@
 //! [`model`] → [`simulation`] → [`view`] → [`interaction`] → [`ui`] / [`io`] / [`input`] / [`debug`]
 //! → [`history`].
 //!
+//! [`builder`] builds circuits from code on top of the model, e.g. for tests and generated circuits.
+//!
 //! The binary (`main.rs`) only assembles the plugins, the integration tests in `tests/`
 //! use the model, simulation and io layers headless.
 
 pub mod assets;
+pub mod builder;
 pub mod camera;
 pub mod debug;
 pub mod history;

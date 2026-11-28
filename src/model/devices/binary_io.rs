@@ -35,6 +35,7 @@ impl Device for BinarySwitch {
             inputs: 0,
             outputs: 1,
             symbol: DeviceSymbol::Power,
+            size: SWITCH_SIZE,
         }
     }
 }
@@ -61,6 +62,7 @@ impl Device for BinaryDisplay {
             inputs: 1,
             outputs: 0,
             symbol: DeviceSymbol::Text("0"),
+            size: DISPLAY_SIZE,
         }
     }
 }

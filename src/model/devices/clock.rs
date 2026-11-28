@@ -37,6 +37,7 @@ impl Device for Clock {
             inputs: 0,
             outputs: 1,
             symbol: DeviceSymbol::Text("C"),
+            size: CLOCK_SIZE,
         }
     }
 }

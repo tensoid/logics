@@ -52,6 +52,7 @@ impl ChipDef {
             inputs: self.inputs.len(),
             outputs: self.outputs.len(),
             symbol: DeviceSymbol::Text(self.symbol),
+            size: chip_size(self.inputs.len(), self.outputs.len()),
         }
     }
 

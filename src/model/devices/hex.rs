@@ -59,6 +59,7 @@ impl Device for HexInput {
             inputs: 0,
             outputs: 4,
             symbol: DeviceSymbol::Text("#"),
+            size: HEX_SIZE,
         }
     }
 }
@@ -79,6 +80,7 @@ impl Device for HexDisplay {
             inputs: 4,
             outputs: 0,
             symbol: DeviceSymbol::Text("F"),
+            size: HEX_SIZE,
         }
     }
 }
