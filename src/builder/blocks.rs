@@ -282,93 +282,111 @@ pub struct Cpu {
     pub accumulator: DeviceRef,
 }
 
-/// The instructions of the [`cpu`]: the high 4 bits of a byte are the operation,
-/// the low 4 bits an address `a` or a number `n`.
+/// The instructions of the [`cpu`], as bytes. The high 4 bits of the first byte are the
+/// operation. Most instructions have a second byte, an address `a` or a number `n`.
+/// Write a program by joining them: `[ldi(5), add(0x20), out(), hlt()].concat()`.
 pub mod instructions {
     /// A ← RAM[a] (operation 0)
-    pub fn lda(a: u64) -> u64 {
-        a
+    pub fn lda(a: u64) -> Vec<u64> {
+        vec![0x00, a]
     }
     /// A ← A + RAM[a]
-    pub fn add(a: u64) -> u64 {
-        0x10 | a
+    pub fn add(a: u64) -> Vec<u64> {
+        vec![0x10, a]
     }
     /// A ← A - RAM[a]
-    pub fn sub(a: u64) -> u64 {
-        0x20 | a
+    pub fn sub(a: u64) -> Vec<u64> {
+        vec![0x20, a]
     }
     /// RAM[a] ← A
-    pub fn sta(a: u64) -> u64 {
-        0x30 | a
+    pub fn sta(a: u64) -> Vec<u64> {
+        vec![0x30, a]
     }
     /// A ← n
-    pub fn ldi(n: u64) -> u64 {
-        0x40 | n
+    pub fn ldi(n: u64) -> Vec<u64> {
+        vec![0x40, n]
     }
     /// PC ← a
-    pub fn jmp(a: u64) -> u64 {
-        0x50 | a
+    pub fn jmp(a: u64) -> Vec<u64> {
+        vec![0x50, a]
     }
     /// PC ← a, if A is 0
-    pub fn jz(a: u64) -> u64 {
-        0x60 | a
+    pub fn jz(a: u64) -> Vec<u64> {
+        vec![0x60, a]
     }
     /// OUT ← A
-    pub const OUT: u64 = 0x70;
+    pub fn out() -> Vec<u64> {
+        vec![0x70]
+    }
     /// A ← A AND RAM[a]
-    pub fn and(a: u64) -> u64 {
-        0x80 | a
+    pub fn and(a: u64) -> Vec<u64> {
+        vec![0x80, a]
     }
     /// A ← A OR RAM[a]
-    pub fn or(a: u64) -> u64 {
-        0x90 | a
+    pub fn or(a: u64) -> Vec<u64> {
+        vec![0x90, a]
     }
     /// A ← A XOR RAM[a]
-    pub fn xor(a: u64) -> u64 {
-        0xA0 | a
+    pub fn xor(a: u64) -> Vec<u64> {
+        vec![0xA0, a]
     }
     /// A ← NOT A
-    pub const NOT: u64 = 0xB0;
+    pub fn not() -> Vec<u64> {
+        vec![0xB0]
+    }
     /// Stops the CPU.
-    pub const HLT: u64 = 0xF0;
+    pub fn hlt() -> Vec<u64> {
+        vec![0xF0]
+    }
 }
 
 /// The control lines of the [`cpu`], the bits of a microcode word.
 pub mod control {
     /// The program counter counts up.
     pub const PC_COUNT: u64 = 1 << 0;
-    /// The program counter loads the operand (a jump).
+    /// The program counter loads the operand register (a jump).
     pub const PC_LOAD: u64 = 1 << 1;
     /// The instruction register loads the RAM output.
     pub const IR_LOAD: u64 = 1 << 2;
-    /// The RAM address is the operand, otherwise the program counter.
-    pub const ADDRESS_OPERAND: u64 = 1 << 3;
+    /// The operand register loads the RAM output.
+    pub const OPERAND_LOAD: u64 = 1 << 3;
+    /// The RAM address is the operand register, otherwise the program counter.
+    pub const ADDRESS_OPERAND: u64 = 1 << 4;
     /// The accumulator loads.
-    pub const A_LOAD: u64 = 1 << 4;
-    /// The accumulator loads the operand, otherwise the ALU output.
-    pub const A_OPERAND: u64 = 1 << 5;
-    /// The bits 6 to 8 are the ALU operation, see [`alu`].
+    pub const A_LOAD: u64 = 1 << 5;
+    /// The accumulator loads the operand register, otherwise the ALU output.
+    pub const A_OPERAND: u64 = 1 << 6;
+    /// The bits 7 to 9 are the ALU operation.
     pub const fn alu(operation: u64) -> u64 {
-        operation << 6
+        operation << 7
     }
     /// The RAM stores the accumulator.
-    pub const RAM_WRITE: u64 = 1 << 9;
+    pub const RAM_WRITE: u64 = 1 << 10;
     /// The output register loads the accumulator.
-    pub const OUT_LOAD: u64 = 1 << 10;
+    pub const OUT_LOAD: u64 = 1 << 11;
     /// Stops the clock.
-    pub const HALT: u64 = 1 << 11;
+    pub const HALT: u64 = 1 << 12;
+    /// The instruction is done, the next step is 0 (fetch).
+    pub const STEP_RESET: u64 = 1 << 13;
     /// The number of control lines.
-    pub const WIDTH: u8 = 12;
+    pub const WIDTH: u8 = 14;
 
-    /// The bits of a microcode address: the operation (bits 0 to 3), the phase
-    /// (bit 4, high while executing) and whether the accumulator is 0 (bit 5).
-    pub const ADDRESS_WIDTH: u8 = 6;
-    pub const EXECUTE: usize = 1 << 4;
-    pub const ZERO: usize = 1 << 5;
+    /// The bits of a microcode address: the operation (bits 0 to 3), the step
+    /// (bits 4 and 5) and whether the accumulator is 0 (bit 6).
+    pub const ADDRESS_WIDTH: u8 = 7;
+    pub const STEP_SHIFT: usize = 4;
+    pub const ZERO: usize = 1 << 6;
 }
 
-/// The microcode of the [`cpu`]: the control word for every operation, phase and zero flag,
-/// see [`control`]. Operations 12 to 14 do nothing.
+/// The microcode of the [`cpu`]: the control word for every operation, step and zero flag,
+/// see [`control`]. Every instruction takes 2 or 3 steps:
+///
+/// 0. fetch: IR ← RAM[PC], PC ← PC + 1
+/// 1. instructions with an operand: OPERAND ← RAM[PC], PC ← PC + 1;
+///    the others are done here
+/// 2. instructions with an operand are done here
+///
+/// The last step of an instruction resets the step counter. Operations 12 to 14 do nothing.
 pub fn microcode() -> Vec<u64> {
     use control::*;
     // the ALU operations, see ALU_OPERATIONS
@@ -376,68 +394,74 @@ pub fn microcode() -> Vec<u64> {
     let alu_to_a = |operation| A_LOAD | ADDRESS_OPERAND | alu(operation);
     (0..1 << ADDRESS_WIDTH)
         .map(|address: usize| {
-            if address & EXECUTE == 0 {
-                // fetch: IR ← RAM[PC], PC ← PC + 1
-                return IR_LOAD | PC_COUNT;
-            }
-            let zero = address & ZERO != 0;
-            match address & 0xF {
-                0x0 => alu_to_a(pass_b),
-                0x1 => alu_to_a(add),
-                0x2 => alu_to_a(sub),
-                0x3 => RAM_WRITE | ADDRESS_OPERAND,
-                0x4 => A_LOAD | A_OPERAND,
-                0x5 => PC_LOAD,
-                0x6 if zero => PC_LOAD,
-                0x7 => OUT_LOAD,
-                0x8 => alu_to_a(and),
-                0x9 => alu_to_a(or),
-                0xA => alu_to_a(xor),
-                // NOT A does not read the RAM
-                0xB => A_LOAD | alu(not),
-                0xF => HALT,
-                _ => 0,
+            let (operation, step, zero) = (
+                address & 0xF,
+                address >> STEP_SHIFT & 3,
+                address & ZERO != 0,
+            );
+            // what the instruction does, and whether it has an operand
+            let (has_operand, done) = match operation {
+                0x0 => (true, alu_to_a(pass_b)),
+                0x1 => (true, alu_to_a(add)),
+                0x2 => (true, alu_to_a(sub)),
+                0x3 => (true, RAM_WRITE | ADDRESS_OPERAND),
+                0x4 => (true, A_LOAD | A_OPERAND),
+                0x5 => (true, PC_LOAD),
+                0x6 => (true, if zero { PC_LOAD } else { 0 }),
+                0x7 => (false, OUT_LOAD),
+                0x8 => (true, alu_to_a(and)),
+                0x9 => (true, alu_to_a(or)),
+                0xA => (true, alu_to_a(xor)),
+                0xB => (false, A_LOAD | alu(not)),
+                0xF => (false, HALT),
+                _ => (false, 0),
+            };
+            match (step, has_operand) {
+                (0, _) => IR_LOAD | PC_COUNT,
+                (1, true) => OPERAND_LOAD | PC_COUNT,
+                (1, false) | (2, true) => done | STEP_RESET,
+                _ => STEP_RESET,
             }
         })
         .collect()
 }
 
 /// A program that computes the Fibonacci numbers and outputs them, forever
-/// (they wrap around at 256). It uses the addresses 13 to 15 as variables.
+/// (they wrap around at 256). It uses the addresses 0x20 to 0x22 as variables.
 pub fn fibonacci_program() -> Vec<u64> {
     use instructions::*;
-    let (x, y, t) = (13, 14, 15);
-    vec![
-        ldi(0),
-        sta(x),
-        ldi(1),
-        sta(y),
-        // loop: output x, then (x, y) = (y, x + y)
+    let (x, y, t) = (0x20, 0x21, 0x22);
+    let start = [ldi(0), sta(x), ldi(1), sta(y)].concat();
+    let repeat = start.len() as u64;
+    [
+        start,
+        // repeat: output x, then (x, y) = (y, x + y)
         lda(x),
-        OUT,
+        out(),
         add(y),
         sta(t),
         lda(y),
         sta(x),
         lda(t),
         sta(y),
-        jmp(4),
+        jmp(repeat),
     ]
+    .concat()
 }
 
 /// A simple 8 bit CPU with a von Neumann architecture: program and data are in one RAM of
-/// 16 bytes, loaded with `program`. An instruction is one byte (see [`instructions`]) and takes
-/// two clock cycles: FETCH loads it into the instruction register and counts up the program
-/// counter, EXECUTE does it. The arithmetic is done by the ALU chip ([`alu_chip`] has to be made
-/// first).
+/// 256 bytes, loaded with `program`. An instruction is one or two bytes (see [`instructions`])
+/// and takes two or three clock cycles, counted by a step counter: fetching the instruction,
+/// fetching its operand into the operand register, doing it. The arithmetic is done by the ALU
+/// chip ([`alu_chip`] has to be made first).
 ///
 /// It is built from parts like the 74 series chips of a breadboard CPU: registers with enable
-/// (74HC377) and a loadable counter as program counter (74HC161). The control unit is a
-/// microcode ROM: its address is the operation, the phase and whether the accumulator is 0,
-/// its word the control lines (see [`control`] and [`microcode`]). New instructions only need
-/// new words in the ROM.
+/// (74HC377) and loadable counters (74HC161) as program counter and step counter. The control
+/// unit is a microcode ROM: its address is the operation, the step and whether the accumulator
+/// is 0, its word the control lines (see [`control`] and [`microcode`]). New instructions only
+/// need new words in the ROM.
 ///
-/// RESET clears the registers and the program counter and starts the program again
+/// RESET clears the registers and the counters and starts the program again
 /// (the RAM keeps its contents).
 pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
     cpu_with_microcode(b, program, &microcode())
@@ -487,16 +511,23 @@ pub fn cpu_with_microcode(b: &mut CircuitBuilder, program: &[u64], microcode: &[
         b.connect(reset.pin("Q"), register.pin("CLR"));
         register
     };
-
-    // phase: low is FETCH, high is EXECUTE
-    let phase_ff = b.place("T-FF", -1200.0, 300.0);
-    b.name(phase_ff, "PHASE");
     let high = b.place("HIGH", -1500.0, 350.0);
-    b.connect(high.pin("Q"), phase_ff.pin("T"));
-    b.connect(clock_gated.clone(), phase_ff.pin("C"));
-    let phase = phase_ff.pin("Q");
+
+    // step counter: counts every cycle, the microcode sets it back to 0 (loading the
+    // unconnected D) when an instruction is done
+    let step = b.place("BUS CNT LD", -1100.0, 300.0);
+    b.name(step, "STEP CNT");
+    b.width(step, 2);
+    b.connect(clock_gated.clone(), step.pin("C"));
+    b.connect(reset.pin("Q"), step.pin("CLR"));
+    b.connect(high.pin("Q"), step.pin("EN"));
+    let step_bits = b.place("SPLIT", -800.0, 300.0);
+    b.name(step_bits, "STEP BITS");
+    b.width(step_bits, 2);
+    b.connect(step.pin("Q"), step_bits.pin("B"));
+
     // control unit: the microcode ROM, its address is the operation (bits 4 to 7 of the
-    // instruction), the phase and whether the accumulator is 0, its word the control lines
+    // instruction), the step and whether the accumulator is 0, its word the control lines
     let rom = b.place("ROM", 1300.0, 300.0);
     b.name(rom, "MICROCODE");
     b.address_width(rom, control::ADDRESS_WIDTH);
@@ -512,11 +543,17 @@ pub fn cpu_with_microcode(b: &mut CircuitBuilder, program: &[u64], microcode: &[
     b.connect(rom.pin("Q"), lines.pin("B"));
     let line = |mask: u64| lines.pin(mask.trailing_zeros().to_string());
     b.connect(line(control::HALT), halt_ff.pin("J"));
+    b.connect(line(control::STEP_RESET), step.pin("LD"));
+    for k in 0..2 {
+        b.connect(
+            step_bits.pin(k.to_string()),
+            rom_address.pin((control::STEP_SHIFT + k).to_string()),
+        );
+    }
 
     // program counter: counts up or loads the operand (a jump)
     let pc = b.place("BUS CNT LD", -500.0, 700.0);
     b.name(pc, "PC CNT");
-    b.width(pc, 4);
     b.connect(clock_gated.clone(), pc.pin("C"));
     b.connect(reset.pin("Q"), pc.pin("CLR"));
     b.connect(line(control::PC_COUNT), pc.pin("EN"));
@@ -524,43 +561,35 @@ pub fn cpu_with_microcode(b: &mut CircuitBuilder, program: &[u64], microcode: &[
 
     // memory, the address is the program counter or the operand
     let ram = b.place("RAM", 0.0, 300.0);
+    b.address_width(ram, 8);
     b.contents(ram, program.iter().copied());
     b.connect(clock_gated.clone(), ram.pin("C"));
     b.connect(line(control::RAM_WRITE), ram.pin("WE"));
 
-    // instruction register
+    // instruction register, its high 4 bits are the operation
     let ir = register(b, "IR REG", 400.0, 700.0, 8);
     b.connect(line(control::IR_LOAD), ir.pin("EN"));
     b.connect(ram.pin("Q"), ir.pin("D"));
     let ir_bits = b.place("SPLIT", 650.0, 700.0);
     b.name(ir_bits, "IR BITS");
     b.connect(ir.pin("Q"), ir_bits.pin("B"));
-    let bit = |bit: usize| ir_bits.pin(bit.to_string());
     for k in 0..4 {
-        b.connect(bit(4 + k), rom_address.pin(k.to_string()));
+        b.connect(
+            ir_bits.pin((4 + k).to_string()),
+            rom_address.pin(k.to_string()),
+        );
     }
-    b.connect(phase.clone(), rom_address.pin("4"));
 
-    // the operand: the low 4 bits, as address and as 8 bit number
-    let operand = b.place_rotated("SPLIT", 900.0, 1050.0, 2);
-    b.width(operand, 4);
-    b.name(operand, "OPERAND");
-    let operand_8 = b.place_rotated("SPLIT", 900.0, 1450.0, 2);
-    b.name(operand_8, "OPERAND 8");
-    for k in 0..4 {
-        b.connect_all([
-            bit(k),
-            operand.pin(k.to_string()),
-            operand_8.pin(k.to_string()),
-        ]);
-    }
-    b.connect(operand.pin("B"), pc.pin("D"));
+    // operand register: the second byte of an instruction, an address or a number
+    let operand = register(b, "OPR REG", 400.0, 1100.0, 8);
+    b.connect(line(control::OPERAND_LOAD), operand.pin("EN"));
+    b.connect(ram.pin("Q"), operand.pin("D"));
+    b.connect(operand.pin("Q"), pc.pin("D"));
     let address = b.place("BUS MUX", -250.0, 400.0);
     b.name(address, "ADDR SEL");
-    b.width(address, 4);
     b.connect(line(control::ADDRESS_OPERAND), address.pin("S"));
     b.connect(pc.pin("Q"), address.pin("A"));
-    b.connect(operand.pin("B"), address.pin("B"));
+    b.connect(operand.pin("Q"), address.pin("B"));
     b.connect(address.pin("Q"), ram.pin("A"));
 
     // ALU, the operation comes from the microcode
@@ -583,7 +612,7 @@ pub fn cpu_with_microcode(b: &mut CircuitBuilder, program: &[u64], microcode: &[
     b.name(accumulator_next, "A SEL");
     b.connect(line(control::A_OPERAND), accumulator_next.pin("S"));
     b.connect(alu.pin("Y"), accumulator_next.pin("A"));
-    b.connect(operand_8.pin("B"), accumulator_next.pin("B"));
+    b.connect(operand.pin("Q"), accumulator_next.pin("B"));
     b.connect(accumulator_next.pin("Q"), accumulator.pin("D"));
     b.connect(accumulator.pin("Q"), ram.pin("D"));
 
@@ -591,7 +620,7 @@ pub fn cpu_with_microcode(b: &mut CircuitBuilder, program: &[u64], microcode: &[
     let zero = b.place("CMP", 2800.0, 100.0);
     b.name(zero, "A = 0");
     b.connect(accumulator.pin("Q"), zero.pin("A"));
-    b.connect(zero.pin("EQ"), rom_address.pin("5"));
+    b.connect(zero.pin("EQ"), rom_address.pin("6"));
 
     // output register
     let out_register = register(b, "OUT REG", 3200.0, 900.0, 8);
@@ -602,14 +631,16 @@ pub fn cpu_with_microcode(b: &mut CircuitBuilder, program: &[u64], microcode: &[
     let out_display = b.place("BUS OUT", 3500.0, 900.0);
     b.connect(out_register.pin("Q"), out_display.pin("Q"));
     let pc_display = b.place("BUS OUT", -200.0, 900.0);
-    b.width(pc_display, 4);
     b.connect(pc.pin("Q"), pc_display.pin("Q"));
     let accumulator_display = b.place("BUS OUT", 3200.0, 500.0);
     b.connect(accumulator.pin("Q"), accumulator_display.pin("Q"));
-    let ir_display = b.place("BUS OUT", 600.0, 1000.0);
+    let ir_display = b.place("BUS OUT", 650.0, 1000.0);
     b.connect(ir.pin("Q"), ir_display.pin("Q"));
-    let phase_light = b.place("LED", -900.0, 300.0);
-    b.connect(phase, phase_light.pin("Q"));
+    let operand_display = b.place("BUS OUT", 650.0, 1300.0);
+    b.connect(operand.pin("Q"), operand_display.pin("Q"));
+    let step_display = b.place("BUS OUT", -800.0, 550.0);
+    b.width(step_display, 2);
+    b.connect(step.pin("Q"), step_display.pin("Q"));
     let halted_light = b.place("LED", -900.0, -300.0);
     b.connect(halt_ff.pin("Q"), halted_light.pin("Q"));
     for (device, name) in [
@@ -619,7 +650,8 @@ pub fn cpu_with_microcode(b: &mut CircuitBuilder, program: &[u64], microcode: &[
         (pc_display, "PC"),
         (accumulator_display, "A"),
         (ir_display, "IR"),
-        (phase_light, "EXECUTE"),
+        (operand_display, "OPERAND"),
+        (step_display, "STEP"),
         (halted_light, "HALTED"),
         (ram, "RAM"),
     ] {

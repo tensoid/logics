@@ -6,14 +6,17 @@ use bevy::prelude::*;
 use common::TestCircuit;
 use logics::{
     builder::{
-        blocks::{alu_chip, cpu, fibonacci_program, instructions::*, Cpu},
+        blocks::{alu_chip, cpu, fibonacci_program, instructions, instructions::*, Cpu},
         BuiltCircuit, CircuitBuilder,
     },
     model::signal::{Signal, SignalState},
 };
 
-/// One instruction takes two clock cycles of 24 ticks.
-const TICKS_PER_INSTRUCTION: usize = 48;
+/// One step of an instruction is one clock cycle of 24 ticks.
+const TICKS_PER_STEP: usize = 24;
+
+/// Where the tests keep their data, after the code.
+const DATA: u64 = 0x40;
 
 fn build(program: &[u64]) -> (TestCircuit, BuiltCircuit, Cpu) {
     let mut circuit = TestCircuit::new();
@@ -41,61 +44,64 @@ fn halted(circuit: &mut TestCircuit, built: &BuiltCircuit, cpu: &Cpu) -> bool {
     circuit.pin_signal(built.device(cpu.halted), "Q") == Signal::High
 }
 
-/// Runs until the CPU halts, returns the output.
-fn run(program: &[u64]) -> u64 {
-    let (mut circuit, built, cpu) = build(program);
-    for _ in 0..40 {
-        circuit.tick(TICKS_PER_INSTRUCTION);
-        if halted(&mut circuit, &built, &cpu) {
-            return value(&mut circuit, built.device(cpu.out));
+/// Runs until the CPU halts.
+fn run_until_halted(circuit: &mut TestCircuit, built: &BuiltCircuit, cpu: &Cpu) {
+    for _ in 0..300 {
+        circuit.tick(TICKS_PER_STEP);
+        if halted(circuit, built, cpu) {
+            return;
         }
     }
     panic!("the CPU did not halt");
 }
 
-/// A program with data at the end of the 16 bytes.
-fn program(code: &[u64], data: &[(usize, u64)]) -> Vec<u64> {
-    let mut memory = vec![0; 16];
-    memory[..code.len()].copy_from_slice(code);
-    for &(address, value) in data {
-        memory[address] = value;
-    }
+/// Runs until the CPU halts, returns the output.
+fn run(program: &[u64]) -> u64 {
+    let (mut circuit, built, cpu) = build(program);
+    run_until_halted(&mut circuit, &built, &cpu);
+    value(&mut circuit, built.device(cpu.out))
+}
+
+/// A program with data from [`DATA`] on.
+fn program(code: &[Vec<u64>], data: &[u64]) -> Vec<u64> {
+    let mut memory = code.concat();
+    assert!(memory.len() <= DATA as usize);
+    memory.resize(DATA as usize, 0);
+    memory.extend(data);
     memory
 }
 
 #[test]
 fn it_adds_and_subtracts() {
-    let code = [ldi(5), add(14), sub(15), OUT, HLT];
-    assert_eq!(run(&program(&code, &[(14, 3), (15, 1)])), 7);
+    let code = [ldi(5), add(DATA), sub(DATA + 1), out(), hlt()];
+    assert_eq!(run(&program(&code, &[3, 1])), 7);
 }
 
 #[test]
-fn it_stores_and_loads() {
-    let code = [ldi(9), sta(12), lda(12), add(12), OUT, HLT];
-    assert_eq!(run(&program(&code, &[])), 18);
+fn it_loads_8_bit_numbers() {
+    let code = [ldi(200), add(DATA), out(), hlt()];
+    assert_eq!(run(&program(&code, &[50])), 250);
+}
+
+#[test]
+fn it_uses_all_256_bytes() {
+    let code = [lda(0xFF), sta(0x80), lda(0x80), add(0x80), out(), hlt()];
+    let mut memory = program(&code, &[]);
+    memory.resize(256, 0);
+    memory[0xFF] = 21;
+    assert_eq!(run(&memory), 42);
 }
 
 #[test]
 fn it_jumps_if_zero() {
     // count down from 3 to 0, then output and halt
-    let code = [
-        ldi(3),
-        // loop
-        sub(15),
-        jz(4),
-        jmp(1),
-        // end
-        OUT,
-        HLT,
-    ];
-    let (mut circuit, built, cpu) = build(&program(&code, &[(15, 1)]));
-    for _ in 0..40 {
-        circuit.tick(TICKS_PER_INSTRUCTION);
-        if halted(&mut circuit, &built, &cpu) {
-            break;
-        }
-    }
-    assert!(halted(&mut circuit, &built, &cpu));
+    let start = ldi(3);
+    let repeat = start.len() as u64;
+    // sub, jz, jmp are 2 bytes each
+    let end = repeat + 6;
+    let code = [start, sub(DATA), jz(end), jmp(repeat), out(), hlt()];
+    let (mut circuit, built, cpu) = build(&program(&code, &[1]));
+    run_until_halted(&mut circuit, &built, &cpu);
     assert_eq!(value(&mut circuit, built.device(cpu.out)), 0);
     assert_eq!(value(&mut circuit, built.device(cpu.accumulator)), 0);
 }
@@ -104,8 +110,9 @@ fn it_jumps_if_zero() {
 fn it_computes_fibonacci_numbers() {
     let (mut circuit, built, cpu) = build(&fibonacci_program());
     let mut outputs: Vec<u64> = Vec::new();
-    for _ in 0..(10 * 9 + 8) * 2 {
-        circuit.tick(TICKS_PER_INSTRUCTION / 2);
+    // the loop has 8 instructions with an operand and OUT: 26 steps
+    for _ in 0..12 * 26 {
+        circuit.tick(TICKS_PER_STEP);
         let out = value(&mut circuit, built.device(cpu.out));
         if outputs.last() != Some(&out) {
             outputs.push(out);
@@ -118,35 +125,39 @@ fn it_computes_fibonacci_numbers() {
 
 #[test]
 fn reset_starts_the_program_again() {
-    // output 7, halt
-    let (mut circuit, built, cpu) = build(&program(&[ldi(7), OUT, HLT], &[]));
-    circuit.tick(TICKS_PER_INSTRUCTION * 4);
-    assert!(halted(&mut circuit, &built, &cpu));
+    let (mut circuit, built, cpu) = build(&program(&[ldi(7), out(), hlt()], &[]));
+    run_until_halted(&mut circuit, &built, &cpu);
     assert_eq!(value(&mut circuit, built.device(cpu.out)), 7);
 
     let reset = built.device(cpu.reset);
     circuit.set_switch(reset, Signal::High);
-    circuit.tick(TICKS_PER_INSTRUCTION);
+    circuit.tick(TICKS_PER_STEP * 2);
     assert!(!halted(&mut circuit, &built, &cpu));
     assert_eq!(value(&mut circuit, built.device(cpu.out)), 0, "cleared");
     assert_eq!(value(&mut circuit, built.device(cpu.pc)), 0);
 
     circuit.set_switch(reset, Signal::Low);
-    circuit.tick(TICKS_PER_INSTRUCTION * 4);
-    assert!(halted(&mut circuit, &built, &cpu));
+    run_until_halted(&mut circuit, &built, &cpu);
     assert_eq!(value(&mut circuit, built.device(cpu.out)), 7, "ran again");
 }
 
 #[test]
 fn the_microcode_adds_logic_instructions() {
     // ((0b1100 AND 0b1010) OR 0b0001) XOR 0b1111, then NOT
-    let code = [ldi(0b1100), and(13), or(14), xor(15), NOT, OUT, HLT];
-    let data = [(13, 0b1010), (14, 0b0001), (15, 0b1111)];
+    let code = [
+        ldi(0b1100),
+        and(DATA),
+        or(DATA + 1),
+        xor(DATA + 2),
+        instructions::not(),
+        out(),
+        hlt(),
+    ];
+    let data = [0b1010, 0b0001, 0b1111];
     assert_eq!(run(&program(&code, &data)), !0b0110u64 & 0xFF);
 }
 
 #[test]
 fn halt_does_not_output() {
-    // before the microcode HLT also did OUT
-    assert_eq!(run(&program(&[ldi(5), HLT], &[])), 0);
+    assert_eq!(run(&program(&[ldi(5), hlt()], &[])), 0);
 }
