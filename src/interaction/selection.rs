@@ -1,4 +1,4 @@
-//! Selecting, dragging, rotating and deleting models.
+//! Selecting, rotating and deleting models (dragging is in [`crate::interaction::drag`]).
 
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
@@ -6,17 +6,12 @@ use moonshine_view::prelude::*;
 use std::f32::consts::FRAC_PI_2;
 
 use crate::{
-    interaction::{
-        pointer::{CursorWorldPosition, PointerHits, PointerTarget},
-        tool::ToolState,
-    },
+    interaction::{pointer::CursorWorldPosition, tool::ToolState},
     model::{
         devices::{custom_chip::InsideChip, device::DeviceModel},
-        editor::{Dragged, EditCommitted, Selected},
-        grid::snap_to_grid,
-        position::Position,
+        editor::{EditCommitted, Selected},
         rotation::Rotation,
-        wire::{WireGraph, WireSegment},
+        wire::WireSegment,
     },
     view::{
         bounding_box::BoundingBox,
@@ -77,97 +72,6 @@ pub fn click_select(
     }
 
     selected
-}
-
-/// Starts dragging the given models, keeping their offset to the cursor.
-/// Devices are moved, and for segments the wire nodes at their ends.
-pub fn start_drag(
-    commands: &mut Commands,
-    models: &[Entity],
-    q_positions: &Query<&Position>,
-    wire_graph: &WireGraph,
-    cursor: Vec2,
-) {
-    let mut dragged: Vec<Entity> = Vec::new();
-    for &model in models {
-        match wire_graph.ends(model) {
-            Some((start, end)) => dragged.extend(
-                [start, end]
-                    .into_iter()
-                    .filter(|&endpoint| wire_graph.is_node(endpoint)),
-            ),
-            None => dragged.push(model),
-        }
-    }
-    dragged.sort();
-    dragged.dedup();
-
-    for model in dragged {
-        if let Ok(position) = q_positions.get(model) {
-            commands.entity(model).insert(Dragged {
-                cursor_offset: Position(position.0 - cursor),
-                start: Some(*position),
-            });
-        }
-    }
-}
-
-/// Moves the dragged models with the cursor, snapped to the grid.
-///
-/// Every model is snapped on its own, so models that are on the grid keep their distances
-/// and models that are not (yet) on the grid are moved onto it.
-pub fn drag(cursor: Res<CursorWorldPosition>, mut q_dragged: Query<(&mut Position, &Dragged)>) {
-    for (mut position, dragged) in q_dragged.iter_mut() {
-        let snapped = snap_to_grid(cursor.0 + dragged.cursor_offset.0);
-        if position.0 != snapped {
-            position.0 = snapped;
-        }
-    }
-}
-
-/// Stops dragging when the mouse button is released.
-/// Models dropped onto a [`DeleteDropZone`](crate::interaction::pointer::DeleteDropZone)
-/// (the chip selector) are deleted.
-pub fn release_drag(
-    mouse: Res<ButtonInput<MouseButton>>,
-    pointer: PointerHits,
-    q_dragged: Query<(Entity, &Position, &Dragged)>,
-    mut next_tool: ResMut<NextState<ToolState>>,
-    mut edits: MessageWriter<EditCommitted>,
-    mut commands: Commands,
-) {
-    if mouse.pressed(MouseButton::Left) {
-        return;
-    }
-
-    let dropped_on_delete_zone = pointer.target() == PointerTarget::DeleteZone;
-    if dropped_on_delete_zone {
-        for (entity, ..) in q_dragged.iter() {
-            commands.entity(entity).try_despawn();
-        }
-    }
-
-    let edited = q_dragged.iter().any(|(_, position, dragged)| {
-        match (dropped_on_delete_zone, dragged.start) {
-            // deleting placed models is an edit, dropping a new device back only cancels it
-            (true, start) => start.is_some(),
-            // placing a new device
-            (false, None) => true,
-            (false, Some(start)) => start != *position,
-        }
-    });
-    if edited {
-        edits.write(EditCommitted);
-    }
-
-    next_tool.set(ToolState::Idle);
-}
-
-/// Removes [`Dragged`] from all models when dragging ends.
-pub fn end_drag(q_dragged: Query<Entity, With<Dragged>>, mut commands: Commands) {
-    for entity in q_dragged.iter() {
-        commands.entity(entity).try_remove::<Dragged>();
-    }
 }
 
 /// Spawns the selection box at the cursor.

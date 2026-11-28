@@ -7,6 +7,7 @@
 
 pub mod copy_paste;
 pub mod devices;
+pub mod drag;
 pub mod pointer;
 pub mod selection;
 pub mod tool;
@@ -20,18 +21,19 @@ use bevy::{
 use crate::sets::DesignerSet;
 use copy_paste::CopyPastePlugin;
 use devices::{spawn_devices, SpawnDevice};
+use drag::{drag, end_drag, release_drag};
 use pointer::{
     highlight_hovered_pin, unhighlight_hovered_pin, update_cursor_world_position,
     CursorWorldPosition,
 };
 use selection::{
-    delete_selected, drag, end_box_selection, end_drag, release_box_selection, release_drag,
-    rotate_selected_devices, select_all, update_selection_box, DeleteSelected, RotateSelected,
-    SelectAll,
+    delete_selected, end_box_selection, release_box_selection, rotate_selected_devices, select_all,
+    update_selection_box, DeleteSelected, RotateSelected, SelectAll,
 };
 use tool::{handle_idle_press, ToolState};
 use wire::{
-    cancel_wire_placement, end_wire_placement, handle_placing_wire_press, update_wire_placement,
+    cancel_wire_placement, end_wire_placement, finish_wire_here, handle_placing_wire_press,
+    remove_last_bend, update_wire_placement,
 };
 
 pub struct InteractionPlugin;
@@ -76,6 +78,8 @@ impl Plugin for InteractionPlugin {
             (
                 update_wire_placement,
                 handle_placing_wire_press.run_if(left_click.clone()),
+                finish_wire_here.run_if(input_just_pressed(MouseButton::Right)),
+                remove_last_bend.run_if(input_just_pressed(KeyCode::Backspace)),
                 cancel_wire_placement.run_if(input_just_pressed(KeyCode::Escape)),
             )
                 .chain()

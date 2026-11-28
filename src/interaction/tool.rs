@@ -8,13 +8,13 @@ use bevy::prelude::*;
 
 use crate::{
     interaction::{
+        drag::begin_drag,
         pointer::{CursorWorldPosition, PointerHits, PointerTarget},
-        selection::{click_select, start_box_selection, start_drag},
+        selection::{click_select, start_box_selection},
         wire::start_wire,
     },
     model::{
-        devices::action::PerformDeviceAction, editor::Selected, grid::snap_to_grid,
-        position::Position, wire::WireGraph,
+        devices::action::PerformDeviceAction, editor::Selected, grid::snap_to_grid, wire::WireGraph,
     },
     view::render_settings::CircuitBoardRenderingSettings,
 };
@@ -41,7 +41,6 @@ pub fn handle_idle_press(
     cursor: Res<CursorWorldPosition>,
     keys: Res<ButtonInput<KeyCode>>,
     q_selected: Query<Entity, With<Selected>>,
-    q_positions: Query<&Position>,
     wire_graph: WireGraph,
     render_settings: Res<CircuitBoardRenderingSettings>,
     mut next_tool: ResMut<NextState<ToolState>>,
@@ -77,24 +76,15 @@ pub fn handle_idle_press(
         }
         PointerTarget::Device(device) => {
             let selected = click_select(&mut commands, &q_selected, device, ctrl);
-            start_drag(
-                &mut commands,
-                &selected,
-                &q_positions,
-                &wire_graph,
-                cursor.0,
-            );
+            let cursor = cursor.0;
+            commands.queue(move |world: &mut World| begin_drag(world, selected, None, cursor));
             next_tool.set(ToolState::Dragging);
         }
         PointerTarget::Segment(segment) => {
             let selected = click_select(&mut commands, &q_selected, segment, ctrl);
-            start_drag(
-                &mut commands,
-                &selected,
-                &q_positions,
-                &wire_graph,
-                cursor.0,
-            );
+            let cursor = cursor.0;
+            commands
+                .queue(move |world: &mut World| begin_drag(world, selected, Some(segment), cursor));
             next_tool.set(ToolState::Dragging);
         }
         PointerTarget::Nothing => {

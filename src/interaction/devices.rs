@@ -6,7 +6,7 @@ use crate::{
     interaction::tool::ToolState,
     model::{
         devices::device::DeviceRegistry,
-        editor::{Dragged, Selected},
+        editor::{DragAxis, Dragged, Selected},
         grid::snap_to_grid,
         position::Position,
     },
@@ -48,6 +48,7 @@ pub fn spawn_devices(
                 Dragged {
                     cursor_offset: Position::ZERO,
                     start: None,
+                    axis: DragAxis::Both,
                 },
             ));
             next_tool.set(ToolState::Dragging);

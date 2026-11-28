@@ -20,14 +20,7 @@ use bevy::{
     prelude::*,
 };
 
-use crate::model::{
-    devices::custom_chip::InsideChip,
-    pin::{PinModel, PinOf},
-    position::Position,
-    rotation::Rotation,
-};
-
-use super::{SegmentEnd, SegmentStart, WireNode, WireSegment};
+use super::{GraphSnapshot, SegmentEnd, SegmentStart};
 
 /// How far apart two points can be and still count as the same point.
 const EPSILON: f32 = 1e-3;
@@ -50,69 +43,6 @@ pub fn cleanup_wires(world: &mut World) {
     warn!("Wire cleanup did not finish after {MAX_PASSES} passes");
 }
 
-/// A snapshot of the wire graph, taken before each rule.
-struct Graph {
-    /// Segments with their start and end.
-    segments: Vec<(Entity, Entity, Entity)>,
-    /// Positions of all nodes.
-    nodes: EntityHashMap<Vec2>,
-    /// Positions of all pins.
-    pins: EntityHashMap<Vec2>,
-}
-
-impl Graph {
-    fn read(world: &mut World) -> Self {
-        let segments = world
-            .query_filtered::<(Entity, &SegmentStart, &SegmentEnd), (With<WireSegment>, Without<InsideChip>)>()
-            .iter(world)
-            .map(|(segment, start, end)| (segment, start.0, end.0))
-            .collect();
-
-        let nodes = world
-            .query_filtered::<(Entity, &Position), (With<WireNode>, Without<InsideChip>)>()
-            .iter(world)
-            .map(|(node, position)| (node, position.0))
-            .collect();
-
-        let devices: EntityHashMap<(Position, Rotation)> = world
-            .query_filtered::<(Entity, &Position, &Rotation), Without<InsideChip>>()
-            .iter(world)
-            .map(|(device, position, rotation)| (device, (*position, *rotation)))
-            .collect();
-        let pins = world
-            .query_filtered::<(Entity, &PinModel, &PinOf), Without<InsideChip>>()
-            .iter(world)
-            .filter_map(|(pin, model, pin_of)| {
-                let (position, rotation) = devices.get(&pin_of.0)?;
-                Some((pin, model.position(*position, *rotation)))
-            })
-            .collect();
-
-        Self {
-            segments,
-            nodes,
-            pins,
-        }
-    }
-
-    fn position(&self, endpoint: Entity) -> Option<Vec2> {
-        self.nodes
-            .get(&endpoint)
-            .or_else(|| self.pins.get(&endpoint))
-            .copied()
-    }
-
-    /// The segments at every endpoint.
-    fn segments_at(&self) -> EntityHashMap<Vec<Entity>> {
-        let mut segments_at: EntityHashMap<Vec<Entity>> = EntityHashMap::default();
-        for &(segment, start, end) in &self.segments {
-            segments_at.entry(start).or_default().push(segment);
-            segments_at.entry(end).or_default().push(segment);
-        }
-        segments_at
-    }
-}
-
 /// Moves every segment end at `from` to `into`.
 fn reconnect(world: &mut World, from: Entity, into: Entity, segments: &[(Entity, Entity, Entity)]) {
     for &(segment, start, end) in segments {
@@ -127,7 +57,7 @@ fn reconnect(world: &mut World, from: Entity, into: Entity, segments: &[(Entity,
 
 /// Rule 1: merges nodes into pins and nodes at the same point.
 fn merge_coincident_endpoints(world: &mut World) -> bool {
-    let graph = Graph::read(world);
+    let graph = GraphSnapshot::read(world);
 
     // pins first, so a node at a pin is merged into the pin
     let key = |point: Vec2| {
@@ -163,7 +93,7 @@ fn merge_coincident_endpoints(world: &mut World) -> bool {
 
 /// Rule 2: removes segments from an endpoint to itself and duplicate segments.
 fn remove_degenerate_segments(world: &mut World) -> bool {
-    let graph = Graph::read(world);
+    let graph = GraphSnapshot::read(world);
 
     let mut seen = EntityHashMap::<EntityHashSet>::default();
     let mut removed = Vec::new();
@@ -198,7 +128,7 @@ fn lies_inside(point: Vec2, a: Vec2, b: Vec2) -> bool {
 
 /// Rule 3: splits segments at the nodes that lie on them.
 fn split_segments_at_nodes(world: &mut World) -> bool {
-    let graph = Graph::read(world);
+    let graph = GraphSnapshot::read(world);
 
     let mut changed = false;
     for &(segment, start, end) in &graph.segments {
@@ -224,7 +154,7 @@ fn split_segments_at_nodes(world: &mut World) -> bool {
 
 /// Rule 4: removes nodes without segments.
 fn remove_unused_nodes(world: &mut World) -> bool {
-    let graph = Graph::read(world);
+    let graph = GraphSnapshot::read(world);
     let segments_at = graph.segments_at();
 
     let unused: Vec<Entity> = graph
@@ -242,7 +172,7 @@ fn remove_unused_nodes(world: &mut World) -> bool {
 
 /// Rule 5: removes nodes in the middle of a straight line, joining their two segments.
 fn merge_straight_nodes(world: &mut World) -> bool {
-    let graph = Graph::read(world);
+    let graph = GraphSnapshot::read(world);
     let segments_at = graph.segments_at();
     let ends: EntityHashMap<(Entity, Entity)> = graph
         .segments

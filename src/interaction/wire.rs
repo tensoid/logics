@@ -2,7 +2,8 @@
 //!
 //! A wire is placed point by point. It starts at a pin, a wire node or a point on a segment.
 //! Every click on the board adds a bend; clicking a pin, node or segment, or the last point
-//! again, finishes the wire.
+//! again (a double click), finishes the wire. A right click finishes it where the preview ends,
+//! Backspace takes back the last bend and Escape cancels the wire.
 //!
 //! Until it is finished, the wire is only a preview ([`WirePlacement`]), not a model.
 //! A finished wire is spawned with [`spawn_wire`], and the wire cleanup after the edit
@@ -136,6 +137,47 @@ pub fn handle_placing_wire_press(
         edits.write(EditCommitted);
         next_tool.set(ToolState::Idle);
     }
+}
+
+/// A right click finishes the wire where the preview ends, with a loose end if nothing is there.
+pub fn finish_wire_here(
+    mut q_placement: Query<&mut WirePlacement>,
+    mut next_tool: ResMut<NextState<ToolState>>,
+    mut edits: MessageWriter<EditCommitted>,
+    mut commands: Commands,
+) {
+    let Ok(mut placement) = q_placement.single_mut() else {
+        return;
+    };
+    let next = placement.next;
+    if placement.points.last() != Some(&next) {
+        placement.points.push(next);
+    }
+    // only the start: there is no wire to finish
+    if placement.points.len() >= 2 {
+        spawn_wire(&mut commands, &placement.points);
+        edits.write(EditCommitted);
+    }
+    next_tool.set(ToolState::Idle);
+}
+
+/// Backspace takes back the last bend, or cancels the wire if there is none.
+pub fn remove_last_bend(
+    mut q_placement: Query<(&mut WirePlacement, &mut Shape)>,
+    mut next_tool: ResMut<NextState<ToolState>>,
+) {
+    let Ok((mut placement, mut shape)) = q_placement.single_mut() else {
+        return;
+    };
+    if placement.points.len() <= 1 {
+        next_tool.set(ToolState::Idle);
+        return;
+    }
+    placement.points.pop();
+    shape.path = build_path(&shapes::Polygon {
+        points: placement.preview_points(),
+        closed: false,
+    });
 }
 
 pub fn cancel_wire_placement(mut next_tool: ResMut<NextState<ToolState>>) {

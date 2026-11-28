@@ -18,8 +18,8 @@ use bevy::{
 
 use crate::{
     interaction::{
+        drag::drag,
         pointer::{CursorWorldPosition, PointerHits, PointerTarget},
-        selection::drag,
         tool::ToolState,
     },
     model::{
@@ -27,7 +27,7 @@ use crate::{
             custom_chip::{ChipInterface, ChipInternals},
             device::DeviceModel,
         },
-        editor::{Dragged, EditCommitted, Selected},
+        editor::{DragAxis, Dragged, EditCommitted, Selected},
         grid::snap_to_grid,
         pin::DevicePins,
         position::Position,
@@ -265,6 +265,7 @@ fn spawn_floating_copy(world: &mut World) {
             Dragged {
                 cursor_offset: Position(position.0 - cursor),
                 start: None,
+                axis: DragAxis::Both,
             },
         ));
     }

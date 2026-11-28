@@ -13,10 +13,14 @@
 
 pub mod cleanup;
 
-use bevy::{ecs::system::SystemParam, prelude::*};
+use bevy::{
+    ecs::{entity::EntityHashMap, system::SystemParam},
+    prelude::*,
+};
 use moonshine_save::save::Save;
 
 use crate::model::{
+    devices::custom_chip::InsideChip,
     pin::{PinModel, PinOf},
     position::Position,
     rotation::Rotation,
@@ -147,5 +151,68 @@ impl WireGraph<'_, '_> {
     /// Whether `entity` is a [`WireNode`].
     pub fn is_node(&self, entity: Entity) -> bool {
         self.nodes.contains(entity)
+    }
+}
+
+/// A snapshot of the wire graph on the board (not inside custom chips), with all positions.
+pub struct GraphSnapshot {
+    /// Segments with their start and end.
+    pub segments: Vec<(Entity, Entity, Entity)>,
+    /// Positions of all nodes.
+    pub nodes: EntityHashMap<Vec2>,
+    /// Positions of all pins.
+    pub pins: EntityHashMap<Vec2>,
+}
+
+impl GraphSnapshot {
+    pub fn read(world: &mut World) -> Self {
+        let segments = world
+            .query_filtered::<(Entity, &SegmentStart, &SegmentEnd), (With<WireSegment>, Without<InsideChip>)>()
+            .iter(world)
+            .map(|(segment, start, end)| (segment, start.0, end.0))
+            .collect();
+
+        let nodes = world
+            .query_filtered::<(Entity, &Position), (With<WireNode>, Without<InsideChip>)>()
+            .iter(world)
+            .map(|(node, position)| (node, position.0))
+            .collect();
+
+        let devices: EntityHashMap<(Position, Rotation)> = world
+            .query_filtered::<(Entity, &Position, &Rotation), Without<InsideChip>>()
+            .iter(world)
+            .map(|(device, position, rotation)| (device, (*position, *rotation)))
+            .collect();
+        let pins = world
+            .query_filtered::<(Entity, &PinModel, &PinOf), Without<InsideChip>>()
+            .iter(world)
+            .filter_map(|(pin, model, pin_of)| {
+                let (position, rotation) = devices.get(&pin_of.0)?;
+                Some((pin, model.position(*position, *rotation)))
+            })
+            .collect();
+
+        Self {
+            segments,
+            nodes,
+            pins,
+        }
+    }
+
+    pub fn position(&self, endpoint: Entity) -> Option<Vec2> {
+        self.nodes
+            .get(&endpoint)
+            .or_else(|| self.pins.get(&endpoint))
+            .copied()
+    }
+
+    /// The segments at every endpoint.
+    pub fn segments_at(&self) -> EntityHashMap<Vec<Entity>> {
+        let mut segments_at: EntityHashMap<Vec<Entity>> = EntityHashMap::default();
+        for &(segment, start, end) in &self.segments {
+            segments_at.entry(start).or_default().push(segment);
+            segments_at.entry(end).or_default().push(segment);
+        }
+        segments_at
     }
 }
