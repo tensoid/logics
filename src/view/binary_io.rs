@@ -36,7 +36,7 @@ fn switch_button(
         Name::new("Button"),
         BinarySwitchButton,
         Sprite {
-            custom_size: Some(extents / Vec2::new(2.0, 1.0) * 0.8),
+            custom_size: Some(Vec2::splat(extents.y * 0.85)),
             image,
             ..default()
         },

@@ -11,6 +11,7 @@ use crate::{
     },
     model::{
         editor::{EditCommitted, Selected, WireDragPoint},
+        grid::snap_to_grid,
         position::Position,
         wire::{JointOf, WireEnd, WireJointModel, WireJoints, WireModel, WireStart},
     },
@@ -52,7 +53,11 @@ fn on_deselect_wire(
 
 /// Spawns a new wire starting at `pin`, that is placed by [`ToolState::PlacingWire`].
 pub fn start_wire(commands: &mut Commands, pin: Entity, cursor: Vec2) {
-    commands.spawn((WireModel, WireStart(pin), WireDragPoint(cursor)));
+    commands.spawn((
+        WireModel,
+        WireStart(pin),
+        WireDragPoint(snap_to_grid(cursor)),
+    ));
 }
 
 /// Clicking a pin finishes the wire, clicking anywhere else on the board adds a joint.
@@ -85,9 +90,8 @@ pub fn handle_placing_wire_press(
     }
 }
 
-/// Moves the end of the placed wire to the cursor.
+/// Moves the end of the placed wire to the grid point at the cursor.
 /// While holding shift the last segment is kept horizontal or vertical.
-//TODO: replace with grid snapping
 pub fn update_wire_drag_point(
     cursor: Res<CursorWorldPosition>,
     mut q_placed_wire: Query<(Entity, &mut WireDragPoint)>,
@@ -98,8 +102,9 @@ pub fn update_wire_drag_point(
         return;
     };
 
+    let cursor = snap_to_grid(cursor.0);
     if !input.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]) {
-        drag_point.0 = cursor.0;
+        drag_point.0 = cursor;
         return;
     }
 
@@ -111,9 +116,9 @@ pub fn update_wire_drag_point(
         return;
     };
 
-    let delta = (last_point - cursor.0).abs();
+    let delta = (last_point - cursor).abs();
 
-    let mut new_point = cursor.0;
+    let mut new_point = cursor;
     if delta.x > delta.y {
         new_point.y = last_point.y;
     } else {

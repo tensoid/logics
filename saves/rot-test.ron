@@ -8,7 +8,7 @@
     4294000000: (
       components: {
         "logics::JointOf": (4294000004),
-        "logics::Position": ((-70.999985, -129.0)),
+        "logics::Position": ((-75.0, -125.0)),
         "logics::WireJointModel": (),
       },
     ),
@@ -22,7 +22,7 @@
         "logics::GenericChip": (
           name: "NOT",
         ),
-        "logics::Position": ((-114.000015, -179.99997)),
+        "logics::Position": ((-112.5, -175.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -44,7 +44,7 @@
         "logics::DevicePins": ([
           4294000010,
         ]),
-        "logics::Position": ((-39.99996, -74.0)),
+        "logics::Position": ((-37.5, -75.0)),
         "logics::Rotation": (7.8539824),
       },
     ),
@@ -69,7 +69,7 @@
         "logics::DevicePins": ([
           4294000011,
         ]),
-        "logics::Position": ((-259.0, -41.99998)),
+        "logics::Position": ((-262.5, -37.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -94,7 +94,7 @@
         "logics::GenericChip": (
           name: "NOT",
         ),
-        "logics::Position": ((-182.00002, -109.999985)),
+        "logics::Position": ((-187.5, -112.5)),
         "logics::Rotation": (10.995575),
       },
     ),

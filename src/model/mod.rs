@@ -13,6 +13,7 @@
 pub mod chips;
 pub mod devices;
 pub mod editor;
+pub mod grid;
 pub mod pin;
 pub mod position;
 pub mod rotation;

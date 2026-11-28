@@ -8,14 +8,14 @@
     4294000000: (
       components: {
         "logics::JointOf": (4294000002),
-        "logics::Position": ((-167.0, 189.99997)),
+        "logics::Position": ((-162.5, 187.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000001: (
       components: {
         "logics::JointOf": (4294000002),
-        "logics::Position": ((-153.00003, 256.99994)),
+        "logics::Position": ((-150.0, 262.5)),
         "logics::WireJointModel": (),
       },
     ),
@@ -45,21 +45,21 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-193.00003, 94.99997)),
+        "logics::Position": ((-187.5, 100.0)),
         "logics::Rotation": (0.0),
       },
     ),
     4294000004: (
       components: {
         "logics::JointOf": (4294000006),
-        "logics::Position": ((-81.000015, 52.99996)),
+        "logics::Position": ((-75.0, 50.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000005: (
       components: {
         "logics::JointOf": (4294000006),
-        "logics::Position": ((-67.00004, 119.99996)),
+        "logics::Position": ((-62.5, 125.0)),
         "logics::WireJointModel": (),
       },
     ),
@@ -107,7 +107,7 @@
         "logics::DevicePins": ([
           4294000531,
         ]),
-        "logics::Position": ((126.99997, 90.99996)),
+        "logics::Position": ((125.0, 87.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -122,7 +122,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-199.0, -7.000023)),
+        "logics::Position": ((-200.0, -12.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -133,7 +133,7 @@
         "logics::DevicePins": ([
           4294000535,
         ]),
-        "logics::Position": ((-378.0, -5.0000076)),
+        "logics::Position": ((-375.0, 0.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -144,21 +144,21 @@
         "logics::DevicePins": ([
           4294000536,
         ]),
-        "logics::Position": ((121.0, -11.000023)),
+        "logics::Position": ((125.0, -12.5)),
         "logics::Rotation": (0.0),
       },
     ),
     4294000013: (
       components: {
         "logics::JointOf": (4294000015),
-        "logics::Position": ((-87.00001, -49.000023)),
+        "logics::Position": ((-87.5, -50.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000014: (
       components: {
         "logics::JointOf": (4294000015),
-        "logics::Position": ((-73.00004, 17.999977)),
+        "logics::Position": ((-75.0, 12.5)),
         "logics::WireJointModel": (),
       },
     ),
@@ -232,7 +232,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-98.88352, -261.3753)),
+        "logics::Position": ((-100.0, -262.5)),
         "logics::Rotation": (5.4977875),
       },
     ),
@@ -247,7 +247,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((42.11654, -123.37529)),
+        "logics::Position": ((37.5, -125.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -262,7 +262,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((128.11653, -260.37527)),
+        "logics::Position": ((125.0, -262.5)),
         "logics::Rotation": (5.4977875),
       },
     ),
@@ -277,7 +277,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((122.11653, -362.37527)),
+        "logics::Position": ((125.0, -362.5)),
         "logics::Rotation": (5.4977875),
       },
     ),
@@ -292,7 +292,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-104.88349, -363.37527)),
+        "logics::Position": ((-100.0, -362.5)),
         "logics::Rotation": (5.4977875),
       },
     ),
@@ -303,7 +303,7 @@
         "logics::DevicePins": ([
           4294000552,
         ]),
-        "logics::Position": ((-328.8835, -126.37529)),
+        "logics::Position": ((-325.0, -125.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -314,7 +314,7 @@
         "logics::DevicePins": ([
           4294000553,
         ]),
-        "logics::Position": ((-277.8835, -259.3753)),
+        "logics::Position": ((-275.0, -262.5)),
         "logics::Rotation": (5.4977875),
       },
     ),
@@ -325,7 +325,7 @@
         "logics::DevicePins": ([
           4294000554,
         ]),
-        "logics::Position": ((-283.8835, -361.37527)),
+        "logics::Position": ((-287.5, -362.5)),
         "logics::Rotation": (5.4977875),
       },
     ),
@@ -336,7 +336,7 @@
         "logics::DevicePins": ([
           4294000555,
         ]),
-        "logics::Position": ((180.11652, -129.37532)),
+        "logics::Position": ((175.0, -125.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -347,7 +347,7 @@
         "logics::DevicePins": ([
           4294000556,
         ]),
-        "logics::Position": ((221.11649, -265.3753)),
+        "logics::Position": ((225.0, -262.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -358,49 +358,49 @@
         "logics::DevicePins": ([
           4294000557,
         ]),
-        "logics::Position": ((215.11652, -367.37527)),
+        "logics::Position": ((212.5, -362.5)),
         "logics::Rotation": (0.0),
       },
     ),
     4294000031: (
       components: {
         "logics::JointOf": (4294000039),
-        "logics::Position": ((-72.8835, -166.3753)),
+        "logics::Position": ((-75.0, -162.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000032: (
       components: {
         "logics::JointOf": (4294000039),
-        "logics::Position": ((-58.88353, -99.37532)),
+        "logics::Position": ((-62.5, -100.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000033: (
       components: {
         "logics::JointOf": (4294000043),
-        "logics::Position": ((13.116486, -303.3753)),
+        "logics::Position": ((12.5, -300.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000034: (
       components: {
         "logics::JointOf": (4294000043),
-        "logics::Position": ((27.116465, -236.3753)),
+        "logics::Position": ((25.0, -237.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000035: (
       components: {
         "logics::JointOf": (4294000046),
-        "logics::Position": ((7.116493, -405.37527)),
+        "logics::Position": ((12.5, -400.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000036: (
       components: {
         "logics::JointOf": (4294000046),
-        "logics::Position": ((21.116465, -338.37527)),
+        "logics::Position": ((25.0, -337.5)),
         "logics::WireJointModel": (),
       },
     ),
@@ -592,7 +592,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((459.57837, 66.968994)),
+        "logics::Position": ((462.5, 62.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -607,7 +607,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((453.57843, -35.031006)),
+        "logics::Position": ((450.0, -37.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -622,7 +622,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((467.6949, -152.40627)),
+        "logics::Position": ((462.5, -150.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -637,7 +637,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((600.5785, 204.96896)),
+        "logics::Position": ((600.0, 200.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -652,7 +652,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((686.5784, 67.969025)),
+        "logics::Position": ((687.5, 62.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -667,7 +667,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((680.5784, -34.030975)),
+        "logics::Position": ((675.0, -37.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -682,7 +682,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((553.6949, -289.40628)),
+        "logics::Position": ((550.0, -287.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -697,7 +697,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((694.69495, -151.40627)),
+        "logics::Position": ((700.0, -150.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -712,7 +712,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((547.69495, -391.40625)),
+        "logics::Position": ((550.0, -387.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -727,7 +727,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((780.69495, -288.40625)),
+        "logics::Position": ((775.0, -287.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -742,7 +742,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((774.69495, -390.40625)),
+        "logics::Position": ((775.0, -387.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -753,7 +753,7 @@
         "logics::DevicePins": ([
           4294000591,
         ]),
-        "logics::Position": ((229.57843, 201.96896)),
+        "logics::Position": ((225.0, 200.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -764,7 +764,7 @@
         "logics::DevicePins": ([
           4294000592,
         ]),
-        "logics::Position": ((280.57843, 68.968994)),
+        "logics::Position": ((275.0, 75.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -775,7 +775,7 @@
         "logics::DevicePins": ([
           4294000593,
         ]),
-        "logics::Position": ((274.57843, -33.030975)),
+        "logics::Position": ((275.0, -37.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -786,7 +786,7 @@
         "logics::DevicePins": ([
           4294000594,
         ]),
-        "logics::Position": ((323.6949, -154.40627)),
+        "logics::Position": ((325.0, -150.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -797,7 +797,7 @@
         "logics::DevicePins": ([
           4294000595,
         ]),
-        "logics::Position": ((374.6949, -287.40628)),
+        "logics::Position": ((375.0, -287.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -808,7 +808,7 @@
         "logics::DevicePins": ([
           4294000596,
         ]),
-        "logics::Position": ((368.6949, -389.40625)),
+        "logics::Position": ((362.5, -387.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -819,7 +819,7 @@
         "logics::DevicePins": ([
           4294000597,
         ]),
-        "logics::Position": ((738.5784, 198.96896)),
+        "logics::Position": ((737.5, 200.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -830,7 +830,7 @@
         "logics::DevicePins": ([
           4294000598,
         ]),
-        "logics::Position": ((773.5784, -39.031006)),
+        "logics::Position": ((775.0, -37.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -841,7 +841,7 @@
         "logics::DevicePins": ([
           4294000599,
         ]),
-        "logics::Position": ((779.57837, 62.968994)),
+        "logics::Position": ((775.0, 62.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -852,7 +852,7 @@
         "logics::DevicePins": ([
           4294000600,
         ]),
-        "logics::Position": ((832.69495, -157.4063)),
+        "logics::Position": ((837.5, -162.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -863,7 +863,7 @@
         "logics::DevicePins": ([
           4294000601,
         ]),
-        "logics::Position": ((873.6949, -293.40628)),
+        "logics::Position": ((875.0, -287.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -874,91 +874,91 @@
         "logics::DevicePins": ([
           4294000602,
         ]),
-        "logics::Position": ((867.69495, -395.40625)),
+        "logics::Position": ((862.5, -400.0)),
         "logics::Rotation": (0.0),
       },
     ),
     4294000075: (
       components: {
         "logics::JointOf": (4294000095),
-        "logics::Position": ((485.57843, 161.96896)),
+        "logics::Position": ((487.5, 162.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000076: (
       components: {
         "logics::JointOf": (4294000095),
-        "logics::Position": ((499.57837, 228.96896)),
+        "logics::Position": ((500.0, 225.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000077: (
       components: {
         "logics::JointOf": (4294000097),
-        "logics::Position": ((565.57837, -77.031006)),
+        "logics::Position": ((562.5, -75.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000078: (
       components: {
         "logics::JointOf": (4294000097),
-        "logics::Position": ((579.57837, -10.031006)),
+        "logics::Position": ((575.0, -12.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000079: (
       components: {
         "logics::JointOf": (4294000098),
-        "logics::Position": ((579.69495, -194.40628)),
+        "logics::Position": ((575.0, -200.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000080: (
       components: {
         "logics::JointOf": (4294000098),
-        "logics::Position": ((593.6949, -127.40628)),
+        "logics::Position": ((587.5, -125.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000081: (
       components: {
         "logics::JointOf": (4294000099),
-        "logics::Position": ((571.57837, 24.968994)),
+        "logics::Position": ((575.0, 25.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000082: (
       components: {
         "logics::JointOf": (4294000099),
-        "logics::Position": ((585.57837, 91.968994)),
+        "logics::Position": ((587.5, 87.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000083: (
       components: {
         "logics::JointOf": (4294000105),
-        "logics::Position": ((665.6949, -331.40628)),
+        "logics::Position": ((662.5, -337.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000084: (
       components: {
         "logics::JointOf": (4294000105),
-        "logics::Position": ((679.6949, -264.40628)),
+        "logics::Position": ((675.0, -262.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000085: (
       components: {
         "logics::JointOf": (4294000110),
-        "logics::Position": ((659.69495, -433.40625)),
+        "logics::Position": ((662.5, -437.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000086: (
       components: {
         "logics::JointOf": (4294000110),
-        "logics::Position": ((673.6949, -366.40625)),
+        "logics::Position": ((675.0, -362.5)),
         "logics::WireJointModel": (),
       },
     ),
@@ -1327,7 +1327,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-512.2756, -405.88354)),
+        "logics::Position": ((-512.5, -400.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1342,7 +1342,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-733.27563, -304.88358)),
+        "logics::Position": ((-737.5, -300.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1357,7 +1357,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-506.27557, -303.88354)),
+        "logics::Position": ((-512.5, -300.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1372,7 +1372,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-819.27563, -167.88356)),
+        "logics::Position": ((-825.0, -162.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1387,7 +1387,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-592.2756, -166.88354)),
+        "logics::Position": ((-587.5, -162.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1402,7 +1402,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1258.9705, -21.477295)),
+        "logics::Position": ((-1262.5, -25.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1417,7 +1417,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1244.854, -138.8526)),
+        "logics::Position": ((-1250.0, -137.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1432,7 +1432,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1158.854, -275.85257)),
+        "logics::Position": ((-1162.5, -275.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1447,7 +1447,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1164.854, -377.85257)),
+        "logics::Position": ((-1162.5, -375.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1462,7 +1462,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-833.3921, -50.5083)),
+        "logics::Position": ((-837.5, -50.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1477,7 +1477,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-606.3921, -49.50827)),
+        "logics::Position": ((-612.5, -50.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1492,7 +1492,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1385.854, -276.8526)),
+        "logics::Position": ((-1387.5, -275.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1507,7 +1507,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1391.854, -378.85257)),
+        "logics::Position": ((-1387.5, -375.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1522,7 +1522,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1252.9705, 80.522705)),
+        "logics::Position": ((-1250.0, 75.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1537,7 +1537,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1479.9706, 79.522675)),
+        "logics::Position": ((-1475.0, 75.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1552,7 +1552,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1485.9705, -22.477325)),
+        "logics::Position": ((-1487.5, -25.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1567,7 +1567,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1471.854, -139.8526)),
+        "logics::Position": ((-1475.0, -137.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1582,7 +1582,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-827.39215, 51.4917)),
+        "logics::Position": ((-825.0, 50.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1597,7 +1597,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-600.3921, 52.49173)),
+        "logics::Position": ((-600.0, 50.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1612,7 +1612,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-913.3921, 188.49164)),
+        "logics::Position": ((-912.5, 187.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1627,7 +1627,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-686.392, 189.49164)),
+        "logics::Position": ((-687.5, 187.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1642,7 +1642,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1565.9706, 216.52264)),
+        "logics::Position": ((-1562.5, 212.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1657,7 +1657,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1338.9705, 217.52264)),
+        "logics::Position": ((-1337.5, 212.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1668,7 +1668,7 @@
         "logics::DevicePins": ([
           4294000672,
         ]),
-        "logics::Position": ((-912.27563, -302.88358)),
+        "logics::Position": ((-912.5, -300.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1679,7 +1679,7 @@
         "logics::DevicePins": ([
           4294000673,
         ]),
-        "logics::Position": ((-918.27563, -404.88354)),
+        "logics::Position": ((-912.5, -400.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1690,7 +1690,7 @@
         "logics::DevicePins": ([
           4294000674,
         ]),
-        "logics::Position": ((-963.27563, -169.88356)),
+        "logics::Position": ((-962.5, -175.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1701,7 +1701,7 @@
         "logics::DevicePins": ([
           4294000675,
         ]),
-        "logics::Position": ((-1012.3921, -48.50827)),
+        "logics::Position": ((-1012.5, -50.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1712,7 +1712,7 @@
         "logics::DevicePins": ([
           4294000676,
         ]),
-        "logics::Position": ((-1006.3921, 53.4917)),
+        "logics::Position": ((-1012.5, 50.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1723,7 +1723,7 @@
         "logics::DevicePins": ([
           4294000677,
         ]),
-        "logics::Position": ((-1564.854, -274.8526)),
+        "logics::Position": ((-1562.5, -275.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1734,7 +1734,7 @@
         "logics::DevicePins": ([
           4294000678,
         ]),
-        "logics::Position": ((-1570.854, -376.85257)),
+        "logics::Position": ((-1575.0, -375.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1745,7 +1745,7 @@
         "logics::DevicePins": ([
           4294000679,
         ]),
-        "logics::Position": ((-1615.854, -141.8526)),
+        "logics::Position": ((-1612.5, -137.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1756,7 +1756,7 @@
         "logics::DevicePins": ([
           4294000680,
         ]),
-        "logics::Position": ((-1658.9706, 81.522675)),
+        "logics::Position": ((-1662.5, 87.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1767,7 +1767,7 @@
         "logics::DevicePins": ([
           4294000681,
         ]),
-        "logics::Position": ((-1664.9706, -20.477295)),
+        "logics::Position": ((-1662.5, -25.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1778,7 +1778,7 @@
         "logics::DevicePins": ([
           4294000682,
         ]),
-        "logics::Position": ((-1057.3921, 186.49164)),
+        "logics::Position": ((-1062.5, 187.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1789,7 +1789,7 @@
         "logics::DevicePins": ([
           4294000683,
         ]),
-        "logics::Position": ((-1709.9706, 214.52264)),
+        "logics::Position": ((-1712.5, 212.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1800,7 +1800,7 @@
         "logics::DevicePins": ([
           4294000684,
         ]),
-        "logics::Position": ((-419.27557, -410.88354)),
+        "logics::Position": ((-425.0, -412.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1811,7 +1811,7 @@
         "logics::DevicePins": ([
           4294000685,
         ]),
-        "logics::Position": ((-413.27563, -308.88358)),
+        "logics::Position": ((-412.5, -312.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1822,7 +1822,7 @@
         "logics::DevicePins": ([
           4294000686,
         ]),
-        "logics::Position": ((-1106.854, -144.8526)),
+        "logics::Position": ((-1112.5, -150.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1833,7 +1833,7 @@
         "logics::DevicePins": ([
           4294000687,
         ]),
-        "logics::Position": ((-1065.854, -280.8526)),
+        "logics::Position": ((-1062.5, -275.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1844,7 +1844,7 @@
         "logics::DevicePins": ([
           4294000688,
         ]),
-        "logics::Position": ((-1071.854, -382.85257)),
+        "logics::Position": ((-1075.0, -387.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1855,7 +1855,7 @@
         "logics::DevicePins": ([
           4294000689,
         ]),
-        "logics::Position": ((-454.27557, -172.88359)),
+        "logics::Position": ((-450.0, -175.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1866,7 +1866,7 @@
         "logics::DevicePins": ([
           4294000690,
         ]),
-        "logics::Position": ((-513.3921, -54.5083)),
+        "logics::Position": ((-512.5, -50.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1877,7 +1877,7 @@
         "logics::DevicePins": ([
           4294000691,
         ]),
-        "logics::Position": ((-1165.9705, -26.477325)),
+        "logics::Position": ((-1162.5, -25.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1888,7 +1888,7 @@
         "logics::DevicePins": ([
           4294000692,
         ]),
-        "logics::Position": ((-1159.9706, 75.522675)),
+        "logics::Position": ((-1162.5, 75.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1899,7 +1899,7 @@
         "logics::DevicePins": ([
           4294000693,
         ]),
-        "logics::Position": ((-507.39215, 47.4917)),
+        "logics::Position": ((-512.5, 50.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1910,7 +1910,7 @@
         "logics::DevicePins": ([
           4294000694,
         ]),
-        "logics::Position": ((-548.3921, 183.49164)),
+        "logics::Position": ((-550.0, 187.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -1921,175 +1921,175 @@
         "logics::DevicePins": ([
           4294000695,
         ]),
-        "logics::Position": ((-1200.9705, 211.52264)),
+        "logics::Position": ((-1200.0, 212.5)),
         "logics::Rotation": (0.0),
       },
     ),
     4294000164: (
       components: {
         "logics::JointOf": (4294000188),
-        "logics::Position": ((-627.2756, -448.88354)),
+        "logics::Position": ((-625.0, -450.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000165: (
       components: {
         "logics::JointOf": (4294000188),
-        "logics::Position": ((-613.27563, -381.88354)),
+        "logics::Position": ((-612.5, -387.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000166: (
       components: {
         "logics::JointOf": (4294000193),
-        "logics::Position": ((-621.27563, -346.88358)),
+        "logics::Position": ((-625.0, -350.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000167: (
       components: {
         "logics::JointOf": (4294000193),
-        "logics::Position": ((-607.27563, -279.88358)),
+        "logics::Position": ((-612.5, -275.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000168: (
       components: {
         "logics::JointOf": (4294000202),
-        "logics::Position": ((-707.2756, -209.88358)),
+        "logics::Position": ((-712.5, -212.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000169: (
       components: {
         "logics::JointOf": (4294000202),
-        "logics::Position": ((-693.27563, -142.88358)),
+        "logics::Position": ((-687.5, -137.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000170: (
       components: {
         "logics::JointOf": (4294000205),
-        "logics::Position": ((-1273.854, -318.8526)),
+        "logics::Position": ((-1275.0, -325.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000171: (
       components: {
         "logics::JointOf": (4294000205),
-        "logics::Position": ((-1259.854, -251.8526)),
+        "logics::Position": ((-1262.5, -250.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000172: (
       components: {
         "logics::JointOf": (4294000208),
-        "logics::Position": ((-1279.854, -420.85257)),
+        "logics::Position": ((-1275.0, -425.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000173: (
       components: {
         "logics::JointOf": (4294000208),
-        "logics::Position": ((-1265.854, -353.85257)),
+        "logics::Position": ((-1262.5, -350.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000174: (
       components: {
         "logics::JointOf": (4294000212),
-        "logics::Position": ((-721.39215, -92.5083)),
+        "logics::Position": ((-725.0, -87.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000175: (
       components: {
         "logics::JointOf": (4294000212),
-        "logics::Position": ((-707.39215, -25.5083)),
+        "logics::Position": ((-712.5, -25.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000176: (
       components: {
         "logics::JointOf": (4294000214),
-        "logics::Position": ((-1373.9705, -64.477325)),
+        "logics::Position": ((-1375.0, -62.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000177: (
       components: {
         "logics::JointOf": (4294000214),
-        "logics::Position": ((-1359.9706, 2.5226746)),
+        "logics::Position": ((-1362.5, 0.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000178: (
       components: {
         "logics::JointOf": (4294000215),
-        "logics::Position": ((-1359.854, -181.8526)),
+        "logics::Position": ((-1362.5, -187.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000179: (
       components: {
         "logics::JointOf": (4294000215),
-        "logics::Position": ((-1345.854, -114.8526)),
+        "logics::Position": ((-1350.0, -112.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000180: (
       components: {
         "logics::JointOf": (4294000217),
-        "logics::Position": ((-715.39215, 9.491699)),
+        "logics::Position": ((-712.5, 12.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000181: (
       components: {
         "logics::JointOf": (4294000217),
-        "logics::Position": ((-701.39215, 76.4917)),
+        "logics::Position": ((-700.0, 75.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000182: (
       components: {
         "logics::JointOf": (4294000229),
-        "logics::Position": ((-1367.9705, 37.522675)),
+        "logics::Position": ((-1362.5, 37.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000183: (
       components: {
         "logics::JointOf": (4294000229),
-        "logics::Position": ((-1353.9706, 104.522644)),
+        "logics::Position": ((-1350.0, 100.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000184: (
       components: {
         "logics::JointOf": (4294000238),
-        "logics::Position": ((-801.3921, 146.49164)),
+        "logics::Position": ((-800.0, 150.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000185: (
       components: {
         "logics::JointOf": (4294000238),
-        "logics::Position": ((-787.39215, 213.49164)),
+        "logics::Position": ((-787.5, 212.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000186: (
       components: {
         "logics::JointOf": (4294000242),
-        "logics::Position": ((-1453.9705, 174.52264)),
+        "logics::Position": ((-1450.0, 175.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000187: (
       components: {
         "logics::JointOf": (4294000242),
-        "logics::Position": ((-1439.9706, 241.52264)),
+        "logics::Position": ((-1437.5, 237.5)),
         "logics::WireJointModel": (),
       },
     ),
@@ -2812,7 +2812,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((387.14325, 416.9551)),
+        "logics::Position": ((387.5, 412.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -2827,7 +2827,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((381.14337, 314.95514)),
+        "logics::Position": ((375.0, 312.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -2842,7 +2842,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((614.1434, 417.95514)),
+        "logics::Position": ((612.5, 412.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -2857,7 +2857,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((301.14325, 553.95514)),
+        "logics::Position": ((300.0, 550.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -2872,7 +2872,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((528.1434, 554.95514)),
+        "logics::Position": ((525.0, 550.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -2887,7 +2887,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-38.43506, 445.9861)),
+        "logics::Position": ((-37.5, 450.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -2902,7 +2902,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-44.43506, 343.98615)),
+        "logics::Position": ((-50.0, 350.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -2917,7 +2917,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((287.0268, 671.3304)),
+        "logics::Position": ((287.5, 675.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -2932,7 +2932,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((514.0268, 672.33044)),
+        "logics::Position": ((512.5, 675.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -2947,7 +2947,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-132.55157, 802.3614)),
+        "logics::Position": ((-137.5, 800.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -2962,7 +2962,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-359.55157, 801.3614)),
+        "logics::Position": ((-362.5, 800.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -2977,7 +2977,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-138.55157, 700.3614)),
+        "logics::Position": ((-137.5, 700.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -2992,7 +2992,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-365.55157, 699.3614)),
+        "logics::Position": ((-362.5, 700.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3007,7 +3007,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-351.43512, 581.9861)),
+        "logics::Position": ((-350.0, 587.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3022,7 +3022,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-265.43512, 444.98608)),
+        "logics::Position": ((-262.5, 450.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3037,7 +3037,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-124.43506, 582.9861)),
+        "logics::Position": ((-125.0, 587.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3052,7 +3052,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-271.43506, 342.98615)),
+        "logics::Position": ((-275.0, 337.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3067,7 +3067,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((293.0268, 773.3304)),
+        "logics::Position": ((287.5, 775.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3082,7 +3082,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((520.0268, 774.33044)),
+        "logics::Position": ((525.0, 775.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3097,7 +3097,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-218.55151, 939.3614)),
+        "logics::Position": ((-212.5, 937.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3112,7 +3112,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-445.55157, 938.3614)),
+        "logics::Position": ((-450.0, 937.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3127,7 +3127,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((207.0268, 910.3304)),
+        "logics::Position": ((212.5, 912.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3142,7 +3142,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((434.02692, 911.3304)),
+        "logics::Position": ((437.5, 912.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3157,7 +3157,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-678.82715, 300.47784)),
+        "logics::Position": ((-675.0, 300.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3172,7 +3172,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-672.82715, 402.47784)),
+        "logics::Position": ((-675.0, 400.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3187,7 +3187,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-905.82715, 299.47784)),
+        "logics::Position": ((-900.0, 300.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3202,7 +3202,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-899.8272, 401.4778)),
+        "logics::Position": ((-900.0, 400.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3217,7 +3217,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-985.8272, 538.47784)),
+        "logics::Position": ((-987.5, 537.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3232,7 +3232,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-758.82715, 539.47784)),
+        "logics::Position": ((-762.5, 537.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3247,7 +3247,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-999.94366, 655.8531)),
+        "logics::Position": ((-1000.0, 650.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3262,7 +3262,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-772.94366, 656.85315)),
+        "logics::Position": ((-775.0, 662.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3277,7 +3277,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-993.9437, 757.8531)),
+        "logics::Position": ((-1000.0, 762.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3292,7 +3292,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-766.94366, 758.85315)),
+        "logics::Position": ((-762.5, 762.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3307,7 +3307,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-852.9436, 895.853)),
+        "logics::Position": ((-850.0, 900.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3322,7 +3322,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1079.9436, 894.853)),
+        "logics::Position": ((-1075.0, 900.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3337,7 +3337,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1325.4055, 430.50882)),
+        "logics::Position": ((-1325.0, 425.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3352,7 +3352,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1331.4055, 328.50885)),
+        "logics::Position": ((-1337.5, 325.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3367,7 +3367,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1425.522, 684.8841)),
+        "logics::Position": ((-1425.0, 687.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3382,7 +3382,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1411.4055, 567.5088)),
+        "logics::Position": ((-1412.5, 562.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3397,7 +3397,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1419.522, 786.8841)),
+        "logics::Position": ((-1425.0, 787.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3412,7 +3412,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1505.522, 923.88403)),
+        "logics::Position": ((-1500.0, 925.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3427,7 +3427,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1552.4055, 429.5088)),
+        "logics::Position": ((-1550.0, 425.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3442,7 +3442,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1558.4055, 327.50885)),
+        "logics::Position": ((-1562.5, 325.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3457,7 +3457,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1638.4055, 566.5088)),
+        "logics::Position": ((-1637.5, 562.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3472,7 +3472,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1646.5222, 785.8841)),
+        "logics::Position": ((-1650.0, 787.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3487,7 +3487,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1652.522, 683.88403)),
+        "logics::Position": ((-1650.0, 687.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3502,7 +3502,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-1732.5222, 922.88403)),
+        "logics::Position": ((-1737.5, 925.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3513,7 +3513,7 @@
         "logics::DevicePins": ([
           4294000837,
         ]),
-        "logics::Position": ((208.14325, 418.9551)),
+        "logics::Position": ((212.5, 425.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3524,7 +3524,7 @@
         "logics::DevicePins": ([
           4294000838,
         ]),
-        "logics::Position": ((202.14325, 316.95514)),
+        "logics::Position": ((200.0, 312.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3535,7 +3535,7 @@
         "logics::DevicePins": ([
           4294000839,
         ]),
-        "logics::Position": ((108.026855, 673.33044)),
+        "logics::Position": ((112.5, 675.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3546,7 +3546,7 @@
         "logics::DevicePins": ([
           4294000840,
         ]),
-        "logics::Position": ((157.14325, 551.95514)),
+        "logics::Position": ((162.5, 550.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3557,7 +3557,7 @@
         "logics::DevicePins": ([
           4294000841,
         ]),
-        "logics::Position": ((114.026855, 775.3304)),
+        "logics::Position": ((112.5, 775.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3568,7 +3568,7 @@
         "logics::DevicePins": ([
           4294000842,
         ]),
-        "logics::Position": ((-589.5516, 936.3614)),
+        "logics::Position": ((-587.5, 937.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3579,7 +3579,7 @@
         "logics::DevicePins": ([
           4294000843,
         ]),
-        "logics::Position": ((-538.5516, 803.3614)),
+        "logics::Position": ((-537.5, 800.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3590,7 +3590,7 @@
         "logics::DevicePins": ([
           4294000844,
         ]),
-        "logics::Position": ((-544.5516, 701.3614)),
+        "logics::Position": ((-550.0, 700.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3601,7 +3601,7 @@
         "logics::DevicePins": ([
           4294000845,
         ]),
-        "logics::Position": ((-495.4351, 579.9861)),
+        "logics::Position": ((-500.0, 575.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3612,7 +3612,7 @@
         "logics::DevicePins": ([
           4294000846,
         ]),
-        "logics::Position": ((-444.4351, 446.98608)),
+        "logics::Position": ((-450.0, 450.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3623,7 +3623,7 @@
         "logics::DevicePins": ([
           4294000847,
         ]),
-        "logics::Position": ((-450.4351, 344.98615)),
+        "logics::Position": ((-450.0, 350.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3634,7 +3634,7 @@
         "logics::DevicePins": ([
           4294000848,
         ]),
-        "logics::Position": ((63.026855, 908.3304)),
+        "logics::Position": ((62.5, 912.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3645,7 +3645,7 @@
         "logics::DevicePins": ([
           4294000849,
         ]),
-        "logics::Position": ((-1078.8271, 403.4778)),
+        "logics::Position": ((-1075.0, 400.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3656,7 +3656,7 @@
         "logics::DevicePins": ([
           4294000850,
         ]),
-        "logics::Position": ((-1084.8271, 301.47784)),
+        "logics::Position": ((-1087.5, 300.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3667,7 +3667,7 @@
         "logics::DevicePins": ([
           4294000851,
         ]),
-        "logics::Position": ((-1129.8271, 536.47784)),
+        "logics::Position": ((-1125.0, 537.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3678,7 +3678,7 @@
         "logics::DevicePins": ([
           4294000852,
         ]),
-        "logics::Position": ((-1178.9436, 657.85315)),
+        "logics::Position": ((-1175.0, 662.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3689,7 +3689,7 @@
         "logics::DevicePins": ([
           4294000853,
         ]),
-        "logics::Position": ((-1172.9436, 759.8531)),
+        "logics::Position": ((-1175.0, 762.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3700,7 +3700,7 @@
         "logics::DevicePins": ([
           4294000854,
         ]),
-        "logics::Position": ((-1223.9436, 892.853)),
+        "logics::Position": ((-1225.0, 887.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3711,7 +3711,7 @@
         "logics::DevicePins": ([
           4294000855,
         ]),
-        "logics::Position": ((-1731.4055, 431.5088)),
+        "logics::Position": ((-1737.5, 437.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3722,7 +3722,7 @@
         "logics::DevicePins": ([
           4294000856,
         ]),
-        "logics::Position": ((-1737.4055, 329.50885)),
+        "logics::Position": ((-1737.5, 325.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3733,7 +3733,7 @@
         "logics::DevicePins": ([
           4294000857,
         ]),
-        "logics::Position": ((-1782.4055, 564.5088)),
+        "logics::Position": ((-1787.5, 562.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3744,7 +3744,7 @@
         "logics::DevicePins": ([
           4294000858,
         ]),
-        "logics::Position": ((-1825.5222, 787.8841)),
+        "logics::Position": ((-1825.0, 787.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3755,7 +3755,7 @@
         "logics::DevicePins": ([
           4294000859,
         ]),
-        "logics::Position": ((-1831.5222, 685.8841)),
+        "logics::Position": ((-1837.5, 687.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3766,7 +3766,7 @@
         "logics::DevicePins": ([
           4294000860,
         ]),
-        "logics::Position": ((-1876.5222, 920.88403)),
+        "logics::Position": ((-1875.0, 925.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3777,7 +3777,7 @@
         "logics::DevicePins": ([
           4294000861,
         ]),
-        "logics::Position": ((701.1434, 310.95514)),
+        "logics::Position": ((700.0, 312.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3788,7 +3788,7 @@
         "logics::DevicePins": ([
           4294000862,
         ]),
-        "logics::Position": ((707.14325, 412.9551)),
+        "logics::Position": ((712.5, 412.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3799,7 +3799,7 @@
         "logics::DevicePins": ([
           4294000863,
         ]),
-        "logics::Position": ((666.1434, 548.9551)),
+        "logics::Position": ((662.5, 550.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3810,7 +3810,7 @@
         "logics::DevicePins": ([
           4294000864,
         ]),
-        "logics::Position": ((-45.551575, 695.3614)),
+        "logics::Position": ((-50.0, 700.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3821,7 +3821,7 @@
         "logics::DevicePins": ([
           4294000865,
         ]),
-        "logics::Position": ((13.564941, 576.9861)),
+        "logics::Position": ((12.5, 575.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3832,7 +3832,7 @@
         "logics::DevicePins": ([
           4294000866,
         ]),
-        "logics::Position": ((54.56488, 440.98608)),
+        "logics::Position": ((50.0, 437.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3843,7 +3843,7 @@
         "logics::DevicePins": ([
           4294000867,
         ]),
-        "logics::Position": ((48.56494, 338.98615)),
+        "logics::Position": ((50.0, 337.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3854,7 +3854,7 @@
         "logics::DevicePins": ([
           4294000868,
         ]),
-        "logics::Position": ((607.0268, 667.3304)),
+        "logics::Position": ((612.5, 662.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3865,7 +3865,7 @@
         "logics::DevicePins": ([
           4294000869,
         ]),
-        "logics::Position": ((-39.551575, 797.3613)),
+        "logics::Position": ((-37.5, 800.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3876,7 +3876,7 @@
         "logics::DevicePins": ([
           4294000870,
         ]),
-        "logics::Position": ((613.0268, 769.3304)),
+        "logics::Position": ((612.5, 775.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3887,7 +3887,7 @@
         "logics::DevicePins": ([
           4294000871,
         ]),
-        "logics::Position": ((-80.551575, 933.3613)),
+        "logics::Position": ((-75.0, 937.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3898,7 +3898,7 @@
         "logics::DevicePins": ([
           4294000872,
         ]),
-        "logics::Position": ((572.0268, 905.3304)),
+        "logics::Position": ((575.0, 900.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3909,7 +3909,7 @@
         "logics::DevicePins": ([
           4294000873,
         ]),
-        "logics::Position": ((-585.82715, 295.47784)),
+        "logics::Position": ((-587.5, 300.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3920,7 +3920,7 @@
         "logics::DevicePins": ([
           4294000874,
         ]),
-        "logics::Position": ((-579.8272, 397.4778)),
+        "logics::Position": ((-575.0, 400.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3931,7 +3931,7 @@
         "logics::DevicePins": ([
           4294000875,
         ]),
-        "logics::Position": ((-620.82715, 533.4778)),
+        "logics::Position": ((-625.0, 537.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3942,7 +3942,7 @@
         "logics::DevicePins": ([
           4294000876,
         ]),
-        "logics::Position": ((-679.94366, 651.8531)),
+        "logics::Position": ((-675.0, 650.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3953,7 +3953,7 @@
         "logics::DevicePins": ([
           4294000877,
         ]),
-        "logics::Position": ((-673.9437, 753.8531)),
+        "logics::Position": ((-675.0, 750.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3964,7 +3964,7 @@
         "logics::DevicePins": ([
           4294000878,
         ]),
-        "logics::Position": ((-714.94366, 889.853)),
+        "logics::Position": ((-712.5, 887.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3975,7 +3975,7 @@
         "logics::DevicePins": ([
           4294000879,
         ]),
-        "logics::Position": ((-1273.4055, 561.5088)),
+        "logics::Position": ((-1275.0, 562.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3986,7 +3986,7 @@
         "logics::DevicePins": ([
           4294000880,
         ]),
-        "logics::Position": ((-1232.4055, 425.5088)),
+        "logics::Position": ((-1237.5, 425.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -3997,7 +3997,7 @@
         "logics::DevicePins": ([
           4294000881,
         ]),
-        "logics::Position": ((-1238.4055, 323.50885)),
+        "logics::Position": ((-1237.5, 325.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -4008,7 +4008,7 @@
         "logics::DevicePins": ([
           4294000882,
         ]),
-        "logics::Position": ((-1332.522, 679.88403)),
+        "logics::Position": ((-1337.5, 675.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -4019,7 +4019,7 @@
         "logics::DevicePins": ([
           4294000883,
         ]),
-        "logics::Position": ((-1326.5222, 781.8841)),
+        "logics::Position": ((-1325.0, 787.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -4030,343 +4030,343 @@
         "logics::DevicePins": ([
           4294000884,
         ]),
-        "logics::Position": ((-1367.522, 917.88403)),
+        "logics::Position": ((-1362.5, 912.5)),
         "logics::Rotation": (0.0),
       },
     ),
     4294000343: (
       components: {
         "logics::JointOf": (4294000391),
-        "logics::Position": ((493.14337, 272.95514)),
+        "logics::Position": ((487.5, 275.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000344: (
       components: {
         "logics::JointOf": (4294000391),
-        "logics::Position": ((507.14325, 339.95514)),
+        "logics::Position": ((512.5, 337.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000345: (
       components: {
         "logics::JointOf": (4294000394),
-        "logics::Position": ((499.14325, 374.9551)),
+        "logics::Position": ((500.0, 375.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000346: (
       components: {
         "logics::JointOf": (4294000394),
-        "logics::Position": ((513.14325, 441.9551)),
+        "logics::Position": ((512.5, 437.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000347: (
       components: {
         "logics::JointOf": (4294000403),
-        "logics::Position": ((413.14337, 511.9551)),
+        "logics::Position": ((412.5, 512.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000348: (
       components: {
         "logics::JointOf": (4294000403),
-        "logics::Position": ((427.14325, 578.9551)),
+        "logics::Position": ((425.0, 575.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000349: (
       components: {
         "logics::JointOf": (4294000411),
-        "logics::Position": ((399.0268, 629.3304)),
+        "logics::Position": ((400.0, 625.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000350: (
       components: {
         "logics::JointOf": (4294000411),
-        "logics::Position": ((413.0268, 696.3304)),
+        "logics::Position": ((412.5, 700.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000351: (
       components: {
         "logics::JointOf": (4294000415),
-        "logics::Position": ((-153.43512, 402.98608)),
+        "logics::Position": ((-150.0, 400.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000352: (
       components: {
         "logics::JointOf": (4294000415),
-        "logics::Position": ((-139.43512, 469.98608)),
+        "logics::Position": ((-137.5, 475.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000353: (
       components: {
         "logics::JointOf": (4294000417),
-        "logics::Position": ((-159.43506, 300.98615)),
+        "logics::Position": ((-162.5, 300.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000354: (
       components: {
         "logics::JointOf": (4294000417),
-        "logics::Position": ((-145.43512, 367.98615)),
+        "logics::Position": ((-150.0, 362.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000355: (
       components: {
         "logics::JointOf": (4294000419),
-        "logics::Position": ((-253.55157, 657.3614)),
+        "logics::Position": ((-250.0, 662.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000356: (
       components: {
         "logics::JointOf": (4294000419),
-        "logics::Position": ((-239.55164, 724.3614)),
+        "logics::Position": ((-237.5, 725.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000357: (
       components: {
         "logics::JointOf": (4294000420),
-        "logics::Position": ((-239.43506, 539.9861)),
+        "logics::Position": ((-237.5, 537.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000358: (
       components: {
         "logics::JointOf": (4294000420),
-        "logics::Position": ((-225.43512, 606.9861)),
+        "logics::Position": ((-225.0, 612.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000359: (
       components: {
         "logics::JointOf": (4294000422),
-        "logics::Position": ((405.0268, 731.3304)),
+        "logics::Position": ((400.0, 737.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000360: (
       components: {
         "logics::JointOf": (4294000422),
-        "logics::Position": ((419.0268, 798.3304)),
+        "logics::Position": ((425.0, 800.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000361: (
       components: {
         "logics::JointOf": (4294000434),
-        "logics::Position": ((-247.55157, 759.3613)),
+        "logics::Position": ((-250.0, 762.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000362: (
       components: {
         "logics::JointOf": (4294000434),
-        "logics::Position": ((-233.55164, 826.3613)),
+        "logics::Position": ((-237.5, 825.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000363: (
       components: {
         "logics::JointOf": (4294000441),
-        "logics::Position": ((319.0268, 868.3304)),
+        "logics::Position": ((325.0, 862.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000364: (
       components: {
         "logics::JointOf": (4294000441),
-        "logics::Position": ((333.0268, 935.3304)),
+        "logics::Position": ((337.5, 937.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000365: (
       components: {
         "logics::JointOf": (4294000454),
-        "logics::Position": ((-333.55157, 896.3614)),
+        "logics::Position": ((-337.5, 900.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000366: (
       components: {
         "logics::JointOf": (4294000454),
-        "logics::Position": ((-319.55157, 963.3613)),
+        "logics::Position": ((-325.0, 962.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000367: (
       components: {
         "logics::JointOf": (4294000458),
-        "logics::Position": ((-967.94366, 852.853)),
+        "logics::Position": ((-962.5, 850.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000368: (
       components: {
         "logics::JointOf": (4294000458),
-        "logics::Position": ((-953.9437, 919.853)),
+        "logics::Position": ((-950.0, 925.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000369: (
       components: {
         "logics::JointOf": (4294000460),
-        "logics::Position": ((-881.9437, 715.8531)),
+        "logics::Position": ((-887.5, 712.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000370: (
       components: {
         "logics::JointOf": (4294000460),
-        "logics::Position": ((-867.9437, 782.8531)),
+        "logics::Position": ((-862.5, 787.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000371: (
       components: {
         "logics::JointOf": (4294000463),
-        "logics::Position": ((-887.9437, 613.8531)),
+        "logics::Position": ((-887.5, 612.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000372: (
       components: {
         "logics::JointOf": (4294000463),
-        "logics::Position": ((-873.9437, 680.8531)),
+        "logics::Position": ((-875.0, 675.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000373: (
       components: {
         "logics::JointOf": (4294000465),
-        "logics::Position": ((-873.82715, 496.4778)),
+        "logics::Position": ((-875.0, 500.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000374: (
       components: {
         "logics::JointOf": (4294000465),
-        "logics::Position": ((-859.8272, 563.4778)),
+        "logics::Position": ((-862.5, 562.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000375: (
       components: {
         "logics::JointOf": (4294000470),
-        "logics::Position": ((-787.8272, 359.47784)),
+        "logics::Position": ((-787.5, 362.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000376: (
       components: {
         "logics::JointOf": (4294000470),
-        "logics::Position": ((-773.8272, 426.4778)),
+        "logics::Position": ((-775.0, 425.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000377: (
       components: {
         "logics::JointOf": (4294000472),
-        "logics::Position": ((-793.82715, 257.47784)),
+        "logics::Position": ((-800.0, 262.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000378: (
       components: {
         "logics::JointOf": (4294000472),
-        "logics::Position": ((-779.8272, 324.47784)),
+        "logics::Position": ((-775.0, 325.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000379: (
       components: {
         "logics::JointOf": (4294000485),
-        "logics::Position": ((-1446.4055, 285.50885)),
+        "logics::Position": ((-1450.0, 287.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000380: (
       components: {
         "logics::JointOf": (4294000485),
-        "logics::Position": ((-1432.4055, 352.50885)),
+        "logics::Position": ((-1437.5, 350.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000381: (
       components: {
         "logics::JointOf": (4294000489),
-        "logics::Position": ((-1440.4055, 387.5088)),
+        "logics::Position": ((-1437.5, 387.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000382: (
       components: {
         "logics::JointOf": (4294000489),
-        "logics::Position": ((-1426.4055, 454.5088)),
+        "logics::Position": ((-1425.0, 450.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000383: (
       components: {
         "logics::JointOf": (4294000492),
-        "logics::Position": ((-1540.522, 641.88403)),
+        "logics::Position": ((-1537.5, 637.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000384: (
       components: {
         "logics::JointOf": (4294000492),
-        "logics::Position": ((-1526.5222, 708.88403)),
+        "logics::Position": ((-1525.0, 712.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000385: (
       components: {
         "logics::JointOf": (4294000494),
-        "logics::Position": ((-1526.4055, 524.5088)),
+        "logics::Position": ((-1525.0, 525.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000386: (
       components: {
         "logics::JointOf": (4294000494),
-        "logics::Position": ((-1512.4055, 591.5088)),
+        "logics::Position": ((-1512.5, 587.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000387: (
       components: {
         "logics::JointOf": (4294000495),
-        "logics::Position": ((-1534.522, 743.88403)),
+        "logics::Position": ((-1537.5, 750.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000388: (
       components: {
         "logics::JointOf": (4294000495),
-        "logics::Position": ((-1520.5222, 810.88403)),
+        "logics::Position": ((-1525.0, 812.5)),
         "logics::WireJointModel": (),
       },
     ),
     4294000389: (
       components: {
         "logics::JointOf": (4294000498),
-        "logics::Position": ((-1620.522, 880.88403)),
+        "logics::Position": ((-1625.0, 875.0)),
         "logics::WireJointModel": (),
       },
     ),
     4294000390: (
       components: {
         "logics::JointOf": (4294000498),
-        "logics::Position": ((-1606.5222, 947.88403)),
+        "logics::Position": ((-1612.5, 950.0)),
         "logics::WireJointModel": (),
       },
     ),
@@ -5797,7 +5797,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((34.00003, 95.999985)),
+        "logics::Position": ((37.5, 100.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -5808,7 +5808,7 @@
         "logics::DevicePins": ([
           4294000888,
         ]),
-        "logics::Position": ((-423.0, 229.99997)),
+        "logics::Position": ((-425.0, 225.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -5830,7 +5830,7 @@
         "logics::DevicePins": ([
           4294000889,
         ]),
-        "logics::Position": ((86.0, 226.99994)),
+        "logics::Position": ((87.5, 225.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -5878,7 +5878,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-279.0, 231.99997)),
+        "logics::Position": ((-275.0, 237.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -5915,7 +5915,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((373.57843, 203.96896)),
+        "logics::Position": ((375.0, 200.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -5930,7 +5930,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-739.2756, -406.88354)),
+        "logics::Position": ((-737.5, -412.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -5945,7 +5945,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((608.1434, 315.95514)),
+        "logics::Position": ((612.5, 312.5)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -5956,7 +5956,7 @@
         "logics::DevicePins": ([
           4294000902,
         ]),
-        "logics::Position": ((-372.0, 96.99998)),
+        "logics::Position": ((-375.0, 100.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -5971,7 +5971,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((28.00003, -5.9999924)),
+        "logics::Position": ((25.0, 0.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -5986,7 +5986,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-184.88351, -124.37529)),
+        "logics::Position": ((-187.5, -125.0)),
         "logics::Rotation": (0.0),
       },
     ),
@@ -6001,7 +6001,7 @@
         "logics::GenericChip": (
           name: "AND-2",
         ),
-        "logics::Position": ((-51.99996, 232.99997)),
+        "logics::Position": ((-50.0, 237.5)),
         "logics::Rotation": (0.0),
       },
     ),

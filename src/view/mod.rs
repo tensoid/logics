@@ -7,6 +7,7 @@ pub mod bounding_box;
 pub mod clock;
 pub mod device;
 pub mod generic_chip;
+pub mod grid;
 pub mod pin;
 pub mod render_settings;
 pub mod selection;
@@ -22,6 +23,7 @@ use bounding_box::update_device_bounding_boxes;
 use clock::build_clock_view;
 use device::{update_device_positions, update_device_rotation, DeviceViewKind};
 use generic_chip::build_generic_chip_view;
+use grid::GridPlugin;
 use render_settings::init_render_settings;
 use selection::{update_selection_outlines, update_wire_selection_outlines};
 use wire::{build_wire_view, update_wire_bbox, update_wire_view_signal_colors, update_wire_views};
@@ -31,6 +33,7 @@ pub struct ViewPlugin;
 impl Plugin for ViewPlugin {
     fn build(&self, app: &mut App) {
         init_render_settings(app);
+        app.add_plugins(GridPlugin);
         shape_path::add_shape_systems(app);
 
         // building views

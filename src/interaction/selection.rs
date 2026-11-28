@@ -13,6 +13,7 @@ use crate::{
     model::{
         devices::device::DeviceModel,
         editor::{Dragged, EditCommitted, Selected},
+        grid::snap_to_grid,
         position::Position,
         rotation::Rotation,
         wire::{WireJointModel, WireModel},
@@ -90,10 +91,16 @@ pub fn start_drag(
     }
 }
 
-/// Moves the dragged models with the cursor.
+/// Moves the dragged models with the cursor, snapped to the grid.
+///
+/// Every model is snapped on its own, so models that are on the grid keep their distances
+/// and models that are not (yet) on the grid are moved onto it.
 pub fn drag(cursor: Res<CursorWorldPosition>, mut q_dragged: Query<(&mut Position, &Dragged)>) {
     for (mut position, dragged) in q_dragged.iter_mut() {
-        position.0 = cursor.0 + dragged.cursor_offset.0;
+        let snapped = snap_to_grid(cursor.0 + dragged.cursor_offset.0);
+        if position.0 != snapped {
+            position.0 = snapped;
+        }
     }
 }
 

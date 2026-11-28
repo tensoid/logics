@@ -7,6 +7,7 @@ use crate::{
     model::{
         devices::{binary_io::BinarySwitch, device::DeviceRegistry},
         editor::{Dragged, EditCommitted, Selected},
+        grid::snap_to_grid,
         pin::DevicePins,
         position::Position,
         signal::{SignalState, TrackedSignal},
@@ -33,7 +34,7 @@ pub fn spawn_devices(
         let Some(entity) = device_registry.spawn(
             &spawn_message.device_id,
             &mut commands,
-            spawn_message.position,
+            Position(snap_to_grid(spawn_message.position.0)),
         ) else {
             warn!("Tried to spawn unknown device: {}", spawn_message.device_id);
             continue;
