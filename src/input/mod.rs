@@ -19,7 +19,10 @@ use crate::{
         copy_paste::{CopySelection, PasteClipboard},
         selection::{DeleteSelected, RotateSelected, SelectAll},
     },
-    io::{chips::SaveAsChip, LoadRequest, NewFile, SaveRequest},
+    io::{
+        chips::{EditChip, SaveAsChip},
+        LoadRequest, NewFile, SaveRequest,
+    },
     sets::DesignerSet,
     simulation::control::{StepSimulation, ToggleSimulation},
     ui::rename::RenameSelected,
@@ -39,6 +42,7 @@ impl Plugin for InputPlugin {
             .bind(KeyChord::ctrl('v'), PasteClipboard)
             .bind(KeyChord::ctrl('s'), SaveRequest)
             .bind(KeyChord::ctrl_shift('s'), SaveAsChip)
+            .bind(KeyChord::ctrl('e'), EditChip)
             .bind(KeyChord::key(KeyCode::F2), RenameSelected)
             .bind(KeyChord::ctrl('l'), LoadRequest)
             .bind(KeyChord::ctrl('n'), NewFile)

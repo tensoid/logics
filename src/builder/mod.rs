@@ -24,7 +24,14 @@ use bevy::{
 };
 
 use crate::model::{
-    devices::{device::DeviceRegistry, hex::HEX_PIN_LABELS},
+    devices::{
+        custom_chip::{
+            circuit_of, expand_custom_chips, register_chip, ChipDefinition, ChipDefinitions,
+            DeviceName,
+        },
+        device::DeviceRegistry,
+        hex::HEX_PIN_LABELS,
+    },
     grid::snap_to_grid,
     pin::{DevicePins, PinModel},
     position::Position,
@@ -64,6 +71,7 @@ struct PlannedDevice {
     id: String,
     position: Vec2,
     quarter_turns: i32,
+    name: Option<String>,
 }
 
 /// Collects devices and connections, see the [module documentation](self).
@@ -87,10 +95,20 @@ impl BuiltCircuit {
 #[derive(Debug, PartialEq)]
 pub enum BuildError {
     UnknownDevice(String),
-    UnknownPin { device: String, label: String },
-    Overlap { a: String, b: String },
-    NoRoute { from: String },
+    UnknownPin {
+        device: String,
+        label: String,
+    },
+    Overlap {
+        a: String,
+        b: String,
+    },
+    NoRoute {
+        from: String,
+    },
     WrongNets,
+    /// The circuit could not be made into a chip.
+    Chip(String),
 }
 
 impl fmt::Display for BuildError {
@@ -101,6 +119,7 @@ impl fmt::Display for BuildError {
             Self::Overlap { a, b } => write!(f, "{a} and {b} overlap"),
             Self::NoRoute { from } => write!(f, "found no route from {from}"),
             Self::WrongNets => write!(f, "the routed wires do not connect the requested pins"),
+            Self::Chip(error) => write!(f, "the circuit is no chip: {error}"),
         }
     }
 }
@@ -124,8 +143,15 @@ impl CircuitBuilder {
             id: id.to_string(),
             position: snap_to_grid(Vec2::new(x, y)),
             quarter_turns,
+            name: None,
         });
         DeviceRef(self.devices.len() - 1)
+    }
+
+    /// Names a device. The names of switches and displays are the pin names of a chip,
+    /// see [`CircuitBuilder::build_chip`].
+    pub fn name(&mut self, device: DeviceRef, name: impl Into<String>) {
+        self.devices[device.0].name = Some(name.into());
     }
 
     /// Connects two pins. Connected pins form nets, a net can connect any number of pins.
@@ -143,7 +169,7 @@ impl CircuitBuilder {
         }
     }
 
-    fn name(&self, device: DeviceRef) -> String {
+    fn describe(&self, device: DeviceRef) -> String {
         let planned = &self.devices[device.0];
         format!("{} at {}", planned.id, planned.position)
     }
@@ -164,6 +190,9 @@ impl CircuitBuilder {
                 commands
                     .entity(device)
                     .insert(Rotation::quarter_turns(planned.quarter_turns));
+                if let Some(name) = &planned.name {
+                    commands.entity(device).insert(DeviceName(name.clone()));
+                }
                 devices.push(device);
             }
         });
@@ -190,7 +219,7 @@ impl CircuitBuilder {
             pins.get(pin)
                 .copied()
                 .ok_or_else(|| BuildError::UnknownPin {
-                    device: self.name(pin.device),
+                    device: self.describe(pin.device),
                     label: pin.label.clone(),
                 })
         };
@@ -273,6 +302,39 @@ impl CircuitBuilder {
         Ok(BuiltCircuit { devices })
     }
 
+    /// Builds the circuit as custom chip called `name` and makes it known, so it can be placed
+    /// (also by other builders). Its switches and displays are the pins of the chip.
+    ///
+    /// The circuit is built in a world of its own, so it does not touch what is in `world`.
+    pub fn build_chip(self, world: &mut World, name: &str) -> Result<ChipDefinition, BuildError> {
+        // lend the devices and chips to the world the chip is built in
+        let mut chip_world = World::new();
+        chip_world.insert_resource(world.resource::<AppTypeRegistry>().clone());
+        chip_world.insert_resource(world.remove_resource::<DeviceRegistry>().unwrap());
+        chip_world.insert_resource(
+            world
+                .remove_resource::<ChipDefinitions>()
+                .unwrap_or_default(),
+        );
+
+        let built = self.build(&mut chip_world).map(|_| {
+            // chips used inside get their circuits
+            expand_custom_chips(&mut chip_world);
+            circuit_of(&mut chip_world)
+        });
+
+        world.insert_resource(chip_world.remove_resource::<DeviceRegistry>().unwrap());
+        world.insert_resource(chip_world.remove_resource::<ChipDefinitions>().unwrap());
+        let circuit = built?;
+
+        let registry = world.resource::<AppTypeRegistry>().clone();
+        let definition = ChipDefinition::from_circuit(name, &circuit, &registry)
+            .map_err(|error| BuildError::Chip(error.to_string()))?;
+        register_chip(world, definition.clone())
+            .map_err(|error| BuildError::Chip(error.to_string()))?;
+        Ok(definition)
+    }
+
     /// Center and rotated size of every device body.
     fn bodies(&self, world: &World) -> Result<Vec<(Vec2, Vec2)>, BuildError> {
         let registry = world.resource::<DeviceRegistry>();
@@ -299,8 +361,8 @@ impl CircuitBuilder {
                 let gap = (a - b).abs() - (a_size + b_size) / 2.0;
                 if gap.x < 12.5 && gap.y < 12.5 {
                     return Err(BuildError::Overlap {
-                        a: self.name(DeviceRef(i)),
-                        b: self.name(DeviceRef(j)),
+                        a: self.describe(DeviceRef(i)),
+                        b: self.describe(DeviceRef(j)),
                     });
                 }
             }

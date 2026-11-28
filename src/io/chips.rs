@@ -1,8 +1,10 @@
 //! The chip library: custom chips, one save file each, in the `chips` folder.
 //!
 //! The library is loaded when the app starts. "Save as chip" saves the circuit into the folder
-//! and makes it available as chip right away, a chip file is a normal save file that can be
-//! opened and edited like any other circuit.
+//! and makes it available as chip right away. A chip file is a normal save file: "edit chip"
+//! opens it as the circuit, and saving it updates the chip, also the placed copies of it in
+//! the open circuit. Circuits that are loaded later update their copies (see
+//! [`update_outdated_chips`](crate::model::devices::custom_chip::update_outdated_chips)).
 
 use std::path::{Path, PathBuf};
 
@@ -10,15 +12,28 @@ use bevy::{prelude::*, tasks::AsyncComputeTaskPool};
 use crossbeam_channel::{bounded, Receiver, Sender};
 use rfd::AsyncFileDialog;
 
+use moonshine_save::prelude::*;
+
 use crate::{
-    io::{project_folder, save_world},
-    model::devices::custom_chip::{circuit_of, register_chip, ChipDefinition},
+    io::{project_folder, save_world, ActiveSaveFile},
+    model::{
+        devices::custom_chip::{
+            circuit_of, register_chip, update_placed_chips, ChipDefinition, ChipDefinitions,
+            CustomChip, InsideChip,
+        },
+        editor::Selected,
+    },
 };
 
 /// Opens a file dialog in the chip library and saves the circuit as chip,
 /// the file name is the name of the chip.
 #[derive(Message, Clone)]
 pub struct SaveAsChip;
+
+/// Opens the circuit of the selected placed chip to edit it.
+/// A chip that is not in the chip library (it came with a save file) is added to it.
+#[derive(Message, Clone)]
+pub struct EditChip;
 
 struct ChipFilePick(PathBuf);
 
@@ -34,6 +49,8 @@ impl Plugin for ChipLibraryPlugin {
     fn build(&self, app: &mut App) {
         let (sender, receiver) = bounded(1);
         app.add_message::<SaveAsChip>()
+            .add_message::<EditChip>()
+            .add_systems(Update, edit_selected_chip.run_if(on_message::<EditChip>))
             .insert_resource(ChipFileSender(sender))
             .insert_resource(ChipFileReceiver(receiver))
             .add_systems(Startup, load_chip_library)
@@ -113,15 +130,67 @@ fn handle_chip_file_picked(world: &mut World) {
 
 /// Saves the circuit in `world` as chip file at `path` and makes the chip known.
 pub fn save_as_chip(world: &mut World, path: &Path) -> Result<(), String> {
+    update_chip_from_circuit(world, path)?;
+    world.trigger_save(save_world(path.to_path_buf()));
+    Ok(())
+}
+
+/// Makes the circuit in `world` the chip named after `path`, and updates its placed copies.
+fn update_chip_from_circuit(world: &mut World, path: &Path) -> Result<(), String> {
     let name = chip_name(path).ok_or("the chip needs a name")?;
     let registry = world.resource::<AppTypeRegistry>().clone();
     let circuit = circuit_of(world);
     let definition =
         ChipDefinition::from_circuit(&name, &circuit, &registry).map_err(|e| e.to_string())?;
     register_chip(world, definition).map_err(|error| error.to_string())?;
-
-    use moonshine_save::prelude::TriggerSave;
-    world.trigger_save(save_world(path.to_path_buf()));
+    update_placed_chips(world, &name);
     info!("Saved the circuit as chip {name}");
     Ok(())
+}
+
+fn is_in_chips_folder(path: &Path) -> bool {
+    let canonical = |path: &Path| path.canonicalize().unwrap_or_else(|_| path.to_path_buf());
+    path.parent()
+        .is_some_and(|folder| canonical(folder) == canonical(&chips_folder()))
+}
+
+/// Updates the chip after its file in the chip library was saved.
+pub fn update_chip_after_save(world: &mut World, path: &Path) {
+    if !is_in_chips_folder(path) {
+        return;
+    }
+    if let Err(error) = update_chip_from_circuit(world, path) {
+        warn!(
+            "{} is in the chip library, but is no chip: {error}",
+            path.display()
+        );
+    }
+}
+
+/// Opens the file of the selected chip as the circuit, see [`EditChip`].
+fn edit_selected_chip(world: &mut World) {
+    let selected: Vec<String> = world
+        .query_filtered::<&CustomChip, (With<Selected>, Without<InsideChip>)>()
+        .iter(world)
+        .map(|chip| chip.name.clone())
+        .collect();
+    let [name] = selected.as_slice() else {
+        return;
+    };
+
+    let path = chips_folder().join(format!("{name}.ron"));
+    if !path.exists() {
+        let Some(definition) = world.resource::<ChipDefinitions>().get(name) else {
+            return;
+        };
+        let written = std::fs::create_dir_all(chips_folder())
+            .and_then(|()| std::fs::write(&path, &definition.circuit));
+        if let Err(error) = written {
+            error!("Failed to add the chip {name} to the chip library: {error}");
+            return;
+        }
+    }
+
+    world.resource_mut::<ActiveSaveFile>().path = Some(path.clone());
+    world.trigger_load(LoadWorld::default_from_file(path));
 }

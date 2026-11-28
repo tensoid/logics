@@ -54,6 +54,7 @@ impl Plugin for DeviceModelPlugin {
             .add_observer(custom_chip::embed_chip_definition)
             .add_observer(|_: On<Loaded>, mut commands: Commands| {
                 commands.queue(custom_chip::register_embedded_chips);
+                commands.queue(custom_chip::update_outdated_chips);
             })
             .add_systems(PostUpdate, custom_chip::expand_custom_chips)
             .add_observer(perform_device_action);

@@ -23,8 +23,8 @@ use binary_io::{build_binary_display_view, build_binary_switch_view, update_bina
 use bounding_box::update_device_bounding_boxes;
 use clock::build_clock_view;
 use device::{
-    render_board_text_at_screen_size, update_device_name_labels, update_device_positions,
-    update_device_rotation, DeviceViewKind,
+    rebuild_updated_chip_view, render_board_text_at_screen_size, update_device_name_labels,
+    update_device_positions, update_device_rotation, DeviceViewKind,
 };
 use generic_chip::build_generic_chip_view;
 use grid::GridPlugin;
@@ -54,6 +54,7 @@ impl Plugin for ViewPlugin {
             .add_observer(build_clock_view)
             .add_observer(build_hex_input_view)
             .add_observer(build_hex_display_view)
+            .add_observer(rebuild_updated_chip_view)
             .add_observer(build_segment_view)
             .add_observer(build_node_view);
 

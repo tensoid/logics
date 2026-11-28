@@ -85,7 +85,7 @@ pub fn rebuild_netlist(
     q_pins: Query<(Entity, &PinModel)>,
     q_nodes: Query<Entity, With<WireNode>>,
     q_segments: Query<(Entity, &SegmentStart, &SegmentEnd)>,
-    q_custom_chips: Query<(&DevicePins, &ChipInterface)>,
+    q_custom_chips: Query<&ChipInterface>,
     q_pin_models: Query<&PinModel>,
     q_chips: Query<(&GenericChip, &DevicePins)>,
     chip_library: Res<ChipLibrary>,
@@ -113,8 +113,8 @@ pub fn rebuild_netlist(
     // the pins of custom chips are joined with the pins inside them. Neither of them drives
     // or reads the net, the devices inside do, they only show the signal.
     let mut joined = EntityHashSet::default();
-    for (pins, interface) in q_custom_chips.iter() {
-        for (pin, inside) in pins.iter().zip(interface.0.iter().copied()) {
+    for interface in q_custom_chips.iter() {
+        for (pin, inside) in interface.pairs() {
             if let (Some(&a), Some(&b)) = (index.get(&pin), index.get(&inside)) {
                 sets.union(a, b);
                 joined.extend([pin, inside]);

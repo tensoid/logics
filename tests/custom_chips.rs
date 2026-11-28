@@ -361,3 +361,92 @@ fn a_chip_file_is_a_save_file_of_its_circuit() {
     let _ = std::fs::remove_dir_all(&folder);
     assert_eq!(loaded.count::<With<DeviceModel>>(), 6);
 }
+
+/// A second version of the half adder chip: S is now an OR, C is gone, and there is a new
+/// output N (not A).
+fn half_adder_chip_v2(circuit: &mut TestCircuit) -> ChipDefinition {
+    let mut builder = CircuitBuilder::new();
+    let a = builder.place("SWITCH", -200.0, 100.0);
+    let b = builder.place("SWITCH", -200.0, -100.0);
+    let or = builder.place("OR-2", 0.0, 100.0);
+    let not = builder.place("NOT", 0.0, -100.0);
+    let s = builder.place("DISPLAY", 200.0, 100.0);
+    let n = builder.place("DISPLAY", 200.0, -100.0);
+    for (device, name) in [(a, "A"), (b, "B"), (s, "S"), (n, "N")] {
+        builder.name(device, name);
+    }
+    builder.connect_all([a.pin("Q"), or.pin("A"), not.pin("A")]);
+    builder.connect(b.pin("Q"), or.pin("B"));
+    builder.connect(or.pin("Q"), s.pin("Q"));
+    builder.connect(not.pin("Q"), n.pin("Q"));
+    builder.build_chip(circuit.app.world_mut(), "HALF").unwrap()
+}
+
+#[test]
+fn placed_chips_are_updated_to_a_new_version() {
+    use logics::model::{devices::custom_chip::update_placed_chips, wire::WireSegment};
+
+    let mut circuit = TestCircuit::new();
+    half_adder_chip(&mut circuit);
+    let (chip, switch_a, switch_b) = place_half_adder(&mut circuit, 0.0, 0.0);
+    // a display on the carry, its wire goes away with the pin
+    let display = circuit.place("DISPLAY", 300.0, -100.0);
+    circuit.app.update();
+    let (carry, display_in) = (circuit.pin(chip, "C"), circuit.pin(display, "Q"));
+    circuit.wire(carry, display_in);
+    circuit.commit();
+    assert_eq!(
+        circuit.count::<(With<WireSegment>, Without<InsideChip>)>(),
+        3
+    );
+
+    half_adder_chip_v2(&mut circuit);
+    let updated = update_placed_chips(circuit.app.world_mut(), "HALF");
+    circuit.commit();
+
+    assert_eq!(updated, 1);
+    let mut pins = labels(&mut circuit, chip);
+    pins.sort();
+    assert_eq!(pins, ["A", "B", "N", "S"]);
+    assert_eq!(
+        circuit.count::<(With<WireSegment>, Without<InsideChip>)>(),
+        2,
+        "the wires to A and B are kept, the one to C is gone"
+    );
+
+    // the new circuit is inside: S = A or B, N = not A
+    for (a, b) in [(Low, Low), (Low, High), (High, Low), (High, High)] {
+        circuit.set_switch(switch_a, a);
+        circuit.set_switch(switch_b, b);
+        circuit.tick(4);
+        let or = if a == High || b == High { High } else { Low };
+        let not = if a == High { Low } else { High };
+        assert_eq!(circuit.pin_signal(chip, "S"), or, "{a:?} or {b:?}");
+        assert_eq!(circuit.pin_signal(chip, "N"), not, "not {a:?}");
+    }
+}
+
+#[test]
+fn loading_a_circuit_updates_chips_that_changed_in_the_library() {
+    let mut circuit = TestCircuit::new();
+    half_adder_chip(&mut circuit);
+    place_half_adder(&mut circuit, 0.0, 0.0);
+    let path = temp_save_path("outdated-chip");
+    circuit.save(&path);
+
+    // another app, where the library has the new version
+    let mut newer = TestCircuit::new();
+    half_adder_chip_v2(&mut newer);
+    assert!(newer.load(&path));
+    let _ = std::fs::remove_file(&path);
+    newer.app.update();
+
+    let world = newer.app.world_mut();
+    let chip = world
+        .query_filtered::<Entity, (With<CustomChip>, Without<InsideChip>)>()
+        .single(world)
+        .unwrap();
+    let mut pins = labels(&mut newer, chip);
+    pins.sort();
+    assert_eq!(pins, ["A", "B", "N", "S"]);
+}

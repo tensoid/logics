@@ -31,7 +31,7 @@ use crate::model::{
         hex::{HexDisplay, HexInput},
         layout::{chip_size, pin_offset, Side, PIN_GAP},
     },
-    pin::{DevicePins, PinModel},
+    pin::{DevicePins, PinModel, PinOf},
     position::Position,
 };
 
@@ -71,12 +71,23 @@ impl FromWorld for InsideChip {
 #[relationship_target(relationship = InsideChip, linked_spawn)]
 pub struct ChipInternals(Vec<Entity>);
 
-/// For every pin of a custom chip, in the order of its [`DevicePins`],
-/// the pin inside the chip it is joined with.
+/// The pins of a custom chip and the pins inside the chip they are joined with,
+/// `outer[i]` with `inner[i]`. Pins are matched by their labels.
 #[derive(Component, Reflect, Default, Debug)]
 #[type_path = "logics"]
 #[reflect(Component, Default)]
-pub struct ChipInterface(#[entities] pub Vec<Entity>);
+pub struct ChipInterface {
+    #[entities]
+    pub outer: Vec<Entity>,
+    #[entities]
+    pub inner: Vec<Entity>,
+}
+
+impl ChipInterface {
+    pub fn pairs(&self) -> impl Iterator<Item = (Entity, Entity)> + '_ {
+        self.outer.iter().copied().zip(self.inner.iter().copied())
+    }
+}
 
 /// A pin of a custom chip: its label and the pin inside the circuit it stands for,
 /// as entity bits of the stored circuit.
@@ -164,6 +175,11 @@ pub fn circuit_of(world: &mut World) -> DynamicWorld {
         .query_filtered::<Entity, With<Save>>()
         .iter(world)
         .collect();
+    circuit_of_entities(world, entities)
+}
+
+/// The circuit made of the given entities, which have to contain everything they refer to.
+pub fn circuit_of_entities(world: &World, entities: Vec<Entity>) -> DynamicWorld {
     let registry = world.resource::<AppTypeRegistry>().read();
     DynamicWorldBuilder::from_world(world, &registry)
         .deny_all_resources()
@@ -431,15 +447,130 @@ pub fn expand_custom_chips(world: &mut World) {
                 }
             }
 
-            let interface = known
+            // join the pins of the chip with the pins inside by their labels
+            let outer: HashMap<String, Entity> = world
+                .get::<DevicePins>(chip)
+                .map(|pins| pins.to_vec())
+                .unwrap_or_default()
+                .into_iter()
+                .filter_map(|pin| Some((world.get::<PinModel>(pin)?.label.clone(), pin)))
+                .collect();
+            let mut interface = ChipInterface::default();
+            for pin in known
                 .definition
                 .inputs
                 .iter()
                 .chain(&known.definition.outputs)
-                .map(|pin| entity_map[&Entity::from_bits(pin.pin)])
-                .collect();
-            world.entity_mut(chip).insert(ChipInterface(interface));
+            {
+                let (Some(&outer), Some(&inner)) = (
+                    outer.get(&pin.label),
+                    entity_map.get(&Entity::from_bits(pin.pin)),
+                ) else {
+                    continue;
+                };
+                interface.outer.push(outer);
+                interface.inner.push(inner);
+            }
+            world.entity_mut(chip).insert(interface);
         });
+    }
+}
+
+/// Triggered on a placed chip that was updated to a new definition, its view has to be rebuilt.
+#[derive(EntityEvent, Clone, Copy, Debug)]
+pub struct ChipUpdated {
+    pub entity: Entity,
+}
+
+/// Updates a placed chip to the current definition of its chip.
+///
+/// The circuit inside is replaced (its state is lost). Pins are matched by their labels:
+/// pins that still exist keep their wires and get their new place, new pins are added and
+/// pins that are gone are removed together with their wires.
+/// The new circuit is spawned by [`expand_custom_chips`].
+fn update_chip(world: &mut World, chip: Entity, definition: &ChipDefinition) {
+    let inside: Vec<Entity> = world
+        .get::<ChipInternals>(chip)
+        .map(|internals| internals.iter().collect())
+        .unwrap_or_default();
+    for entity in inside {
+        // nested chips despawn their own circuits, some entities are gone already
+        if let Ok(entity) = world.get_entity_mut(entity) {
+            entity.despawn();
+        }
+    }
+    world
+        .entity_mut(chip)
+        .remove::<(ChipInterface, ChipInternals)>();
+
+    let pins: Vec<Entity> = world
+        .get::<DevicePins>(chip)
+        .map(|pins| pins.to_vec())
+        .unwrap_or_default();
+    let mut existing: HashMap<String, Entity> = pins
+        .into_iter()
+        .filter_map(|pin| Some((world.get::<PinModel>(pin)?.label.clone(), pin)))
+        .collect();
+    for model in definition.pins() {
+        match existing.remove(&model.label) {
+            Some(pin) => {
+                world.entity_mut(pin).insert(model);
+            }
+            None => {
+                world.spawn((model, PinOf(chip)));
+            }
+        }
+    }
+    for pin in existing.into_values() {
+        world.entity_mut(pin).despawn();
+    }
+
+    world.trigger(ChipUpdated { entity: chip });
+}
+
+/// Updates every placed chip called `name` (also inside other chips) to the current definition,
+/// and the definition embedded in the circuit. Returns how many chips were updated.
+pub fn update_placed_chips(world: &mut World, name: &str) -> usize {
+    let Some(definition) = world.resource::<ChipDefinitions>().get(name).cloned() else {
+        return 0;
+    };
+    let chips: Vec<Entity> = world
+        .query::<(Entity, &CustomChip)>()
+        .iter(world)
+        .filter(|(_, chip)| chip.name == name)
+        .map(|(entity, _)| entity)
+        .collect();
+    for &chip in &chips {
+        // the chip may be gone already, if it was inside an updated chip
+        if world.get_entity(chip).is_ok() {
+            update_chip(world, chip, &definition);
+        }
+    }
+    expand_custom_chips(world);
+
+    let mut embedded = world.resource_mut::<EmbeddedChips>();
+    if let Some(embedded) = embedded.0.iter_mut().find(|embedded| embedded.name == name) {
+        *embedded = definition;
+    }
+    chips.len()
+}
+
+/// Updates the placed chips whose definition changed since the circuit was saved
+/// (the chip was edited in the chip library).
+pub fn update_outdated_chips(world: &mut World) {
+    let embedded = world.resource::<EmbeddedChips>().0.clone();
+    for definition in embedded {
+        let outdated = world
+            .resource::<ChipDefinitions>()
+            .get(&definition.name)
+            .is_some_and(|known| *known != definition);
+        if outdated {
+            let count = update_placed_chips(world, &definition.name);
+            info!(
+                "Updated {count} placed {} chips to the chip library",
+                definition.name
+            );
+        }
     }
 }
 

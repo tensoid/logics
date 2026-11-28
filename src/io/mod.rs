@@ -134,7 +134,7 @@ fn handle_save_file_picked_result(
 ) {
     for result in receiver.try_iter() {
         active_save_file.path = Some(result.clone());
-        commands.trigger_save(save_world(result.0));
+        save_file(&mut commands, result.0);
     }
 }
 
@@ -155,7 +155,7 @@ fn handle_save_request(
     mut commands: Commands,
 ) {
     if let Some(active_save_file_path) = active_save_file.path.clone() {
-        commands.trigger_save(save_world(active_save_file_path));
+        save_file(&mut commands, active_save_file_path);
         return;
     }
 
@@ -197,6 +197,12 @@ fn handle_load_request(sender: Res<AsyncSender<LoadFilePick>>) {
             }
         })
         .detach();
+}
+
+/// Saves the circuit into a file. A file in the chip library also updates its chip.
+fn save_file(commands: &mut Commands, path: PathBuf) {
+    commands.trigger_save(save_world(path.clone()));
+    commands.queue(move |world: &mut World| chips::update_chip_after_save(world, &path));
 }
 
 /// Creates the save event for saving all models into the given file.

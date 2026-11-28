@@ -141,6 +141,17 @@ fn a_built_8_bit_adder_adds() {
     let (a, b, sum) = (digits(&adder.a), digits(&adder.b), digits(&adder.sum));
     let carry_out = built.device(adder.carry_out);
 
+    check_8_bit_adder(&mut circuit, &a, &b, &sum, carry_out);
+}
+
+/// Checks an 8-bit adder with two hex digits per number on edge cases and a spread of values.
+fn check_8_bit_adder(
+    circuit: &mut TestCircuit,
+    a: &[Entity],
+    b: &[Entity],
+    sum: &[Entity],
+    carry_out: Entity,
+) {
     let set = |circuit: &mut TestCircuit, inputs: &[Entity], value: u16| {
         for (digit, &device) in inputs.iter().enumerate() {
             let nibble = (value >> (4 * digit) & 0xF) as u8;
@@ -163,8 +174,8 @@ fn a_built_8_bit_adder_adds() {
         .collect();
     for &x in &values {
         for &y in &values {
-            set(&mut circuit, &a, x);
-            set(&mut circuit, &b, y);
+            set(circuit, a, x);
+            set(circuit, b, y);
             circuit.tick(30);
             let mut result = 0u16;
             for (digit, &device) in sum.iter().enumerate() {
@@ -180,4 +191,28 @@ fn a_built_8_bit_adder_adds() {
             assert_eq!(result, x + y, "{x} + {y}");
         }
     }
+}
+
+#[test]
+fn an_adder_from_full_adder_chips_adds() {
+    use logics::builder::blocks::{adder_from_chips, full_adder_chip};
+
+    let mut circuit = TestCircuit::new();
+    full_adder_chip(circuit.app.world_mut()).unwrap();
+    let mut builder = CircuitBuilder::new();
+    let adder = adder_from_chips(&mut builder, 8);
+    let built = builder.build(circuit.app.world_mut()).unwrap();
+    circuit.commit();
+    assert_wires_are_tidy(&mut circuit);
+
+    let digits = |devices: &[logics::builder::DeviceRef]| -> Vec<Entity> {
+        devices.iter().map(|&device| built.device(device)).collect()
+    };
+    check_8_bit_adder(
+        &mut circuit,
+        &digits(&adder.a),
+        &digits(&adder.b),
+        &digits(&adder.sum),
+        built.device(adder.carry_out),
+    );
 }

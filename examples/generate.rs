@@ -9,17 +9,27 @@ use std::path::PathBuf;
 
 use bevy::prelude::*;
 use logics::{
-    builder::{blocks::adder, CircuitBuilder},
+    builder::{
+        blocks::{adder, adder_from_chips, full_adder_chip},
+        CircuitBuilder,
+    },
     io::{save_world, IoPlugin},
     model::ModelPlugin,
     simulation::SimulationPlugin,
 };
 use moonshine_save::prelude::*;
 
-/// All circuits that can be generated, by name.
-fn circuit(name: &str) -> Option<CircuitBuilder> {
+/// All circuits that can be generated, by name. Chips they use are made in `world` first.
+fn circuit(name: &str, world: &mut World) -> Option<CircuitBuilder> {
     let mut builder = CircuitBuilder::new();
     match name {
+        "adder-8-chips" => {
+            if let Err(error) = full_adder_chip(world) {
+                eprintln!("making the full adder chip failed: {error}");
+                std::process::exit(1);
+            }
+            adder_from_chips(&mut builder, 8);
+        }
         "adder-4" => {
             adder(&mut builder, 4);
         }
@@ -31,7 +41,7 @@ fn circuit(name: &str) -> Option<CircuitBuilder> {
     Some(builder)
 }
 
-const NAMES: &str = "adder-4, adder-8";
+const NAMES: &str = "adder-4, adder-8, adder-8-chips";
 
 fn main() {
     let mut args = std::env::args().skip(1);
@@ -39,11 +49,6 @@ fn main() {
         eprintln!("usage: generate <circuit> <file>, circuits: {NAMES}");
         std::process::exit(2);
     };
-    let Some(builder) = circuit(&name) else {
-        eprintln!("unknown circuit {name}, circuits: {NAMES}");
-        std::process::exit(2);
-    };
-
     let mut app = App::new();
     app.add_plugins((
         MinimalPlugins,
@@ -54,6 +59,10 @@ fn main() {
     ));
     app.update();
 
+    let Some(builder) = circuit(&name, app.world_mut()) else {
+        eprintln!("unknown circuit {name}, circuits: {NAMES}");
+        std::process::exit(2);
+    };
     if let Err(error) = builder.build(app.world_mut()) {
         eprintln!("building {name} failed: {error}");
         std::process::exit(1);

@@ -10,7 +10,7 @@ use crate::{
     model::{
         devices::{
             action::DeviceAction,
-            custom_chip::{DeviceName, InsideChip},
+            custom_chip::{ChipUpdated, DeviceName, InsideChip},
             device::DeviceModel,
         },
         position::Position,
@@ -219,5 +219,17 @@ pub fn update_device_rotation(
             continue;
         };
         transform.rotation = Quat::from_rotation_z(rotation.0);
+    }
+}
+
+/// Rebuilds the view of a custom chip that was updated, its size and pins may have changed.
+/// The view is despawned, a new one is built for the chip in the next frame.
+pub fn rebuild_updated_chip_view(
+    event: On<ChipUpdated>,
+    q_devices: Query<&Viewable<DeviceViewKind>>,
+    mut commands: Commands,
+) {
+    if let Ok(viewable) = q_devices.get(event.entity) {
+        commands.entity(viewable.view().entity()).despawn();
     }
 }
