@@ -3,7 +3,7 @@
 use bevy::prelude::*;
 
 use crate::model::{
-    devices::device::{Device, DeviceModel},
+    devices::device::{Device, DeviceCategory, DeviceInfo, DeviceModel, DeviceSymbol},
     pin::{DevicePins, PinModel},
     position::Position,
 };
@@ -23,8 +23,14 @@ impl Device for BinarySwitch {
         )
     }
 
-    fn device_id() -> &'static str {
-        "SWITCH"
+    fn info() -> DeviceInfo {
+        DeviceInfo {
+            id: "SWITCH",
+            category: DeviceCategory::InputOutput,
+            inputs: 0,
+            outputs: 1,
+            symbol: DeviceSymbol::Power,
+        }
     }
 }
 
@@ -43,7 +49,13 @@ impl Device for BinaryDisplay {
         )
     }
 
-    fn device_id() -> &'static str {
-        "DISPLAY"
+    fn info() -> DeviceInfo {
+        DeviceInfo {
+            id: "DISPLAY",
+            category: DeviceCategory::InputOutput,
+            inputs: 1,
+            outputs: 0,
+            symbol: DeviceSymbol::Text("0"),
+        }
     }
 }

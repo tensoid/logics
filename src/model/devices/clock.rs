@@ -5,7 +5,7 @@ use std::time::Duration;
 use bevy::prelude::*;
 
 use crate::model::{
-    devices::device::{Device, DeviceModel},
+    devices::device::{Device, DeviceCategory, DeviceInfo, DeviceModel, DeviceSymbol},
     pin::{DevicePins, PinModel},
     position::Position,
 };
@@ -27,8 +27,14 @@ impl Device for Clock {
         )
     }
 
-    fn device_id() -> &'static str {
-        "CLOCK"
+    fn info() -> DeviceInfo {
+        DeviceInfo {
+            id: "CLOCK",
+            category: DeviceCategory::InputOutput,
+            inputs: 0,
+            outputs: 1,
+            symbol: DeviceSymbol::Text("C"),
+        }
     }
 }
 

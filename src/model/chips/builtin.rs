@@ -1,11 +1,13 @@
 //! The builtin chips.
 
-use crate::model::{chips::ChipDef, signal::Signal};
+use crate::model::{chips::ChipDef, devices::device::DeviceCategory, signal::Signal};
 
 use Signal::*;
 
 pub static AND_2: ChipDef = ChipDef {
     id: "AND-2",
+    category: DeviceCategory::Gates,
+    symbol: "&",
     inputs: &["B", "A"],
     outputs: &["Q"],
     logic: |i, o| o[0] = gate(i[0].current, i[1].current, |a, b| a && b),
@@ -13,6 +15,8 @@ pub static AND_2: ChipDef = ChipDef {
 
 pub static NAND_2: ChipDef = ChipDef {
     id: "NAND-2",
+    category: DeviceCategory::Gates,
+    symbol: "!&",
     inputs: &["B", "A"],
     outputs: &["Q"],
     logic: |i, o| o[0] = gate(i[0].current, i[1].current, |a, b| !(a && b)),
@@ -20,6 +24,8 @@ pub static NAND_2: ChipDef = ChipDef {
 
 pub static OR_2: ChipDef = ChipDef {
     id: "OR-2",
+    category: DeviceCategory::Gates,
+    symbol: "|",
     inputs: &["B", "A"],
     outputs: &["Q"],
     logic: |i, o| o[0] = gate(i[0].current, i[1].current, |a, b| a || b),
@@ -27,6 +33,8 @@ pub static OR_2: ChipDef = ChipDef {
 
 pub static XOR_2: ChipDef = ChipDef {
     id: "XOR-2",
+    category: DeviceCategory::Gates,
+    symbol: "^",
     inputs: &["B", "A"],
     outputs: &["Q"],
     logic: |i, o| o[0] = gate(i[0].current, i[1].current, |a, b| a != b),
@@ -34,6 +42,8 @@ pub static XOR_2: ChipDef = ChipDef {
 
 pub static NOT: ChipDef = ChipDef {
     id: "NOT",
+    category: DeviceCategory::Gates,
+    symbol: "!",
     inputs: &["A"],
     outputs: &["Q"],
     logic: |i, o| o[0] = i[0].current.negate(),
@@ -42,6 +52,8 @@ pub static NOT: ChipDef = ChipDef {
 /// JK flip-flop, triggered by the rising edge of the clock `C`.
 pub static JK_FF: ChipDef = ChipDef {
     id: "JK-FF",
+    category: DeviceCategory::FlipFlops,
+    symbol: "JK",
     inputs: &["K", "C", "J"],
     outputs: &["Q"],
     logic: |i, o| {
@@ -62,6 +74,8 @@ pub static JK_FF: ChipDef = ChipDef {
 /// D flip-flop, triggered by the rising edge of the clock `C`.
 pub static D_FF: ChipDef = ChipDef {
     id: "D-FF",
+    category: DeviceCategory::FlipFlops,
+    symbol: "D",
     inputs: &["C", "D"],
     outputs: &["Q"],
     logic: |i, o| {
@@ -75,6 +89,8 @@ pub static D_FF: ChipDef = ChipDef {
 /// T flip-flop, triggered by the rising edge of the clock `C`.
 pub static T_FF: ChipDef = ChipDef {
     id: "T-FF",
+    category: DeviceCategory::FlipFlops,
+    symbol: "T",
     inputs: &["C", "T"],
     outputs: &["Q"],
     logic: |i, o| {

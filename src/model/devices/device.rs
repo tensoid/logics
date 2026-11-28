@@ -6,11 +6,50 @@ use moonshine_save::save::Save;
 
 use crate::model::{position::Position, rotation::Rotation};
 
+/// What kind of device it is, used to group devices (e.g. in the chip selector).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub enum DeviceCategory {
+    Gates,
+    FlipFlops,
+    InputOutput,
+}
+
+impl DeviceCategory {
+    pub const ALL: [Self; 3] = [Self::Gates, Self::FlipFlops, Self::InputOutput];
+
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Gates => "Gates",
+            Self::FlipFlops => "Flip-Flops",
+            Self::InputOutput => "Input / Output",
+        }
+    }
+}
+
+/// A short symbol describing a device, shown on its preview in the chip selector.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DeviceSymbol {
+    Text(&'static str),
+    /// The power icon of the binary switch.
+    Power,
+}
+
+/// Everything known about a device without spawning it.
+#[derive(Clone, Copy, Debug)]
+pub struct DeviceInfo {
+    /// Unique id, also shown as name of the device.
+    pub id: &'static str,
+    pub category: DeviceCategory,
+    pub inputs: usize,
+    pub outputs: usize,
+    pub symbol: DeviceSymbol,
+}
+
 /// A device with its own model and view, e.g. a clock or a binary switch.
 pub trait Device: 'static + Send + Sync + Component {
     /// The components of the device model, including its pins (see [`DevicePins`](crate::model::pin::DevicePins)).
     fn create_bundle(position: Position) -> impl Bundle;
-    fn device_id() -> &'static str;
+    fn info() -> DeviceInfo;
 }
 
 /// Spawns the model of a device and returns its entity.
@@ -19,13 +58,13 @@ pub type SpawnDeviceFn = Box<dyn Fn(&mut Commands, Position) -> Entity + Send + 
 /// All devices that can be placed, in registration order.
 #[derive(Resource, Default)]
 pub struct DeviceRegistry {
-    devices: Vec<(&'static str, SpawnDeviceFn)>,
+    devices: Vec<(DeviceInfo, SpawnDeviceFn)>,
 }
 
 impl DeviceRegistry {
-    /// Ids of all registered devices.
-    pub fn ids(&self) -> impl Iterator<Item = &'static str> + '_ {
-        self.devices.iter().map(|(id, _)| *id)
+    /// All registered devices.
+    pub fn devices(&self) -> impl Iterator<Item = &DeviceInfo> + '_ {
+        self.devices.iter().map(|(info, _)| info)
     }
 
     /// Spawns the model of the device with the given id,
@@ -33,20 +72,21 @@ impl DeviceRegistry {
     pub fn spawn(&self, id: &str, commands: &mut Commands, position: Position) -> Option<Entity> {
         self.devices
             .iter()
-            .find(|(device_id, _)| *device_id == id)
+            .find(|(info, _)| info.id == id)
             .map(|(_, spawn)| spawn(commands, position))
     }
 
     pub fn register(
         &mut self,
-        id: &'static str,
+        info: DeviceInfo,
         spawn: impl Fn(&mut Commands, Position) -> Entity + Send + Sync + 'static,
     ) {
         assert!(
-            self.ids().all(|registered| registered != id),
-            "device {id} is registered twice"
+            self.devices().all(|registered| registered.id != info.id),
+            "device {} is registered twice",
+            info.id
         );
-        self.devices.push((id, Box::new(spawn)));
+        self.devices.push((info, Box::new(spawn)));
     }
 }
 
@@ -60,7 +100,7 @@ impl RegisterDevice for App {
     fn register_device<T: Device>(&mut self) -> &mut Self {
         self.world_mut()
             .get_resource_or_init::<DeviceRegistry>()
-            .register(T::device_id(), |commands, position| {
+            .register(T::info(), |commands, position| {
                 commands.spawn(T::create_bundle(position)).id()
             });
 

@@ -9,7 +9,10 @@ pub mod builtin;
 use bevy::{platform::collections::HashMap, prelude::*};
 
 use crate::model::{
-    devices::{device::DeviceRegistry, generic_chip::GenericChip},
+    devices::{
+        device::{DeviceCategory, DeviceInfo, DeviceRegistry, DeviceSymbol},
+        generic_chip::GenericChip,
+    },
     pin::{DevicePins, PinModel},
     position::Position,
     signal::{PinSignal, Signal},
@@ -32,9 +35,22 @@ pub struct ChipDef {
     /// Labels of the output pins, in the order they are passed to [`ChipDef::logic`].
     pub outputs: &'static [&'static str],
     pub logic: ChipLogic,
+    pub category: DeviceCategory,
+    /// Short symbol shown on the preview in the chip selector.
+    pub symbol: &'static str,
 }
 
 impl ChipDef {
+    pub fn info(&self) -> DeviceInfo {
+        DeviceInfo {
+            id: self.id,
+            category: self.category,
+            inputs: self.inputs.len(),
+            outputs: self.outputs.len(),
+            symbol: DeviceSymbol::Text(self.symbol),
+        }
+    }
+
     /// Spawns the model of this chip with all of its pins.
     pub fn spawn(&'static self, commands: &mut Commands, position: Position) -> Entity {
         let pins: Vec<PinModel> = self
@@ -82,7 +98,7 @@ impl RegisterChip for App {
 
         self.world_mut()
             .get_resource_or_init::<DeviceRegistry>()
-            .register(chip.id, move |commands, position| {
+            .register(chip.info(), move |commands, position| {
                 chip.spawn(commands, position)
             });
 
