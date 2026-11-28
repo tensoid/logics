@@ -44,6 +44,11 @@ pub fn update_cursor_world_position(
     }
 }
 
+/// Marks a UI element (e.g. the chip selector) as zone where dragged models
+/// are deleted when they are dropped onto it.
+#[derive(Component, Default)]
+pub struct DeleteDropZone;
+
 /// The model the pointer is pointing at.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PointerTarget {
@@ -51,6 +56,8 @@ pub enum PointerTarget {
     Nothing,
     /// A UI element, the board is covered.
     Ui,
+    /// A UI element inside a [`DeleteDropZone`], dropping dragged models here deletes them.
+    DeleteZone,
     /// A pin model.
     Pin(Entity),
     /// The toggle button of the binary switch device model.
@@ -67,6 +74,7 @@ pub struct PointerHits<'w, 's> {
     hover_map: Res<'w, HoverMap>,
     parents: Query<'w, 's, &'static ChildOf>,
     ui_nodes: Query<'w, 's, (), With<Node>>,
+    delete_zones: Query<'w, 's, (), With<DeleteDropZone>>,
     pin_views: Query<'w, 's, &'static PinView>,
     switch_buttons: Query<'w, 's, (), With<BinarySwitchButton>>,
     device_views: Query<'w, 's, &'static View<DeviceViewKind>>,
@@ -89,7 +97,13 @@ impl PointerHits<'_, '_> {
         let mut is_switch_button = false;
         for entity in std::iter::once(hovered).chain(self.parents.iter_ancestors(hovered)) {
             if self.ui_nodes.contains(entity) {
-                return PointerTarget::Ui;
+                let in_delete_zone = std::iter::once(entity)
+                    .chain(self.parents.iter_ancestors(entity))
+                    .any(|ancestor| self.delete_zones.contains(ancestor));
+                return match in_delete_zone {
+                    true => PointerTarget::DeleteZone,
+                    false => PointerTarget::Ui,
+                };
             }
             if let Ok(pin_view) = self.pin_views.get(entity) {
                 return PointerTarget::Pin(pin_view.0);

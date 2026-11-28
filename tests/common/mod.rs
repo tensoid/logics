@@ -16,7 +16,7 @@ use logics::{
         wire::{WireEnd, WireModel, WireStart},
         ModelPlugin,
     },
-    simulation::SimulationPlugin,
+    simulation::{control::SIMULATED_TICK, SimulationPlugin},
 };
 use moonshine_save::prelude::*;
 
@@ -37,10 +37,9 @@ impl TestCircuit {
             HistoryPlugin,
         ));
 
-        // advance time by exactly one fixed timestep per update,
-        // so every update runs exactly one simulation tick
-        let timestep = app.world().resource::<Time<Fixed>>().timestep();
-        app.insert_resource(TimeUpdateStrategy::ManualDuration(timestep));
+        // advance time by exactly one tick per update,
+        // so every update runs exactly one simulation tick at a speed of 1×
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(SIMULATED_TICK));
 
         // the first update only initializes time
         app.update();
@@ -120,6 +119,12 @@ impl TestCircuit {
 
     pub fn redo(&mut self) {
         self.app.world_mut().write_message(Redo);
+        self.app.update();
+    }
+
+    /// Writes a message, e.g. to control the simulation, and runs one update.
+    pub fn send<M: Message>(&mut self, message: M) {
+        self.app.world_mut().write_message(message);
         self.app.update();
     }
 

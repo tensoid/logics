@@ -1,28 +1,25 @@
 //! The chip selector: a panel with a card per device, grouped by category.
 //! Pressing a card spawns the device and starts dragging it onto the board.
 
-use std::time::Duration;
-
 use bevy::{
-    color::Mix,
-    picking::hover::Hovered,
     prelude::*,
-    text::FontSmoothing,
-    ui::Pressed,
-    ui_widgets::{Activate, ActivateOnPress, Button},
+    ui_widgets::{Activate, ActivateOnPress},
 };
 
 use crate::{
     assets::{common_assets::CommonAssets, designer_assets::DesignerAssets},
     interaction::{
         devices::SpawnDevice,
-        pointer::{PointerHits, PointerTarget},
+        pointer::{DeleteDropZone, PointerHits, PointerTarget},
     },
     model::{
         devices::device::{DeviceCategory, DeviceInfo, DeviceRegistry, DeviceSymbol},
         position::Position,
     },
-    ui::theme::UiTheme,
+    ui::{
+        button::{text, themed_button},
+        theme::UiTheme,
+    },
 };
 
 const PANEL_WIDTH: f32 = 220.0;
@@ -35,13 +32,6 @@ pub struct ChipSelector;
 /// A card in the chip selector, storing the id of the device it spawns.
 #[derive(Component)]
 pub struct ChipButton(pub String);
-
-/// The colors a card fades towards, depending on its state.
-#[derive(Component)]
-pub struct CardTarget {
-    background: Color,
-    border: Color,
-}
 
 /// Shown on top of the panel while dropping the dragged selection would delete it.
 #[derive(Component)]
@@ -66,6 +56,7 @@ pub fn spawn_chip_selector(
         .spawn((
             Name::new("Chip Selector"),
             ChipSelector,
+            DeleteDropZone,
             Node {
                 width: Val::Px(PANEL_WIDTH),
                 height: Val::Percent(100.0),
@@ -141,21 +132,6 @@ pub fn spawn_chip_selector(
     ));
 }
 
-fn text(font: &Handle<Font>, text: impl Into<String>, size: f32, color: Color) -> impl Bundle {
-    (
-        Text::new(text),
-        TextFont {
-            font: font.clone().into(),
-            font_size: FontSize::Px(size),
-            font_smoothing: FontSmoothing::None,
-            ..default()
-        },
-        TextColor(color),
-        // text must not swallow the hover and press of the card it is on
-        Pickable::IGNORE,
-    )
-}
-
 fn header(theme: &UiTheme, font: &Handle<Font>, label: &str) -> impl Bundle {
     (
         Name::new("Header"),
@@ -176,10 +152,9 @@ fn card(theme: &UiTheme, device: &DeviceInfo) -> impl Bundle {
     (
         Name::new(format!("Card {}", device.id)),
         ChipButton(device.id.to_string()),
-        Button,
+        themed_button(theme),
         // spawn the device on press (not click) so it can be dragged out right away
         ActivateOnPress,
-        Hovered::default(),
         Node {
             flex_direction: FlexDirection::Column,
             align_items: AlignItems::Center,
@@ -188,12 +163,6 @@ fn card(theme: &UiTheme, device: &DeviceInfo) -> impl Bundle {
             border: UiRect::all(Val::Px(1.0)),
             border_radius: BorderRadius::all(Val::Px(theme.card_radius)),
             ..default()
-        },
-        BackgroundColor(theme.card_background),
-        BorderColor::all(theme.card_border),
-        CardTarget {
-            background: theme.card_background,
-            border: theme.card_border,
         },
     )
 }
@@ -315,78 +284,6 @@ fn on_chip_button_activate(
     });
 }
 
-/// Picks the colors of every card depending on whether it is hovered or pressed,
-/// pressed cards are also moved down a bit.
-#[allow(clippy::type_complexity)]
-pub fn update_card_states(
-    mut q_cards: Query<
-        (&Hovered, Has<Pressed>, &mut CardTarget, &mut UiTransform),
-        With<ChipButton>,
-    >,
-    mouse: Res<ButtonInput<MouseButton>>,
-    theme: Res<UiTheme>,
-) {
-    // a card is only pressed while the mouse button is held, even if the release
-    // happened somewhere else (e.g. after dragging the new device onto the board)
-    let mouse_held = mouse.pressed(MouseButton::Left);
-
-    for (hovered, pressed, mut target, mut transform) in q_cards.iter_mut() {
-        let pressed = pressed && mouse_held;
-        let (background, border) = match (pressed, hovered.get()) {
-            (true, _) => (theme.card_background_pressed, theme.accent),
-            (false, true) => (theme.card_background_hovered, theme.accent),
-            (false, false) => (theme.card_background, theme.card_border),
-        };
-        if target.background != background || target.border != border {
-            target.background = background;
-            target.border = border;
-        }
-
-        let translation = Val2::px(0.0, if pressed { 1.0 } else { 0.0 });
-        if transform.translation != translation {
-            transform.translation = translation;
-        }
-    }
-}
-
-/// Fades the card colors towards their target colors.
-pub fn fade_card_colors(
-    mut q_cards: Query<(&CardTarget, &mut BackgroundColor, &mut BorderColor)>,
-    theme: Res<UiTheme>,
-    time: Res<Time>,
-) {
-    let t = fade_factor(time.delta(), theme.card_fade_speed);
-
-    for (target, mut background, mut border) in q_cards.iter_mut() {
-        if background.0 != target.background {
-            background.0 = fade(background.0, target.background, t);
-        }
-        if border.top != target.border {
-            *border = BorderColor::all(fade(border.top, target.border, t));
-        }
-    }
-}
-
-/// Exponential smoothing that is independent of the frame rate.
-fn fade_factor(delta: Duration, speed: f32) -> f32 {
-    1.0 - (-speed * delta.as_secs_f32()).exp()
-}
-
-/// Moves `from` towards `to`, snapping once the difference is not visible anymore.
-fn fade(from: Color, to: Color, t: f32) -> Color {
-    let (from, to_linear) = (from.to_linear(), to.to_linear());
-    let mixed = from.mix(&to_linear, t);
-    let difference = (Vec4::from_array(mixed.to_f32_array())
-        - Vec4::from_array(to_linear.to_f32_array()))
-    .abs()
-    .max_element();
-
-    match difference < 0.002 {
-        true => to,
-        false => mixed.into(),
-    }
-}
-
 /// Whether the dragged selection has been over the board during the current drag.
 ///
 /// A device that was just picked from the selector starts its drag over the panel,
@@ -400,7 +297,7 @@ pub fn show_delete_hint(
     mut drag_left_panel: ResMut<DragLeftPanel>,
     mut q_hint: Query<&mut Node, With<DeleteHint>>,
 ) {
-    let over_panel = pointer.target() == PointerTarget::Ui;
+    let over_panel = pointer.target() == PointerTarget::DeleteZone;
     if !over_panel {
         drag_left_panel.0 = true;
     }

@@ -2,6 +2,8 @@
 
 use bevy::prelude::*;
 
+use crate::simulation::control::SIMULATED_TICK;
+
 use crate::model::{
     devices::clock::Clock,
     pin::{DevicePins, PinModel},
@@ -13,10 +15,10 @@ pub fn tick_clocks(
     mut q_clocks: Query<(&mut Clock, &DevicePins)>,
     q_pins: Query<&PinModel>,
     mut q_signals: Query<&mut SignalState>,
-    time: Res<Time>,
 ) {
     for (mut clock, pins) in q_clocks.iter_mut() {
-        if !clock.tick(time.delta()) {
+        // simulated time, so clocks follow the simulation speed
+        if !clock.tick(SIMULATED_TICK) {
             continue;
         }
 

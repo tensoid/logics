@@ -69,7 +69,7 @@ pub fn handle_placing_wire_press(
     };
 
     match pointer.target() {
-        PointerTarget::Ui => {}
+        PointerTarget::Ui | PointerTarget::DeleteZone => {}
         PointerTarget::Pin(pin) if pin == start.0 => {}
         PointerTarget::Pin(pin) => {
             commands

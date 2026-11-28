@@ -50,7 +50,7 @@ pub fn handle_idle_press(
     ]);
 
     match pointer.target() {
-        PointerTarget::Ui => {}
+        PointerTarget::Ui | PointerTarget::DeleteZone => {}
         PointerTarget::Pin(pin) => {
             start_wire(&mut commands, pin, cursor.0);
             next_tool.set(ToolState::PlacingWire);

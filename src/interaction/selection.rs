@@ -98,7 +98,8 @@ pub fn drag(cursor: Res<CursorWorldPosition>, mut q_dragged: Query<(&mut Positio
 }
 
 /// Stops dragging when the mouse button is released.
-/// Models dropped onto the UI (e.g. back into the chip selector) are deleted.
+/// Models dropped onto a [`DeleteDropZone`](crate::interaction::pointer::DeleteDropZone)
+/// (the chip selector) are deleted.
 pub fn release_drag(
     mouse: Res<ButtonInput<MouseButton>>,
     pointer: PointerHits,
@@ -111,23 +112,22 @@ pub fn release_drag(
         return;
     }
 
-    let dropped_on_ui = pointer.target() == PointerTarget::Ui;
-    if dropped_on_ui {
+    let dropped_on_delete_zone = pointer.target() == PointerTarget::DeleteZone;
+    if dropped_on_delete_zone {
         for (entity, ..) in q_dragged.iter() {
             commands.entity(entity).try_despawn();
         }
     }
 
-    let edited =
-        q_dragged.iter().any(
-            |(_, position, dragged)| match (dropped_on_ui, dragged.start) {
-                // deleting placed models is an edit, dropping a new device back only cancels it
-                (true, start) => start.is_some(),
-                // placing a new device
-                (false, None) => true,
-                (false, Some(start)) => start != *position,
-            },
-        );
+    let edited = q_dragged.iter().any(|(_, position, dragged)| {
+        match (dropped_on_delete_zone, dragged.start) {
+            // deleting placed models is an edit, dropping a new device back only cancels it
+            (true, start) => start.is_some(),
+            // placing a new device
+            (false, None) => true,
+            (false, Some(start)) => start != *position,
+        }
+    });
     if edited {
         edits.write(EditCommitted);
     }

@@ -172,26 +172,18 @@ fn changes(
 }
 
 #[test]
-fn the_clock_toggles_every_200_ms() {
+fn the_clock_toggles_every_12_ticks() {
     let mut circuit = TestCircuit::new();
     let clock = circuit.place("CLOCK", 0.0, 0.0);
     let output = circuit.pin(clock, "Q");
 
     let toggles = changes(&mut circuit, output, 120);
 
-    // 0.2 s at 60 ticks per second, one tick of tolerance for rounding of the timestep
+    // 0.2 s of simulated time, 1/60 s per tick
     for pair in toggles.windows(2) {
-        let interval = pair[1].0 - pair[0].0;
-        assert!(
-            (11..=13).contains(&interval),
-            "clock toggled after {interval} ticks"
-        );
+        assert_eq!(pair[1].0 - pair[0].0, 12);
     }
-    assert!(
-        (9..=11).contains(&toggles.len()),
-        "{} toggles in 2 s",
-        toggles.len()
-    );
+    assert_eq!(toggles.len(), 10);
 }
 
 #[test]

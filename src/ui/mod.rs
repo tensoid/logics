@@ -5,14 +5,15 @@ use bevy::prelude::*;
 use crate::{assets::AppState, interaction::tool::ToolState, sets::DesignerSet};
 
 use self::{
-    chip_selector::{
-        fade_card_colors, hide_delete_hint, show_delete_hint, spawn_chip_selector,
-        update_card_states, DragLeftPanel,
-    },
+    button::{fade_button_colors, update_button_states},
+    chip_selector::{hide_delete_hint, show_delete_hint, spawn_chip_selector, DragLeftPanel},
+    simulation_controls::{spawn_simulation_controls, update_simulation_controls},
     theme::UiTheme,
 };
 
+pub mod button;
 pub mod chip_selector;
+pub mod simulation_controls;
 pub mod theme;
 
 pub struct UIPlugin;
@@ -21,11 +22,15 @@ impl Plugin for UIPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<UiTheme>()
             .init_resource::<DragLeftPanel>()
-            .add_systems(OnEnter(AppState::Ready), spawn_chip_selector)
+            .add_systems(
+                OnEnter(AppState::Ready),
+                (spawn_chip_selector, spawn_simulation_controls),
+            )
             .add_systems(
                 Update,
                 (
-                    (update_card_states, fade_card_colors).chain(),
+                    (update_button_states, fade_button_colors).chain(),
+                    update_simulation_controls,
                     show_delete_hint.run_if(in_state(ToolState::Dragging)),
                 )
                     .in_set(DesignerSet::SyncView),

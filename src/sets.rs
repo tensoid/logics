@@ -14,7 +14,7 @@ use crate::assets::AppState;
 /// In [`Update`] the stages run in this order:
 /// [`Input`](DesignerSet::Input) → [`Edit`](DesignerSet::Edit) → [`SyncView`](DesignerSet::SyncView).
 ///
-/// The simulation runs in [`FixedUpdate`], before [`Update`] (see [`crate::simulation`]).
+/// The simulation runs in [`PreUpdate`], before [`Update`] (see [`crate::simulation`]).
 ///
 /// [`SyncViewPostTransform`](DesignerSet::SyncViewPostTransform) runs in [`PostUpdate`].
 ///

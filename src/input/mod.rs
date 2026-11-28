@@ -19,6 +19,7 @@ use crate::{
     },
     io::{LoadRequest, NewFile, SaveRequest},
     sets::DesignerSet,
+    simulation::control::{StepSimulation, ToggleSimulation},
 };
 
 pub struct InputPlugin;
@@ -36,7 +37,9 @@ impl Plugin for InputPlugin {
             .bind(KeyChord::ctrl('s'), SaveRequest)
             .bind(KeyChord::ctrl('l'), LoadRequest)
             .bind(KeyChord::ctrl('n'), NewFile)
-            .bind(KeyChord::ctrl('a'), SelectAll);
+            .bind(KeyChord::ctrl('a'), SelectAll)
+            .bind(KeyChord::key(KeyCode::Space), ToggleSimulation)
+            .bind(KeyChord::key('.'), StepSimulation);
     }
 }
 
