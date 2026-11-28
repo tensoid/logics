@@ -95,7 +95,7 @@ fn restore(world: &mut World, snapshot: &DynamicWorld) {
         .iter(world)
         .collect();
     for entity in saved {
-        // try, because pins, wires and joints are despawned together with their owner
+        // try, because pins and segments are despawned together with their device or endpoint
         let _ = world.try_despawn(entity);
     }
 

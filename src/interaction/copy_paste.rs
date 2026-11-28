@@ -2,7 +2,7 @@
 //!
 //! Copying extracts the selected models into a [`DynamicWorld`], the same representation
 //! that is used for saving. Pasting writes it back into the world with a new entity mapping,
-//! so all relationships between the copied models (pins, wires, joints) point to the pasted copies.
+//! so all relationships between the copied models (pins, segments, nodes) point to the pasted copies.
 
 use bevy::{
     ecs::{entity::EntityHashSet, observer::ObservedBy},
@@ -16,9 +16,7 @@ use crate::{
         editor::{EditCommitted, Selected},
         pin::DevicePins,
         position::Position,
-        wire::{
-            EndOfWires, StartOfWires, WireEnd, WireJointModel, WireJoints, WireModel, WireStart,
-        },
+        wire::{EndOfSegments, SegmentEnd, SegmentStart, StartOfSegments, WireNode, WireSegment},
     },
     sets::DesignerSet,
 };
@@ -58,8 +56,9 @@ pub struct PasteClipboard;
 #[derive(Resource, Default)]
 pub struct Clipboard(Option<DynamicWorld>);
 
-/// Copies the selected devices with their pins, the selected wires whose pins are both copied
-/// and the joints of those wires into the [`Clipboard`].
+/// Copies the selected devices with their pins and the selected segments into the [`Clipboard`].
+/// Segments are only copied if both ends are copied as well: pins of copied devices,
+/// or wire nodes, which are copied together with their segments.
 pub fn copy_selection(world: &mut World) {
     let devices: Vec<Entity> = world
         .query_filtered::<Entity, (With<Selected>, With<DeviceModel>)>()
@@ -72,34 +71,34 @@ pub fn copy_selection(world: &mut World) {
         .flat_map(|pins| pins.iter())
         .collect();
 
-    // wires can only be pasted together with both of their pins
-    let wires: Vec<Entity> = world
-        .query_filtered::<(Entity, &WireStart, &WireEnd), (With<Selected>, With<WireModel>)>()
-        .iter(world)
-        .filter(|(_, start, end)| pins.contains(&start.0) && pins.contains(&end.0))
-        .map(|(wire, ..)| wire)
-        .collect();
-
-    let joints: Vec<Entity> = wires
-        .iter()
-        .filter_map(|&wire| world.get::<WireJoints>(wire))
-        .flat_map(|joints| joints.iter())
-        .collect();
+    let mut nodes = EntityHashSet::default();
+    let mut segments: Vec<Entity> = Vec::new();
+    let mut q_segments = world
+        .query_filtered::<(Entity, &SegmentStart, &SegmentEnd), (With<Selected>, With<WireSegment>)>();
+    for (segment, start, end) in q_segments.iter(world) {
+        let ends = [start.0, end.0];
+        let copied = ends
+            .iter()
+            .all(|end| pins.contains(end) || world.get::<WireNode>(*end).is_some());
+        if copied {
+            segments.push(segment);
+            nodes.extend(ends.into_iter().filter(|end| !pins.contains(end)));
+        }
+    }
 
     let type_registry = world.resource::<AppTypeRegistry>().read();
     let dynamic_world = DynamicWorldBuilder::from_world(world, &type_registry)
         .deny_all_resources()
-        // these can reference wires that are not copied, they are rebuilt when pasting
-        .deny_component::<StartOfWires>()
-        .deny_component::<EndOfWires>()
-        // observers are recreated for the pasted wires
+        // these can reference segments that are not copied, they are rebuilt when pasting
+        .deny_component::<StartOfSegments>()
+        .deny_component::<EndOfSegments>()
         .deny_component::<ObservedBy>()
         .extract_entities(
             devices
                 .iter()
                 .chain(&pins)
-                .chain(&wires)
-                .chain(&joints)
+                .chain(&segments)
+                .chain(&nodes)
                 .copied(),
         )
         .build();
@@ -141,25 +140,24 @@ pub fn paste_clipboard(world: &mut World) {
         let mut entity_mut = world.entity_mut(entity);
 
         let is_device = entity_mut.contains::<DeviceModel>();
-        let is_joint = entity_mut.contains::<WireJointModel>();
-        let is_wire = entity_mut.contains::<WireModel>();
+        let is_node = entity_mut.contains::<WireNode>();
+        let is_segment = entity_mut.contains::<WireSegment>();
 
-        if is_device || is_joint {
+        if is_device || is_node {
             if let Some(mut position) = entity_mut.get_mut::<Position>() {
                 position.0 += PASTE_OFFSET;
             }
         }
 
-        if is_wire {
-            // The pins' lists of wires are not copied (see `copy_selection`)
+        if is_segment {
+            // The endpoints' lists of segments are not copied (see `copy_selection`)
             // and relationship hooks do not run while pasting,
-            // so the wire ends are reinserted to add the wire to its pins.
-            reinsert_relationship(&mut entity_mut, WireStart);
-            reinsert_relationship(&mut entity_mut, WireEnd);
+            // so the segment ends are reinserted to add the segment to its endpoints.
+            reinsert_relationship(&mut entity_mut, SegmentStart);
+            reinsert_relationship(&mut entity_mut, SegmentEnd);
         }
 
-        if is_device || is_wire {
-            // joints are selected together with their wire
+        if is_device || is_segment {
             entity_mut.insert(Selected);
         }
     }

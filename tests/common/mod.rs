@@ -13,7 +13,7 @@ use logics::{
         pin::{DevicePins, PinModel},
         position::Position,
         signal::{Signal, SignalState},
-        wire::{WireEnd, WireModel, WireStart},
+        wire::{segment, spawn_wire, WireGraph},
         ModelPlugin,
     },
     simulation::{control::SIMULATED_TICK, SimulationPlugin},
@@ -74,12 +74,38 @@ impl TestCircuit {
             .unwrap_or_else(|| panic!("device has no pin {label}"))
     }
 
-    /// Connects two pins with a wire.
+    /// Connects two pins (or wire nodes) with a single straight segment.
     pub fn wire(&mut self, from: Entity, to: Entity) -> Entity {
+        self.app.world_mut().spawn(segment(from, to)).id()
+    }
+
+    /// Draws a wire along `points` and commits it, as placing a wire with the mouse does.
+    pub fn draw(&mut self, points: &[Vec2]) {
+        let points = points.to_vec();
         self.app
             .world_mut()
-            .spawn((WireModel, WireStart(from), WireEnd(to)))
-            .id()
+            .run_system_once(move |mut commands: Commands| spawn_wire(&mut commands, &points))
+            .unwrap();
+        self.commit();
+    }
+
+    /// The position of a pin or wire node on the board.
+    pub fn position(&mut self, endpoint: Entity) -> Vec2 {
+        self.app
+            .world_mut()
+            .run_system_once(move |graph: WireGraph| -> Option<Vec2> { graph.position(endpoint) })
+            .unwrap()
+            .expect("not a pin or node")
+    }
+
+    /// The segments at a pin or wire node.
+    pub fn segments_at(&mut self, endpoint: Entity) -> Vec<Entity> {
+        self.app
+            .world_mut()
+            .run_system_once(move |graph: WireGraph| -> Vec<Entity> {
+                graph.segments_at(endpoint).collect()
+            })
+            .unwrap()
     }
 
     /// Sets the output of a binary switch.

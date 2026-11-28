@@ -17,7 +17,10 @@ pub mod wire;
 use bevy::prelude::*;
 use moonshine_view::prelude::*;
 
-use crate::{model::wire::WireModel, sets::DesignerSet};
+use crate::{
+    model::wire::{WireNode, WireSegment},
+    sets::DesignerSet,
+};
 use binary_io::{build_binary_display_view, build_binary_switch_view, update_binary_value_labels};
 use bounding_box::update_device_bounding_boxes;
 use clock::build_clock_view;
@@ -25,8 +28,11 @@ use device::{update_device_positions, update_device_rotation, DeviceViewKind};
 use generic_chip::build_generic_chip_view;
 use grid::GridPlugin;
 use render_settings::init_render_settings;
-use selection::{update_selection_outlines, update_wire_selection_outlines};
-use wire::{build_wire_view, update_wire_bbox, update_wire_view_signal_colors, update_wire_views};
+use selection::{update_segment_selection_outlines, update_selection_outlines};
+use wire::{
+    build_node_view, build_segment_view, update_node_views, update_segment_views,
+    update_wire_signal_colors,
+};
 
 pub struct ViewPlugin;
 
@@ -38,12 +44,14 @@ impl Plugin for ViewPlugin {
 
         // building views
         app.register_viewable::<DeviceViewKind>()
-            .register_viewable::<WireModel>()
+            .register_viewable::<WireSegment>()
+            .register_viewable::<WireNode>()
             .add_observer(build_binary_switch_view)
             .add_observer(build_binary_display_view)
             .add_observer(build_generic_chip_view)
             .add_observer(build_clock_view)
-            .add_observer(build_wire_view);
+            .add_observer(build_segment_view)
+            .add_observer(build_node_view);
 
         // syncing views
         app.add_systems(
@@ -52,7 +60,7 @@ impl Plugin for ViewPlugin {
                 update_device_positions,
                 update_device_rotation,
                 update_binary_value_labels,
-                update_wire_view_signal_colors,
+                update_wire_signal_colors,
             )
                 .in_set(DesignerSet::SyncView),
         )
@@ -60,10 +68,10 @@ impl Plugin for ViewPlugin {
             PostUpdate,
             (
                 update_device_bounding_boxes,
-                update_wire_views,
-                update_wire_bbox,
+                update_segment_views,
+                update_node_views,
                 update_selection_outlines,
-                update_wire_selection_outlines,
+                update_segment_selection_outlines,
             )
                 .in_set(DesignerSet::SyncViewPostTransform),
         );

@@ -1,7 +1,7 @@
-//! The grid that devices, wire joints and pins are aligned to.
+//! The grid that devices, wire nodes and pins are aligned to.
 //!
 //! Device positions are snapped to grid points and every pin offset is a whole number of
-//! grid steps (also after rotating by 90°), so pins and wire joints always line up.
+//! grid steps (also after rotating by 90°), so pins and wire nodes always line up.
 
 use bevy::prelude::*;
 

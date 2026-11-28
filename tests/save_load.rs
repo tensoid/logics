@@ -8,12 +8,8 @@ use logics::{
     model::{
         devices::{device::DeviceModel, generic_chip::GenericChip},
         pin::{PinModel, PinOf},
-        position::Position,
         signal::Signal::*,
-        wire::{
-            EndOfWires, JointOf, StartOfWires, WireEnd, WireJointModel, WireJoints, WireModel,
-            WireStart,
-        },
+        wire::{EndOfSegments, SegmentEnd, SegmentStart, StartOfSegments, WireNode, WireSegment},
     },
     simulation::netlist::Netlist,
 };
@@ -44,13 +40,11 @@ fn a_saved_circuit_loads_with_all_connections() {
         circuit.pin(not, "Q"),
         circuit.pin(display, "Q"),
     );
-    let wire = circuit.wire(switch_out, not_in);
+    // switch ── NOT with two bends, NOT ── display straight
+    let (from, to) = (circuit.position(switch_out), circuit.position(not_in));
+    circuit.draw(&[from, Vec2::new(-50.0, from.y), Vec2::new(-50.0, 50.0), to]);
     circuit.wire(not_out, display_in);
-    circuit.app.world_mut().spawn((
-        WireJointModel,
-        Position(Vec2::new(-50.0, 40.0)),
-        JointOf(wire),
-    ));
+    circuit.commit();
     circuit.tick(5);
 
     let path = temp_save_path("round-trip");
@@ -63,8 +57,8 @@ fn a_saved_circuit_loads_with_all_connections() {
 
     assert_eq!(circuit.count::<With<DeviceModel>>(), 3);
     assert_eq!(circuit.count::<With<PinModel>>(), 4);
-    assert_eq!(circuit.count::<With<WireModel>>(), 2);
-    assert_eq!(circuit.count::<With<WireJointModel>>(), 1);
+    assert_eq!(circuit.count::<With<WireSegment>>(), 4);
+    assert_eq!(circuit.count::<With<WireNode>>(), 2);
 
     // every relationship points to loaded entities, in both directions
     let world = circuit.app.world_mut();
@@ -74,23 +68,20 @@ fn a_saved_circuit_loads_with_all_connections() {
             .unwrap()
             .contains(&pin));
     }
-    for (wire, start, end) in world.query::<(Entity, &WireStart, &WireEnd)>().iter(world) {
+    for (segment, start, end) in world
+        .query::<(Entity, &SegmentStart, &SegmentEnd)>()
+        .iter(world)
+    {
         assert!(world
-            .get::<StartOfWires>(start.0)
+            .get::<StartOfSegments>(start.0)
             .unwrap()
             .iter()
-            .any(|w| w == wire));
+            .any(|s| s == segment));
         assert!(world
-            .get::<EndOfWires>(end.0)
+            .get::<EndOfSegments>(end.0)
             .unwrap()
             .iter()
-            .any(|w| w == wire));
-    }
-    for (joint, joint_of) in world.query::<(Entity, &JointOf)>().iter(world) {
-        assert!(world
-            .get::<WireJoints>(joint_of.0)
-            .unwrap()
-            .contains(&joint));
+            .any(|s| s == segment));
     }
 
     // and the loaded circuit still simulates
@@ -139,4 +130,41 @@ fn all_files_in_the_saves_folder_load() {
             file.display()
         );
     }
+}
+
+/// The save files are already clean: the wire cleanup after the first edit changes nothing,
+/// so no wires get connected or disconnected by just editing a loaded circuit.
+#[test]
+fn the_wires_in_the_saves_folder_are_clean() {
+    let saves = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("saves");
+    for file in std::fs::read_dir(&saves).unwrap() {
+        let file = file.unwrap().path();
+        if file.extension().is_none_or(|extension| extension != "ron") {
+            continue;
+        }
+        let mut circuit = TestCircuit::new();
+        assert!(circuit.load(&file));
+        let before = wire_graph(&mut circuit);
+
+        circuit.commit();
+
+        assert_eq!(
+            wire_graph(&mut circuit),
+            before,
+            "{}: the cleanup changed the wires",
+            file.display()
+        );
+    }
+}
+
+/// Every segment as its two endpoints.
+fn wire_graph(circuit: &mut TestCircuit) -> Vec<(Entity, Entity)> {
+    let world = circuit.app.world_mut();
+    let mut segments: Vec<(Entity, Entity)> = world
+        .query::<(&SegmentStart, &SegmentEnd)>()
+        .iter(world)
+        .map(|(start, end)| (start.0, end.0))
+        .collect();
+    segments.sort();
+    segments
 }

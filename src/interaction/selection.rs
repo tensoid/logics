@@ -16,14 +16,14 @@ use crate::{
         grid::snap_to_grid,
         position::Position,
         rotation::Rotation,
-        wire::{WireJointModel, WireModel},
+        wire::{WireGraph, WireSegment},
     },
     view::{
         bounding_box::BoundingBox,
         device::{DeviceView, DeviceViewKind},
         render_settings::CircuitBoardRenderingSettings,
         shape_path::build_path,
-        wire::WireView,
+        wire::SegmentView,
     },
 };
 
@@ -36,7 +36,7 @@ pub struct SelectionBox {
 #[allow(clippy::type_complexity)]
 pub fn select_all(
     mut commands: Commands,
-    q_entities: Query<Entity, Or<(With<DeviceModel>, With<WireModel>, With<WireJointModel>)>>,
+    q_entities: Query<Entity, Or<(With<DeviceModel>, With<WireSegment>)>>,
 ) {
     for device in q_entities.iter() {
         commands.entity(device).insert(Selected);
@@ -74,14 +74,29 @@ pub fn click_select(
 }
 
 /// Starts dragging the given models, keeping their offset to the cursor.
+/// Devices are moved, and for segments the wire nodes at their ends.
 pub fn start_drag(
     commands: &mut Commands,
     models: &[Entity],
     q_positions: &Query<&Position>,
+    wire_graph: &WireGraph,
     cursor: Vec2,
 ) {
+    let mut dragged: Vec<Entity> = Vec::new();
     for &model in models {
-        // only models with a position can be dragged (devices and wire joints)
+        match wire_graph.ends(model) {
+            Some((start, end)) => dragged.extend(
+                [start, end]
+                    .into_iter()
+                    .filter(|&endpoint| wire_graph.is_node(endpoint)),
+            ),
+            None => dragged.push(model),
+        }
+    }
+    dragged.sort();
+    dragged.dedup();
+
+    for model in dragged {
         if let Ok(position) = q_positions.get(model) {
             commands.entity(model).insert(Dragged {
                 cursor_offset: Position(position.0 - cursor),
@@ -179,7 +194,7 @@ pub fn update_selection_box(
     cursor: Res<CursorWorldPosition>,
     mut q_selection_box: Query<(&mut Shape, &SelectionBox)>,
     q_device_views: Query<(&View<DeviceViewKind>, &BoundingBox), With<DeviceView>>,
-    q_wire_views: Query<(&View<WireModel>, &BoundingBox), With<WireView>>,
+    q_segment_views: Query<(&View<WireSegment>, &BoundingBox), With<SegmentView>>,
     q_selected: Query<(), With<Selected>>,
     mut commands: Commands,
 ) {
@@ -196,7 +211,7 @@ pub fn update_selection_box(
         .iter()
         .map(|(view, bbox)| (view.viewable().entity(), bbox))
         .chain(
-            q_wire_views
+            q_segment_views
                 .iter()
                 .map(|(view, bbox)| (view.viewable().entity(), bbox)),
         );
@@ -249,7 +264,7 @@ pub fn delete_selected(
     }
 
     for selected_entity in q_selected_entities.iter() {
-        // try, because joints and pins are also despawned together with their wire or device
+        // try, because pins and segments are also despawned together with their device or endpoint
         commands.entity(selected_entity).try_despawn();
     }
 }

@@ -17,7 +17,7 @@ use bevy_prototype_lyon::prelude::*;
 use moonshine_view::prelude::*;
 
 use crate::{
-    model::wire::WireModel,
+    model::wire::{WireNode, WireSegment},
     view::{
         binary_io::BinarySwitchButton, device::DeviceViewKind, pin::PinView,
         render_settings::CircuitBoardRenderingSettings,
@@ -64,8 +64,10 @@ pub enum PointerTarget {
     SwitchButton(Entity),
     /// A device model.
     Device(Entity),
-    /// A wire model.
-    Wire(Entity),
+    /// A wire segment.
+    Segment(Entity),
+    /// A wire node (bend, junction or loose end).
+    Node(Entity),
 }
 
 /// Finds the [`PointerTarget`] of the mouse pointer.
@@ -78,7 +80,8 @@ pub struct PointerHits<'w, 's> {
     pin_views: Query<'w, 's, &'static PinView>,
     switch_buttons: Query<'w, 's, (), With<BinarySwitchButton>>,
     device_views: Query<'w, 's, &'static View<DeviceViewKind>>,
-    wire_views: Query<'w, 's, &'static View<WireModel>>,
+    segment_views: Query<'w, 's, &'static View<WireSegment>>,
+    node_views: Query<'w, 's, &'static View<WireNode>>,
 }
 
 impl PointerHits<'_, '_> {
@@ -118,8 +121,11 @@ impl PointerHits<'_, '_> {
                     false => PointerTarget::Device(device),
                 };
             }
-            if let Ok(view) = self.wire_views.get(entity) {
-                return PointerTarget::Wire(view.viewable().entity());
+            if let Ok(view) = self.node_views.get(entity) {
+                return PointerTarget::Node(view.viewable().entity());
+            }
+            if let Ok(view) = self.segment_views.get(entity) {
+                return PointerTarget::Segment(view.viewable().entity());
             }
         }
 

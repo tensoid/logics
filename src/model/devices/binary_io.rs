@@ -3,7 +3,10 @@
 use bevy::prelude::*;
 
 use crate::model::{
-    devices::device::{Device, DeviceCategory, DeviceInfo, DeviceModel, DeviceSymbol},
+    devices::{
+        device::{Device, DeviceCategory, DeviceInfo, DeviceModel, DeviceSymbol},
+        layout::{middle_pin_offset, Side, DISPLAY_SIZE, SWITCH_SIZE},
+    },
     pin::{DevicePins, PinModel},
     position::Position,
 };
@@ -19,7 +22,9 @@ impl Device for BinarySwitch {
         (
             BinarySwitch,
             position,
-            related!(DevicePins[PinModel::output("Q")]),
+            related!(
+                DevicePins[PinModel::output("Q", middle_pin_offset(SWITCH_SIZE, Side::Right))]
+            ),
         )
     }
 
@@ -45,7 +50,7 @@ impl Device for BinaryDisplay {
         (
             BinaryDisplay,
             position,
-            related!(DevicePins[PinModel::input("Q")]),
+            related!(DevicePins[PinModel::input("Q", middle_pin_offset(DISPLAY_SIZE, Side::Left))]),
         )
     }
 

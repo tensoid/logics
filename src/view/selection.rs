@@ -1,4 +1,4 @@
-//! Selection highlighting of devices and wires.
+//! Selection highlighting of devices and wire segments.
 //!
 //! Every selected model gets an outline as child of its view, linked with [`SelectionOutlineOf`].
 
@@ -7,12 +7,14 @@ use bevy_prototype_lyon::prelude::*;
 use moonshine_view::prelude::*;
 
 use crate::{
-    model::{editor::Selected, wire::WireModel},
+    model::{
+        editor::Selected,
+        wire::{WireGraph, WireSegment},
+    },
     view::{
         device::{DeviceView, DeviceViewKind},
         render_settings::CircuitBoardRenderingSettings,
         shape_path::build_path,
-        wire::WireGeometry,
     },
 };
 
@@ -26,10 +28,10 @@ pub struct SelectionOutlineOf(pub Entity);
 #[relationship_target(relationship = SelectionOutlineOf, linked_spawn)]
 pub struct SelectionOutline(Entity);
 
-/// The outline of a selected wire, it follows the points of the wire.
+/// The outline of a selected segment, it follows the endpoints of the segment.
 #[derive(Component)]
-pub struct WireSelectionOutline {
-    wire: Entity,
+pub struct SegmentSelectionOutline {
+    segment: Entity,
 }
 
 fn device_outline(render_settings: &CircuitBoardRenderingSettings, extents: Vec2) -> impl Bundle {
@@ -50,23 +52,20 @@ fn device_outline(render_settings: &CircuitBoardRenderingSettings, extents: Vec2
     )
 }
 
-fn wire_outline(
+fn segment_outline(
     render_settings: &CircuitBoardRenderingSettings,
-    wire: Entity,
-    points: Vec<Vec2>,
+    segment: Entity,
+    points: [Vec2; 2],
 ) -> impl Bundle {
     (
         Name::new("Selection Outline"),
-        WireSelectionOutline { wire },
-        ShapeBuilder::with(&shapes::Polygon {
-            points,
-            closed: false,
-        })
-        .stroke((
-            render_settings.device_stroke_color_selected,
-            render_settings.wire_line_width + 2.0,
-        ))
-        .build(),
+        SegmentSelectionOutline { segment },
+        ShapeBuilder::with(&shapes::Line(points[0], points[1]))
+            .stroke((
+                render_settings.device_stroke_color_selected,
+                render_settings.wire_line_width + 2.0,
+            ))
+            .build(),
         Transform::from_xyz(0.0, 0.0, 0.1),
         Pickable::IGNORE,
     )
@@ -76,10 +75,10 @@ fn wire_outline(
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn update_selection_outlines(
     q_devices: Query<(&Viewable<DeviceViewKind>, Has<Selected>)>,
-    q_wires: Query<(Entity, &Viewable<WireModel>, Has<Selected>)>,
+    q_segments: Query<(Entity, &Viewable<WireSegment>, Has<Selected>)>,
     q_device_views: Query<&DeviceView>,
     q_outlines: Query<&SelectionOutline>,
-    wire_geometry: WireGeometry,
+    wire_graph: WireGraph,
     render_settings: Res<CircuitBoardRenderingSettings>,
     mut commands: Commands,
 ) {
@@ -100,13 +99,13 @@ pub fn update_selection_outlines(
         }
     }
 
-    for (wire, viewable, selected) in q_wires.iter() {
+    for (segment, viewable, selected) in q_segments.iter() {
         let view = viewable.view().entity();
         match (selected, q_outlines.get(view)) {
             (true, Err(_)) => {
-                let points = wire_geometry.points(wire).unwrap_or_default();
+                let points = wire_graph.points(segment).unwrap_or_default();
                 commands.spawn((
-                    wire_outline(&render_settings, wire, points),
+                    segment_outline(&render_settings, segment, points),
                     ChildOf(view),
                     SelectionOutlineOf(view),
                 ));
@@ -117,17 +116,14 @@ pub fn update_selection_outlines(
     }
 }
 
-/// Moves the outlines of selected wires with the wires.
-pub fn update_wire_selection_outlines(
-    mut q_outlines: Query<(&WireSelectionOutline, &mut Shape)>,
-    wire_geometry: WireGeometry,
+/// Moves the outlines of selected segments with the segments.
+pub fn update_segment_selection_outlines(
+    mut q_outlines: Query<(&SegmentSelectionOutline, &mut Shape)>,
+    wire_graph: WireGraph,
 ) {
     for (outline, mut shape) in q_outlines.iter_mut() {
-        if let Some(points) = wire_geometry.points(outline.wire) {
-            shape.path = build_path(&shapes::Polygon {
-                points,
-                closed: false,
-            });
+        if let Some(points) = wire_graph.points(outline.segment) {
+            shape.path = build_path(&shapes::Line(points[0], points[1]));
         }
     }
 }

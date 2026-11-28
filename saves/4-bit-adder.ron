@@ -1,2413 +1,853 @@
 (
   resources: {
     "logics::SaveFormat": (
-      version: 2,
+      version: 3,
     ),
   },
   entities: {
-    4294966424: (
+    4294966849: (
       components: {
-        "logics::EndOfWires": ([
-          4294966491,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966492),
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-      },
-    ),
-    4294966425: (
-      components: {
-        "logics::EndOfWires": ([
-          4294966493,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966531),
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-      },
-    ),
-    4294966426: (
-      components: {
-        "logics::EndOfWires": ([
-          4294966530,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966532),
+        "logics::SegmentEnd": (4294967141),
+        "logics::SegmentStart": (4294967135),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966427: (
+    4294966850: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966534),
+        "logics::SegmentEnd": (4294967145),
+        "logics::SegmentStart": (4294967149),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966559,
-          4294966558,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966428: (
+    4294966852: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966535),
+        "logics::SegmentEnd": (4294967176),
+        "logics::SegmentStart": (4294967046),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966497,
-          4294966496,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966429: (
+    4294966853: (
       components: {
-        "logics::EndOfWires": ([
-          4294966489,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966535),
+        "logics::SegmentEnd": (4294967192),
+        "logics::SegmentStart": (4294967163),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966430: (
+    4294966854: (
       components: {
-        "logics::EndOfWires": ([
-          4294966538,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966535),
+        "logics::SegmentEnd": (4294967193),
+        "logics::SegmentStart": (4294967114),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966431: (
+    4294966855: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966536),
+        "logics::SegmentEnd": (4294967073),
+        "logics::SegmentStart": (4294967072),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966494,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966432: (
+    4294966856: (
       components: {
-        "logics::EndOfWires": ([
-          4294966542,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966536),
+        "logics::SegmentEnd": (4294967204),
+        "logics::SegmentStart": (4294967083),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966433: (
+    4294966857: (
       components: {
-        "logics::EndOfWires": ([
-          4294966529,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966536),
+        "logics::SegmentEnd": (4294967216),
+        "logics::SegmentStart": (4294967099),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966434: (
+    4294966858: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966545),
+        "logics::SegmentEnd": (4294967217),
+        "logics::SegmentStart": (4294967097),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966489,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966435: (
+    4294966859: (
       components: {
-        "logics::EndOfWires": ([
-          4294966533,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966545),
+        "logics::SegmentEnd": (4294967133),
+        "logics::SegmentStart": (4294967139),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966436: (
+    4294966860: (
       components: {
-        "logics::EndOfWires": ([
-          4294966523,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966545),
+        "logics::SegmentEnd": (4294967147),
+        "logics::SegmentStart": (4294967143),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966437: (
+    4294966977: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966546),
+        "logics::SegmentEnd": (4294967184),
+        "logics::SegmentStart": (4294967045),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966574,
-          4294966573,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966438: (
+    4294966978: (
       components: {
-        "logics::EndOfWires": ([
-          4294966494,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966549),
+        "logics::SegmentEnd": (4294967045),
+        "logics::SegmentStart": (4294967044),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966439: (
+    4294966979: (
       components: {
-        "logics::EndOfWires": ([
-          4294966495,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966550),
+        "logics::SegmentEnd": (4294967183),
+        "logics::SegmentStart": (4294967047),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966440: (
+    4294966980: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966565),
+        "logics::SegmentEnd": (4294967047),
+        "logics::SegmentStart": (4294967046),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966493,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966441: (
+    4294966981: (
       components: {
-        "logics::EndOfWires": ([
-          4294966541,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966565),
+        "logics::SegmentEnd": (4294967197),
+        "logics::SegmentStart": (4294967137),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966442: (
+    4294966982: (
       components: {
-        "logics::EndOfWires": ([
-          4294966497,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966565),
+        "logics::SegmentEnd": (4294967137),
+        "logics::SegmentStart": (4294967114),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966443: (
+    4294966983: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966566),
+        "logics::SegmentEnd": (4294967196),
+        "logics::SegmentStart": (4294967173),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966541,
-          4294966540,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966444: (
+    4294966984: (
       components: {
-        "logics::EndOfWires": ([
-          4294966557,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966566),
+        "logics::SegmentEnd": (4294967173),
+        "logics::SegmentStart": (4294967163),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966445: (
+    4294966985: (
       components: {
-        "logics::EndOfWires": ([
-          4294966558,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966566),
+        "logics::SegmentEnd": (4294967181),
+        "logics::SegmentStart": (4294967059),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966446: (
+    4294966986: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966567),
+        "logics::SegmentEnd": (4294967059),
+        "logics::SegmentStart": (4294967060),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966539,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966447: (
+    4294966987: (
       components: {
-        "logics::EndOfWires": ([
-          4294966560,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966567),
+        "logics::SegmentEnd": (4294967190),
+        "logics::SegmentStart": (4294967062),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966448: (
+    4294966988: (
       components: {
-        "logics::EndOfWires": ([
-          4294966559,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966567),
+        "logics::SegmentEnd": (4294967062),
+        "logics::SegmentStart": (4294967058),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966449: (
+    4294966989: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966568),
+        "logics::SegmentEnd": (4294967180),
+        "logics::SegmentStart": (4294967064),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966490,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966450: (
+    4294966990: (
       components: {
-        "logics::EndOfWires": ([
-          4294966540,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966568),
+        "logics::SegmentEnd": (4294967064),
+        "logics::SegmentStart": (4294967066),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966451: (
+    4294966991: (
       components: {
-        "logics::EndOfWires": ([
-          4294966496,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966568),
+        "logics::SegmentEnd": (4294967186),
+        "logics::SegmentStart": (4294967074),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966452: (
+    4294966992: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966569),
+        "logics::SegmentEnd": (4294967074),
+        "logics::SegmentStart": (4294967073),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966491,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966453: (
+    4294966993: (
       components: {
-        "logics::EndOfWires": ([
-          4294966490,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966569),
+        "logics::SegmentEnd": (4294967189),
+        "logics::SegmentStart": (4294967057),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966454: (
+    4294966994: (
       components: {
-        "logics::EndOfWires": ([
-          4294966539,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966569),
+        "logics::SegmentEnd": (4294967057),
+        "logics::SegmentStart": (4294967072),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966455: (
+    4294966995: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966570),
+        "logics::SegmentEnd": (4294967201),
+        "logics::SegmentStart": (4294967084),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966560,
-          4294966557,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966456: (
+    4294966996: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966579),
+        "logics::SegmentEnd": (4294967084),
+        "logics::SegmentStart": (4294967083),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966542,
-          4294966533,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966457: (
+    4294966997: (
       components: {
-        "logics::EndOfWires": ([
-          4294966573,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966579),
+        "logics::SegmentEnd": (4294967200),
+        "logics::SegmentStart": (4294967086),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966458: (
+    4294966998: (
       components: {
-        "logics::EndOfWires": ([
-          4294966571,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966579),
+        "logics::SegmentEnd": (4294967086),
+        "logics::SegmentStart": (4294967085),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966459: (
+    4294966999: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966580),
+        "logics::SegmentEnd": (4294967214),
+        "logics::SegmentStart": (4294967098),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966538,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966460: (
+    4294967000: (
       components: {
-        "logics::EndOfWires": ([
-          4294966574,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966580),
+        "logics::SegmentEnd": (4294967098),
+        "logics::SegmentStart": (4294967097),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966461: (
+    4294967001: (
       components: {
-        "logics::EndOfWires": ([
-          4294966572,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966580),
+        "logics::SegmentEnd": (4294967213),
+        "logics::SegmentStart": (4294967100),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966462: (
+    4294967002: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966581),
+        "logics::SegmentEnd": (4294967100),
+        "logics::SegmentStart": (4294967099),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966572,
-          4294966571,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966463: (
+    4294967003: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966582),
+        "logics::SegmentEnd": (4294967211),
+        "logics::SegmentStart": (4294967106),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966586,
-          4294966583,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966464: (
+    4294967004: (
       components: {
-        "logics::EndOfWires": ([
-          4294966608,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966582),
+        "logics::SegmentEnd": (4294967106),
+        "logics::SegmentStart": (4294967105),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966465: (
+    4294967005: (
       components: {
-        "logics::EndOfWires": ([
-          4294966606,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966582),
+        "logics::SegmentEnd": (4294967207),
+        "logics::SegmentStart": (4294967108),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966466: (
+    4294967006: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966584),
+        "logics::SegmentEnd": (4294967108),
+        "logics::SegmentStart": (4294967107),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966608,
-          4294966591,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966467: (
+    4294967007: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966585),
+        "logics::SegmentEnd": (4294967231),
+        "logics::SegmentStart": (4294967110),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966530,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966468: (
+    4294967008: (
       components: {
-        "logics::EndOfWires": ([
-          4294966591,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966585),
+        "logics::SegmentEnd": (4294967110),
+        "logics::SegmentStart": (4294967109),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966469: (
+    4294967009: (
       components: {
-        "logics::EndOfWires": ([
-          4294966607,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966585),
+        "logics::SegmentEnd": (4294967226),
+        "logics::SegmentStart": (4294967117),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966470: (
+    4294967010: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966593),
+        "logics::SegmentEnd": (4294967117),
+        "logics::SegmentStart": (4294967118),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966596,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966471: (
+    4294967011: (
       components: {
-        "logics::EndOfWires": ([
-          4294966592,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966593),
+        "logics::SegmentEnd": (4294967235),
+        "logics::SegmentStart": (4294967113),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966472: (
+    4294967012: (
       components: {
-        "logics::EndOfWires": ([
-          4294966583,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966593),
+        "logics::SegmentEnd": (4294967113),
+        "logics::SegmentStart": (4294967124),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966473: (
+    4294967013: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966594),
+        "logics::SegmentEnd": (4294967228),
+        "logics::SegmentStart": (4294967136),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966495,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966474: (
+    4294967014: (
       components: {
-        "logics::EndOfWires": ([
-          4294966605,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966594),
+        "logics::SegmentEnd": (4294967136),
+        "logics::SegmentStart": (4294967135),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966475: (
+    4294967015: (
       components: {
-        "logics::EndOfWires": ([
-          4294966586,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966594),
+        "logics::SegmentEnd": (4294967140),
+        "logics::SegmentStart": (4294967134),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966476: (
+    4294967016: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966598),
+        "logics::SegmentEnd": (4294967134),
+        "logics::SegmentStart": (4294967133),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966590,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966477: (
+    4294967017: (
       components: {
-        "logics::EndOfWires": ([
-          4294966613,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966598),
+        "logics::SegmentEnd": (4294967225),
+        "logics::SegmentStart": (4294967142),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966478: (
+    4294967018: (
       components: {
-        "logics::EndOfWires": ([
-          4294966612,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966598),
+        "logics::SegmentEnd": (4294967142),
+        "logics::SegmentStart": (4294967141),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966479: (
+    4294967019: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966600),
+        "logics::SegmentEnd": (4294967135),
+        "logics::SegmentStart": (4294967140),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966529,
-          4294966523,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966480: (
+    4294967020: (
       components: {
-        "logics::EndOfWires": ([
-          4294966596,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966600),
+        "logics::SegmentEnd": (4294967140),
+        "logics::SegmentStart": (4294967139),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966481: (
+    4294967021: (
       components: {
-        "logics::EndOfWires": ([
-          4294966590,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966600),
+        "logics::SegmentEnd": (4294967219),
+        "logics::SegmentStart": (4294967146),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966482: (
+    4294967022: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966609),
+        "logics::SegmentEnd": (4294967146),
+        "logics::SegmentStart": (4294967145),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966607,
-          4294966606,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966483: (
+    4294967023: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966618),
+        "logics::SegmentEnd": (4294967149),
+        "logics::SegmentStart": (4294967144),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966605,
-          4294966592,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966484: (
+    4294967024: (
       components: {
-        "logics::EndOfWires": ([
-          4294966610,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "A",
-        ),
-        "logics::PinOf": (4294966618),
+        "logics::SegmentEnd": (4294967144),
+        "logics::SegmentStart": (4294967143),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966485: (
+    4294967025: (
       components: {
-        "logics::EndOfWires": ([
-          4294966611,
-        ]),
-        "logics::PinModel": (
-          pin_type: Input,
-          label: "B",
-        ),
-        "logics::PinOf": (4294966618),
+        "logics::SegmentEnd": (4294967210),
+        "logics::SegmentStart": (4294967150),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
+        "logics::WireSegment": (),
       },
     ),
-    4294966486: (
+    4294967026: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966619),
+        "logics::SegmentEnd": (4294967150),
+        "logics::SegmentStart": (4294967149),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966612,
-          4294966611,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966487: (
+    4294967027: (
       components: {
-        "logics::PinModel": (
-          pin_type: Output,
-          label: "Q",
-        ),
-        "logics::PinOf": (4294966620),
+        "logics::SegmentEnd": (4294967144),
+        "logics::SegmentStart": (4294967148),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::StartOfWires": ([
-          4294966613,
-          4294966610,
-        ]),
+        "logics::WireSegment": (),
       },
     ),
-    4294966488: (
+    4294967028: (
       components: {
-        "logics::JointOf": (4294966606),
-        "logics::Position": ((-150.0, 0.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966489: (
-      components: {
+        "logics::SegmentEnd": (4294967148),
+        "logics::SegmentStart": (4294967147),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::WireEnd": (4294966429),
-        "logics::WireJoints": ([
-          4294966502,
-          4294966501,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966434),
+        "logics::WireSegment": (),
       },
     ),
-    4294966490: (
+    4294967029: (
       components: {
+        "logics::SegmentEnd": (4294967222),
+        "logics::SegmentStart": (4294967152),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::WireEnd": (4294966453),
-        "logics::WireJoints": ([
-          4294966500,
-          4294966499,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966449),
+        "logics::WireSegment": (),
       },
     ),
-    4294966491: (
+    4294967030: (
       components: {
+        "logics::SegmentEnd": (4294967152),
+        "logics::SegmentStart": (4294967151),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::WireEnd": (4294966424),
-        "logics::WireJoints": ([
-          4294966504,
-          4294966503,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966452),
-      },
-    ),
-    4294966492: (
-      components: {
-        "logics::BinaryDisplay": (),
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966424,
-        ]),
-        "logics::Position": ((525.0, -400.0)),
-        "logics::Rotation": (0.0),
+        "logics::WireSegment": (),
       },
     ),
-    4294966493: (
+    4294967031: (
       components: {
+        "logics::SegmentEnd": (4294967223),
+        "logics::SegmentStart": (4294967154),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::WireEnd": (4294966425),
-        "logics::WireJoints": ([
-          4294966506,
-          4294966505,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966440),
+        "logics::WireSegment": (),
       },
     ),
-    4294966494: (
+    4294967032: (
       components: {
+        "logics::SegmentEnd": (4294967154),
+        "logics::SegmentStart": (4294967153),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::WireEnd": (4294966438),
-        "logics::WireJoints": ([
-          4294966508,
-          4294966507,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966431),
+        "logics::WireSegment": (),
       },
     ),
-    4294966495: (
+    4294967033: (
       components: {
+        "logics::SegmentEnd": (4294967236),
+        "logics::SegmentStart": (4294967156),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::WireEnd": (4294966439),
-        "logics::WireJoints": ([
-          4294966510,
-          4294966509,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966473),
+        "logics::WireSegment": (),
       },
     ),
-    4294966496: (
+    4294967034: (
       components: {
+        "logics::SegmentEnd": (4294967156),
+        "logics::SegmentStart": (4294967155),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::WireEnd": (4294966451),
-        "logics::WireJoints": ([
-          4294966514,
-          4294966513,
-          4294966512,
-          4294966511,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966428),
+        "logics::WireSegment": (),
       },
     ),
-    4294966497: (
+    4294967036: (
       components: {
+        "logics::SegmentEnd": (4294967237),
+        "logics::SegmentStart": (4294967157),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::WireEnd": (4294966442),
-        "logics::WireJoints": ([
-          4294966518,
-          4294966517,
-          4294966516,
-          4294966515,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966428),
-      },
-    ),
-    4294966498: (
-      components: {
-        "logics::JointOf": (4294966606),
-        "logics::Position": ((-150.0, 75.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966499: (
-      components: {
-        "logics::JointOf": (4294966490),
-        "logics::Position": ((200.0, -650.0)),
-        "logics::WireJointModel": (),
+        "logics::WireSegment": (),
       },
     ),
-    4294966500: (
+    4294967037: (
       components: {
-        "logics::JointOf": (4294966490),
-        "logics::Position": ((200.0, -625.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966501: (
-      components: {
-        "logics::JointOf": (4294966489),
-        "logics::Position": ((200.0, -450.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966502: (
-      components: {
-        "logics::JointOf": (4294966489),
-        "logics::Position": ((200.0, -425.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966503: (
-      components: {
-        "logics::JointOf": (4294966491),
-        "logics::Position": ((500.0, -400.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966504: (
-      components: {
-        "logics::JointOf": (4294966491),
-        "logics::Position": ((500.0, -662.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966505: (
-      components: {
-        "logics::JointOf": (4294966493),
-        "logics::Position": ((462.5, -337.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966506: (
-      components: {
-        "logics::JointOf": (4294966493),
-        "logics::Position": ((462.5, -550.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966507: (
-      components: {
-        "logics::JointOf": (4294966494),
-        "logics::Position": ((425.0, -300.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966508: (
-      components: {
-        "logics::JointOf": (4294966494),
-        "logics::Position": ((425.0, -337.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966509: (
-      components: {
-        "logics::JointOf": (4294966495),
-        "logics::Position": ((412.5, -262.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966510: (
-      components: {
-        "logics::JointOf": (4294966495),
-        "logics::Position": ((412.5, -125.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966511: (
-      components: {
-        "logics::JointOf": (4294966496),
-        "logics::Position": ((75.0, -637.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966512: (
-      components: {
-        "logics::JointOf": (4294966496),
-        "logics::Position": ((75.0, -500.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966513: (
-      components: {
-        "logics::JointOf": (4294966496),
-        "logics::Position": ((337.5, -500.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966514: (
-      components: {
-        "logics::JointOf": (4294966496),
-        "logics::Position": ((337.5, -450.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966515: (
-      components: {
-        "logics::JointOf": (4294966497),
-        "logics::Position": ((62.5, -562.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966516: (
-      components: {
-        "logics::JointOf": (4294966497),
-        "logics::Position": ((62.5, -500.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966517: (
-      components: {
-        "logics::JointOf": (4294966497),
-        "logics::Position": ((325.0, -500.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966518: (
-      components: {
-        "logics::JointOf": (4294966497),
-        "logics::Position": ((325.0, -450.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966519: (
-      components: {
-        "logics::JointOf": (4294966523),
-        "logics::Position": ((62.5, -437.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966520: (
-      components: {
-        "logics::JointOf": (4294966523),
-        "logics::Position": ((62.5, -287.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966521: (
-      components: {
-        "logics::JointOf": (4294966523),
-        "logics::Position": ((337.5, -287.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966522: (
-      components: {
-        "logics::JointOf": (4294966523),
-        "logics::Position": ((337.5, -237.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966523: (
-      components: {
+        "logics::SegmentEnd": (4294967208),
+        "logics::SegmentStart": (4294967162),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::WireEnd": (4294966436),
-        "logics::WireJoints": ([
-          4294966522,
-          4294966521,
-          4294966520,
-          4294966519,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966479),
-      },
-    ),
-    4294966524: (
-      components: {
-        "logics::JointOf": (4294966608),
-        "logics::Position": ((-125.0, 25.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966525: (
-      components: {
-        "logics::JointOf": (4294966529),
-        "logics::Position": ((75.0, -362.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966526: (
-      components: {
-        "logics::JointOf": (4294966529),
-        "logics::Position": ((75.0, -287.5)),
-        "logics::WireJointModel": (),
+        "logics::WireSegment": (),
       },
     ),
-    4294966527: (
+    4294967038: (
       components: {
-        "logics::JointOf": (4294966529),
-        "logics::Position": ((350.0, -287.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966528: (
-      components: {
-        "logics::JointOf": (4294966529),
-        "logics::Position": ((350.0, -237.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966529: (
-      components: {
+        "logics::SegmentEnd": (4294967162),
+        "logics::SegmentStart": (4294967161),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::WireEnd": (4294966433),
-        "logics::WireJoints": ([
-          4294966528,
-          4294966527,
-          4294966526,
-          4294966525,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966479),
+        "logics::WireSegment": (),
       },
     ),
-    4294966530: (
+    4294967039: (
       components: {
+        "logics::SegmentEnd": (4294967232),
+        "logics::SegmentStart": (4294967160),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::WireEnd": (4294966426),
-        "logics::WireJoints": ([
-          4294966537,
-          4294966548,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966467),
-      },
-    ),
-    4294966531: (
-      components: {
-        "logics::BinaryDisplay": (),
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966425,
-        ]),
-        "logics::Position": ((525.0, -337.5)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966532: (
-      components: {
-        "logics::BinaryDisplay": (),
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966426,
-        ]),
-        "logics::Position": ((525.0, -225.0)),
-        "logics::Rotation": (0.0),
+        "logics::WireSegment": (),
       },
     ),
-    4294966533: (
+    4294967040: (
       components: {
+        "logics::SegmentEnd": (4294967160),
+        "logics::SegmentStart": (4294967159),
         "logics::SignalState": (
           previous_signal: Low,
           signal: Low,
         ),
-        "logics::WireEnd": (4294966435),
-        "logics::WireJoints": ([
-          4294966543,
-          4294966544,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966456),
+        "logics::WireSegment": (),
       },
     ),
-    4294966534: (
+    4294967041: (
       components: {
         "logics::BinarySwitch": (),
         "logics::DeviceModel": (),
         "logics::DevicePins": ([
-          4294966427,
+          4294967174,
         ]),
-        "logics::Position": ((-287.5, -562.5)),
+        "logics::Position": ((-287.5, -100.0)),
         "logics::Rotation": (0.0),
       },
     ),
-    4294966535: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966430,
-          4294966429,
-          4294966428,
-        ]),
-        "logics::GenericChip": (
-          name: "OR-2",
-        ),
-        "logics::Position": ((275.0, -450.0)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966536: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966433,
-          4294966432,
-          4294966431,
-        ]),
-        "logics::GenericChip": (
-          name: "XOR-2",
-        ),
-        "logics::Position": ((125.0, -337.5)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966537: (
-      components: {
-        "logics::JointOf": (4294966530),
-        "logics::Position": ((437.5, 87.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966538: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966430),
-        "logics::WireJoints": ([
-          4294966552,
-          4294966551,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966459),
-      },
-    ),
-    4294966539: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966454),
-        "logics::WireJoints": ([
-          4294966554,
-          4294966553,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966446),
-      },
-    ),
-    4294966540: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966450),
-        "logics::WireJoints": ([
-          4294966556,
-          4294966555,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966443),
-      },
-    ),
-    4294966541: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966441),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966443),
-      },
-    ),
-    4294966542: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966432),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966456),
-      },
-    ),
-    4294966543: (
-      components: {
-        "logics::JointOf": (4294966533),
-        "logics::Position": ((62.5, -337.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966544: (
-      components: {
-        "logics::JointOf": (4294966533),
-        "logics::Position": ((62.5, -412.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966545: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966436,
-          4294966435,
-          4294966434,
-        ]),
-        "logics::GenericChip": (
-          name: "AND-2",
-        ),
-        "logics::Position": ((125.0, -425.0)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966546: (
+    4294967042: (
       components: {
         "logics::BinarySwitch": (),
         "logics::DeviceModel": (),
         "logics::DevicePins": ([
-          4294966437,
+          4294967175,
         ]),
-        "logics::Position": ((-287.5, -325.0)),
+        "logics::Position": ((-287.5, -137.5)),
         "logics::Rotation": (0.0),
       },
     ),
-    4294966547: (
-      components: {
-        "logics::JointOf": (4294966608),
-        "logics::Position": ((-125.0, 100.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966548: (
-      components: {
-        "logics::JointOf": (4294966530),
-        "logics::Position": ((437.5, -225.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966549: (
-      components: {
-        "logics::BinaryDisplay": (),
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966438,
-        ]),
-        "logics::Position": ((525.0, -300.0)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966550: (
-      components: {
-        "logics::BinaryDisplay": (),
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966439,
-        ]),
-        "logics::Position": ((525.0, -262.5)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966551: (
-      components: {
-        "logics::JointOf": (4294966538),
-        "logics::Position": ((12.5, -462.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966552: (
-      components: {
-        "logics::JointOf": (4294966538),
-        "logics::Position": ((12.5, -412.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966553: (
-      components: {
-        "logics::JointOf": (4294966539),
-        "logics::Position": ((25.0, -675.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966554: (
-      components: {
-        "logics::JointOf": (4294966539),
-        "logics::Position": ((25.0, -625.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966555: (
-      components: {
-        "logics::JointOf": (4294966540),
-        "logics::Position": ((50.0, -612.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966556: (
-      components: {
-        "logics::JointOf": (4294966540),
-        "logics::Position": ((50.0, -550.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966557: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966444),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966455),
-      },
-    ),
-    4294966558: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966445),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966427),
-      },
-    ),
-    4294966559: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966448),
-        "logics::WireJoints": ([
-          4294966562,
-          4294966561,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966427),
-      },
-    ),
-    4294966560: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966447),
-        "logics::WireJoints": ([
-          4294966564,
-          4294966563,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966455),
-      },
-    ),
-    4294966561: (
-      components: {
-        "logics::JointOf": (4294966559),
-        "logics::Position": ((-150.0, -637.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966562: (
-      components: {
-        "logics::JointOf": (4294966559),
-        "logics::Position": ((-150.0, -562.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966563: (
-      components: {
-        "logics::JointOf": (4294966560),
-        "logics::Position": ((-137.5, -612.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966564: (
-      components: {
-        "logics::JointOf": (4294966560),
-        "logics::Position": ((-137.5, -537.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966565: (
+    4294967043: (
       components: {
         "logics::DeviceModel": (),
         "logics::DevicePins": ([
-          4294966442,
-          4294966441,
-          4294966440,
-        ]),
-        "logics::GenericChip": (
-          name: "XOR-2",
-        ),
-        "logics::Position": ((125.0, -550.0)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966566: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966445,
-          4294966444,
-          4294966443,
-        ]),
-        "logics::GenericChip": (
-          name: "XOR-2",
-        ),
-        "logics::Position": ((-62.5, -550.0)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966567: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966448,
-          4294966447,
-          4294966446,
-        ]),
-        "logics::GenericChip": (
-          name: "AND-2",
-        ),
-        "logics::Position": ((-62.5, -625.0)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966568: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966451,
-          4294966450,
-          4294966449,
-        ]),
-        "logics::GenericChip": (
-          name: "AND-2",
-        ),
-        "logics::Position": ((125.0, -625.0)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966569: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966454,
-          4294966453,
-          4294966452,
-        ]),
-        "logics::GenericChip": (
-          name: "OR-2",
-        ),
-        "logics::Position": ((275.0, -662.5)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966570: (
-      components: {
-        "logics::BinarySwitch": (),
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966455,
-        ]),
-        "logics::Position": ((-287.5, -537.5)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966571: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966458),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966462),
-      },
-    ),
-    4294966572: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966461),
-        "logics::WireJoints": ([
-          4294966576,
-          4294966575,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966462),
-      },
-    ),
-    4294966573: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966457),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966437),
-      },
-    ),
-    4294966574: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966460),
-        "logics::WireJoints": ([
-          4294966578,
-          4294966577,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966437),
-      },
-    ),
-    4294966575: (
-      components: {
-        "logics::JointOf": (4294966572),
-        "logics::Position": ((-150.0, -437.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966576: (
-      components: {
-        "logics::JointOf": (4294966572),
-        "logics::Position": ((-150.0, -362.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966577: (
-      components: {
-        "logics::JointOf": (4294966574),
-        "logics::Position": ((-137.5, -412.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966578: (
-      components: {
-        "logics::JointOf": (4294966574),
-        "logics::Position": ((-137.5, -325.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966579: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966458,
-          4294966457,
-          4294966456,
-        ]),
-        "logics::GenericChip": (
-          name: "XOR-2",
-        ),
-        "logics::Position": ((-62.5, -337.5)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966580: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966461,
-          4294966460,
-          4294966459,
-        ]),
-        "logics::GenericChip": (
-          name: "AND-2",
-        ),
-        "logics::Position": ((-62.5, -412.5)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966581: (
-      components: {
-        "logics::BinarySwitch": (),
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966462,
-        ]),
-        "logics::Position": ((-287.5, -362.5)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966582: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966465,
-          4294966464,
-          4294966463,
-        ]),
-        "logics::GenericChip": (
-          name: "AND-2",
-        ),
-        "logics::Position": ((-62.5, 12.5)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966583: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966472),
-        "logics::WireJoints": ([
-          4294966589,
-          4294966604,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966463),
-      },
-    ),
-    4294966584: (
-      components: {
-        "logics::BinarySwitch": (),
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966466,
-        ]),
-        "logics::Position": ((-287.5, 100.0)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966585: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966469,
-          4294966468,
-          4294966467,
-        ]),
-        "logics::GenericChip": (
-          name: "XOR-2",
-        ),
-        "logics::Position": ((-62.5, 87.5)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966586: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966475),
-        "logics::WireJoints": ([
-          4294966588,
-          4294966587,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966463),
-      },
-    ),
-    4294966587: (
-      components: {
-        "logics::JointOf": (4294966586),
-        "logics::Position": ((25.0, -137.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966588: (
-      components: {
-        "logics::JointOf": (4294966586),
-        "logics::Position": ((25.0, 12.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966589: (
-      components: {
-        "logics::JointOf": (4294966583),
-        "logics::Position": ((0.0, 12.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966590: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966481),
-        "logics::WireJoints": ([
-          4294966595,
-          4294966597,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966476),
-      },
-    ),
-    4294966591: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966468),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966466),
-      },
-    ),
-    4294966592: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966471),
-        "logics::WireJoints": ([
-          4294966603,
-          4294966599,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966483),
-      },
-    ),
-    4294966593: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966472,
-          4294966471,
-          4294966470,
-        ]),
-        "logics::GenericChip": (
-          name: "AND-2",
-        ),
-        "logics::Position": ((125.0, -200.0)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966594: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966475,
-          4294966474,
-          4294966473,
-        ]),
-        "logics::GenericChip": (
-          name: "XOR-2",
-        ),
-        "logics::Position": ((125.0, -125.0)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966595: (
-      components: {
-        "logics::JointOf": (4294966590),
-        "logics::Position": ((25.0, -200.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966596: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966480),
-        "logics::WireJoints": ([
-          4294966601,
-          4294966602,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966470),
-      },
-    ),
-    4294966597: (
-      components: {
-        "logics::JointOf": (4294966590),
-        "logics::Position": ((25.0, -262.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966598: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966478,
-          4294966477,
-          4294966476,
-        ]),
-        "logics::GenericChip": (
-          name: "AND-2",
-        ),
-        "logics::Position": ((-62.5, -200.0)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966599: (
-      components: {
-        "logics::JointOf": (4294966592),
-        "logics::Position": ((62.5, -187.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966600: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966481,
-          4294966480,
-          4294966479,
-        ]),
-        "logics::GenericChip": (
-          name: "OR-2",
-        ),
-        "logics::Position": ((275.0, -237.5)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966601: (
-      components: {
-        "logics::JointOf": (4294966596),
-        "logics::Position": ((200.0, -200.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966602: (
-      components: {
-        "logics::JointOf": (4294966596),
-        "logics::Position": ((200.0, -225.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966603: (
-      components: {
-        "logics::JointOf": (4294966592),
-        "logics::Position": ((62.5, -125.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966604: (
-      components: {
-        "logics::JointOf": (4294966583),
-        "logics::Position": ((0.0, -225.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966605: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966474),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966483),
-      },
-    ),
-    4294966606: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966465),
-        "logics::WireJoints": ([
-          4294966498,
-          4294966488,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966482),
-      },
-    ),
-    4294966607: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966469),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966482),
-      },
-    ),
-    4294966608: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966464),
-        "logics::WireJoints": ([
-          4294966547,
-          4294966524,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966466),
-      },
-    ),
-    4294966609: (
-      components: {
-        "logics::BinarySwitch": (),
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966482,
-        ]),
-        "logics::Position": ((-287.5, 75.0)),
-        "logics::Rotation": (0.0),
-      },
-    ),
-    4294966610: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966484),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966487),
-      },
-    ),
-    4294966611: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966485),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966486),
-      },
-    ),
-    4294966612: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966478),
-        "logics::WireJoints": ([
-          4294966615,
-          4294966614,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966486),
-      },
-    ),
-    4294966613: (
-      components: {
-        "logics::SignalState": (
-          previous_signal: Low,
-          signal: Low,
-        ),
-        "logics::WireEnd": (4294966477),
-        "logics::WireJoints": ([
-          4294966617,
-          4294966616,
-        ]),
-        "logics::WireModel": (),
-        "logics::WireStart": (4294966487),
-      },
-    ),
-    4294966614: (
-      components: {
-        "logics::JointOf": (4294966612),
-        "logics::Position": ((-150.0, -212.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966615: (
-      components: {
-        "logics::JointOf": (4294966612),
-        "logics::Position": ((-150.0, -137.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966616: (
-      components: {
-        "logics::JointOf": (4294966613),
-        "logics::Position": ((-125.0, -187.5)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966617: (
-      components: {
-        "logics::JointOf": (4294966613),
-        "logics::Position": ((-125.0, -100.0)),
-        "logics::WireJointModel": (),
-      },
-    ),
-    4294966618: (
-      components: {
-        "logics::DeviceModel": (),
-        "logics::DevicePins": ([
-          4294966485,
-          4294966484,
-          4294966483,
+          4294967176,
+          4294967177,
+          4294967178,
         ]),
         "logics::GenericChip": (
           name: "XOR-2",
@@ -2416,26 +856,2809 @@
         "logics::Rotation": (0.0),
       },
     ),
-    4294966619: (
+    4294967044: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967048,
+        ]),
+        "logics::Position": ((-125.0, -100.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966978,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967045: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966978,
+        ]),
+        "logics::Position": ((-125.0, -187.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966977,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967046: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967050,
+        ]),
+        "logics::Position": ((-150.0, -137.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966980,
+          4294966852,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967047: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966980,
+        ]),
+        "logics::Position": ((-150.0, -212.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966979,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967048: (
+      components: {
+        "logics::SegmentEnd": (4294967044),
+        "logics::SegmentStart": (4294967174),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967050: (
+      components: {
+        "logics::SegmentEnd": (4294967046),
+        "logics::SegmentStart": (4294967175),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967051: (
+      components: {
+        "logics::SegmentEnd": (4294967177),
+        "logics::SegmentStart": (4294967174),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967052: (
       components: {
         "logics::BinarySwitch": (),
         "logics::DeviceModel": (),
         "logics::DevicePins": ([
-          4294966486,
+          4294967179,
         ]),
-        "logics::Position": ((-287.5, -137.5)),
+        "logics::Position": ((-287.5, 75.0)),
         "logics::Rotation": (0.0),
       },
     ),
-    4294966620: (
+    4294967055: (
+      components: {
+        "logics::SegmentEnd": (4294967163),
+        "logics::SegmentStart": (4294967179),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967056: (
+      components: {
+        "logics::SegmentEnd": (4294967187),
+        "logics::SegmentStart": (4294967178),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967057: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966994,
+        ]),
+        "logics::Position": ((0.0, -225.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966993,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967058: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967069,
+        ]),
+        "logics::Position": ((62.5, -125.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966988,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967059: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966986,
+        ]),
+        "logics::Position": ((200.0, -225.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966985,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967060: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967065,
+        ]),
+        "logics::Position": ((200.0, -200.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966986,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967061: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967180,
+          4294967181,
+          4294967182,
+        ]),
+        "logics::GenericChip": (
+          name: "OR-2",
+        ),
+        "logics::Position": ((275.0, -237.5)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967062: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966988,
+        ]),
+        "logics::Position": ((62.5, -187.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966987,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967063: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967183,
+          4294967184,
+          4294967185,
+        ]),
+        "logics::GenericChip": (
+          name: "AND-2",
+        ),
+        "logics::Position": ((-62.5, -200.0)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967064: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966990,
+        ]),
+        "logics::Position": ((25.0, -262.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966989,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967065: (
+      components: {
+        "logics::SegmentEnd": (4294967060),
+        "logics::SegmentStart": (4294967191),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967066: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967071,
+        ]),
+        "logics::Position": ((25.0, -200.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966990,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967067: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967186,
+          4294967187,
+          4294967188,
+        ]),
+        "logics::GenericChip": (
+          name: "XOR-2",
+        ),
+        "logics::Position": ((125.0, -125.0)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967068: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967189,
+          4294967190,
+          4294967191,
+        ]),
+        "logics::GenericChip": (
+          name: "AND-2",
+        ),
+        "logics::Position": ((125.0, -200.0)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967069: (
+      components: {
+        "logics::SegmentEnd": (4294967058),
+        "logics::SegmentStart": (4294967178),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967070: (
+      components: {
+        "logics::SegmentEnd": (4294967114),
+        "logics::SegmentStart": (4294967195),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967071: (
+      components: {
+        "logics::SegmentEnd": (4294967066),
+        "logics::SegmentStart": (4294967185),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967072: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967078,
+        ]),
+        "logics::Position": ((0.0, 12.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966994,
+          4294966855,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967073: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966855,
+        ]),
+        "logics::Position": ((25.0, 12.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966992,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967074: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966992,
+        ]),
+        "logics::Position": ((25.0, -137.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966991,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967076: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967192,
+          4294967193,
+          4294967194,
+        ]),
+        "logics::GenericChip": (
+          name: "XOR-2",
+        ),
+        "logics::Position": ((-62.5, 87.5)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967077: (
       components: {
         "logics::BinarySwitch": (),
         "logics::DeviceModel": (),
         "logics::DevicePins": ([
-          4294966487,
+          4294967195,
         ]),
-        "logics::Position": ((-287.5, -100.0)),
+        "logics::Position": ((-287.5, 100.0)),
         "logics::Rotation": (0.0),
+      },
+    ),
+    4294967078: (
+      components: {
+        "logics::SegmentEnd": (4294967072),
+        "logics::SegmentStart": (4294967198),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967079: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967196,
+          4294967197,
+          4294967198,
+        ]),
+        "logics::GenericChip": (
+          name: "AND-2",
+        ),
+        "logics::Position": ((-62.5, 12.5)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967080: (
+      components: {
+        "logics::BinarySwitch": (),
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967199,
+        ]),
+        "logics::Position": ((-287.5, -362.5)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967081: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967200,
+          4294967201,
+          4294967202,
+        ]),
+        "logics::GenericChip": (
+          name: "AND-2",
+        ),
+        "logics::Position": ((-62.5, -412.5)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967082: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967203,
+          4294967204,
+          4294967205,
+        ]),
+        "logics::GenericChip": (
+          name: "XOR-2",
+        ),
+        "logics::Position": ((-62.5, -337.5)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967083: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967088,
+        ]),
+        "logics::Position": ((-137.5, -325.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966996,
+          4294966856,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967084: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966996,
+        ]),
+        "logics::Position": ((-137.5, -412.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966995,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967085: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967089,
+        ]),
+        "logics::Position": ((-150.0, -362.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966998,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967086: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966998,
+        ]),
+        "logics::Position": ((-150.0, -437.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966997,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967088: (
+      components: {
+        "logics::SegmentEnd": (4294967083),
+        "logics::SegmentStart": (4294967224),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967089: (
+      components: {
+        "logics::SegmentEnd": (4294967085),
+        "logics::SegmentStart": (4294967199),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967090: (
+      components: {
+        "logics::SegmentEnd": (4294967203),
+        "logics::SegmentStart": (4294967199),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967091: (
+      components: {
+        "logics::BinarySwitch": (),
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967206,
+        ]),
+        "logics::Position": ((-287.5, -537.5)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967092: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967207,
+          4294967208,
+          4294967209,
+        ]),
+        "logics::GenericChip": (
+          name: "OR-2",
+        ),
+        "logics::Position": ((275.0, -662.5)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967093: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967210,
+          4294967211,
+          4294967212,
+        ]),
+        "logics::GenericChip": (
+          name: "AND-2",
+        ),
+        "logics::Position": ((125.0, -625.0)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967094: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967213,
+          4294967214,
+          4294967215,
+        ]),
+        "logics::GenericChip": (
+          name: "AND-2",
+        ),
+        "logics::Position": ((-62.5, -625.0)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967095: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967216,
+          4294967217,
+          4294967218,
+        ]),
+        "logics::GenericChip": (
+          name: "XOR-2",
+        ),
+        "logics::Position": ((-62.5, -550.0)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967096: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967219,
+          4294967220,
+          4294967221,
+        ]),
+        "logics::GenericChip": (
+          name: "XOR-2",
+        ),
+        "logics::Position": ((125.0, -550.0)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967097: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967104,
+        ]),
+        "logics::Position": ((-137.5, -537.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967000,
+          4294966858,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967098: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967000,
+        ]),
+        "logics::Position": ((-137.5, -612.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966999,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967099: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967103,
+        ]),
+        "logics::Position": ((-150.0, -562.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967002,
+          4294966857,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967100: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967002,
+        ]),
+        "logics::Position": ((-150.0, -637.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967001,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967103: (
+      components: {
+        "logics::SegmentEnd": (4294967099),
+        "logics::SegmentStart": (4294967234),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967104: (
+      components: {
+        "logics::SegmentEnd": (4294967097),
+        "logics::SegmentStart": (4294967206),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967105: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967121,
+        ]),
+        "logics::Position": ((50.0, -550.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967004,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967106: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967004,
+        ]),
+        "logics::Position": ((50.0, -612.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967003,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967107: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967122,
+        ]),
+        "logics::Position": ((25.0, -625.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967006,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967108: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967006,
+        ]),
+        "logics::Position": ((25.0, -675.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967005,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967109: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967123,
+        ]),
+        "logics::Position": ((12.5, -412.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967008,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967110: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967008,
+        ]),
+        "logics::Position": ((12.5, -462.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967007,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967111: (
+      components: {
+        "logics::BinaryDisplay": (),
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967222,
+        ]),
+        "logics::Position": ((525.0, -262.5)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967112: (
+      components: {
+        "logics::BinaryDisplay": (),
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967223,
+        ]),
+        "logics::Position": ((525.0, -300.0)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967113: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967012,
+        ]),
+        "logics::Position": ((437.5, -225.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967011,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967114: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967070,
+        ]),
+        "logics::Position": ((-125.0, 100.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966982,
+          4294966854,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967115: (
+      components: {
+        "logics::BinarySwitch": (),
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967224,
+        ]),
+        "logics::Position": ((-287.5, -325.0)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967116: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967225,
+          4294967226,
+          4294967227,
+        ]),
+        "logics::GenericChip": (
+          name: "AND-2",
+        ),
+        "logics::Position": ((125.0, -425.0)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967117: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967010,
+        ]),
+        "logics::Position": ((50.0, -412.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967009,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967118: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967128,
+        ]),
+        "logics::Position": ((50.0, -337.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967010,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967119: (
+      components: {
+        "logics::SegmentEnd": (4294967229),
+        "logics::SegmentStart": (4294967205),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967120: (
+      components: {
+        "logics::SegmentEnd": (4294967220),
+        "logics::SegmentStart": (4294967218),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967121: (
+      components: {
+        "logics::SegmentEnd": (4294967105),
+        "logics::SegmentStart": (4294967218),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967122: (
+      components: {
+        "logics::SegmentEnd": (4294967107),
+        "logics::SegmentStart": (4294967215),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967123: (
+      components: {
+        "logics::SegmentEnd": (4294967109),
+        "logics::SegmentStart": (4294967202),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967124: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967131,
+        ]),
+        "logics::Position": ((437.5, 87.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967012,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967125: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967228,
+          4294967229,
+          4294967230,
+        ]),
+        "logics::GenericChip": (
+          name: "XOR-2",
+        ),
+        "logics::Position": ((125.0, -337.5)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967126: (
+      components: {
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967231,
+          4294967232,
+          4294967233,
+        ]),
+        "logics::GenericChip": (
+          name: "OR-2",
+        ),
+        "logics::Position": ((275.0, -450.0)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967127: (
+      components: {
+        "logics::BinarySwitch": (),
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967234,
+        ]),
+        "logics::Position": ((-287.5, -562.5)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967128: (
+      components: {
+        "logics::SegmentEnd": (4294967118),
+        "logics::SegmentStart": (4294967205),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967129: (
+      components: {
+        "logics::BinaryDisplay": (),
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967235,
+        ]),
+        "logics::Position": ((525.0, -225.0)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967130: (
+      components: {
+        "logics::BinaryDisplay": (),
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967236,
+        ]),
+        "logics::Position": ((525.0, -337.5)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967131: (
+      components: {
+        "logics::SegmentEnd": (4294967124),
+        "logics::SegmentStart": (4294967194),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967133: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966859,
+        ]),
+        "logics::Position": ((350.0, -237.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967016,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967134: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967016,
+        ]),
+        "logics::Position": ((350.0, -287.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967015,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967135: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967019,
+        ]),
+        "logics::Position": ((75.0, -287.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967014,
+          4294966849,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967136: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967014,
+        ]),
+        "logics::Position": ((75.0, -362.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967013,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967137: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966982,
+        ]),
+        "logics::Position": ((-125.0, 25.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966981,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967138: (
+      components: {
+        "logics::SegmentEnd": (4294967139),
+        "logics::SegmentStart": (4294967182),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967139: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967138,
+        ]),
+        "logics::Position": ((337.5, -237.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967020,
+          4294966859,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967140: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967020,
+          4294967015,
+        ]),
+        "logics::Position": ((337.5, -287.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967019,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967141: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966849,
+        ]),
+        "logics::Position": ((62.5, -287.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967018,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967142: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967018,
+        ]),
+        "logics::Position": ((62.5, -437.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967017,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967143: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967165,
+        ]),
+        "logics::Position": ((325.0, -450.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967024,
+          4294966860,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967144: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967024,
+          4294967027,
+        ]),
+        "logics::Position": ((325.0, -500.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967023,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967145: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966850,
+        ]),
+        "logics::Position": ((62.5, -500.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967022,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967146: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967022,
+        ]),
+        "logics::Position": ((62.5, -562.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967021,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967147: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966860,
+        ]),
+        "logics::Position": ((337.5, -450.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967028,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967148: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967028,
+        ]),
+        "logics::Position": ((337.5, -500.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967027,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967149: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967023,
+        ]),
+        "logics::Position": ((75.0, -500.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967026,
+          4294966850,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967150: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967026,
+        ]),
+        "logics::Position": ((75.0, -637.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967025,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967151: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967166,
+        ]),
+        "logics::Position": ((412.5, -125.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967030,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967152: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967030,
+        ]),
+        "logics::Position": ((412.5, -262.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967029,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967153: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967167,
+        ]),
+        "logics::Position": ((425.0, -337.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967032,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967154: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967032,
+        ]),
+        "logics::Position": ((425.0, -300.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967031,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967155: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967168,
+        ]),
+        "logics::Position": ((462.5, -550.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967034,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967156: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967034,
+        ]),
+        "logics::Position": ((462.5, -337.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967033,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967157: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967170,
+        ]),
+        "logics::Position": ((500.0, -662.5)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967036,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967159: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967172,
+        ]),
+        "logics::Position": ((200.0, -425.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967040,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967160: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967040,
+        ]),
+        "logics::Position": ((200.0, -450.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967039,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967161: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967171,
+        ]),
+        "logics::Position": ((200.0, -625.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967038,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967162: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967038,
+        ]),
+        "logics::Position": ((200.0, -650.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967037,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967163: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967055,
+        ]),
+        "logics::Position": ((-150.0, 75.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966984,
+          4294966853,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967165: (
+      components: {
+        "logics::SegmentEnd": (4294967143),
+        "logics::SegmentStart": (4294967233),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967166: (
+      components: {
+        "logics::SegmentEnd": (4294967151),
+        "logics::SegmentStart": (4294967188),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967167: (
+      components: {
+        "logics::SegmentEnd": (4294967153),
+        "logics::SegmentStart": (4294967230),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967168: (
+      components: {
+        "logics::SegmentEnd": (4294967155),
+        "logics::SegmentStart": (4294967221),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967169: (
+      components: {
+        "logics::BinaryDisplay": (),
+        "logics::DeviceModel": (),
+        "logics::DevicePins": ([
+          4294967237,
+        ]),
+        "logics::Position": ((525.0, -400.0)),
+        "logics::Rotation": (0.0),
+      },
+    ),
+    4294967170: (
+      components: {
+        "logics::SegmentEnd": (4294967157),
+        "logics::SegmentStart": (4294967209),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967171: (
+      components: {
+        "logics::SegmentEnd": (4294967161),
+        "logics::SegmentStart": (4294967212),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967172: (
+      components: {
+        "logics::SegmentEnd": (4294967159),
+        "logics::SegmentStart": (4294967227),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::WireSegment": (),
+      },
+    ),
+    4294967173: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966984,
+        ]),
+        "logics::Position": ((-150.0, 0.0)),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294966983,
+        ]),
+        "logics::WireNode": (),
+      },
+    ),
+    4294967174: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967041),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967051,
+          4294967048,
+        ]),
+      },
+    ),
+    4294967175: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967042),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967050,
+        ]),
+      },
+    ),
+    4294967176: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966852,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967043),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967177: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967051,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967043),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967178: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967043),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967069,
+          4294967056,
+        ]),
+      },
+    ),
+    4294967179: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967052),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967055,
+        ]),
+      },
+    ),
+    4294967180: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966989,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967061),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967181: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966985,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967061),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967182: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967061),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967138,
+        ]),
+      },
+    ),
+    4294967183: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966979,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967063),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967184: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966977,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967063),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967185: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967063),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967071,
+        ]),
+      },
+    ),
+    4294967186: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966991,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967067),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967187: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967056,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967067),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967188: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967067),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967166,
+        ]),
+      },
+    ),
+    4294967189: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966993,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967068),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967190: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966987,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967068),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967191: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967068),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967065,
+        ]),
+      },
+    ),
+    4294967192: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966853,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967076),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967193: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966854,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967076),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967194: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967076),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967131,
+        ]),
+      },
+    ),
+    4294967195: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967077),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967070,
+        ]),
+      },
+    ),
+    4294967196: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966983,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967079),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967197: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966981,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967079),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967198: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967079),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967078,
+        ]),
+      },
+    ),
+    4294967199: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967080),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967090,
+          4294967089,
+        ]),
+      },
+    ),
+    4294967200: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966997,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967081),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967201: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966995,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967081),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967202: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967081),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967123,
+        ]),
+      },
+    ),
+    4294967203: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967090,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967082),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967204: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966856,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967082),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967205: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967082),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967128,
+          4294967119,
+        ]),
+      },
+    ),
+    4294967206: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967091),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967104,
+        ]),
+      },
+    ),
+    4294967207: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967005,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967092),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967208: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967037,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967092),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967209: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967092),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967170,
+        ]),
+      },
+    ),
+    4294967210: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967025,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967093),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967211: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967003,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967093),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967212: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967093),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967171,
+        ]),
+      },
+    ),
+    4294967213: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967001,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967094),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967214: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966999,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967094),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967215: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967094),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967122,
+        ]),
+      },
+    ),
+    4294967216: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966857,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967095),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967217: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294966858,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967095),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967218: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967095),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967121,
+          4294967120,
+        ]),
+      },
+    ),
+    4294967219: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967021,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967096),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967220: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967120,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967096),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967221: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967096),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967168,
+        ]),
+      },
+    ),
+    4294967222: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967029,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "Q",
+          offset: (-25.0, 0.0),
+        ),
+        "logics::PinOf": (4294967111),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967223: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967031,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "Q",
+          offset: (-25.0, 0.0),
+        ),
+        "logics::PinOf": (4294967112),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967224: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967115),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967088,
+        ]),
+      },
+    ),
+    4294967225: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967017,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967116),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967226: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967009,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967116),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967227: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967116),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967172,
+        ]),
+      },
+    ),
+    4294967228: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967013,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967125),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967229: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967119,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967125),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967230: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967125),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967167,
+        ]),
+      },
+    ),
+    4294967231: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967007,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "B",
+          offset: (-37.5, -12.5),
+        ),
+        "logics::PinOf": (4294967126),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967232: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967039,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "A",
+          offset: (-37.5, 12.5),
+        ),
+        "logics::PinOf": (4294967126),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967233: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967126),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967165,
+        ]),
+      },
+    ),
+    4294967234: (
+      components: {
+        "logics::PinModel": (
+          pin_type: Output,
+          label: "Q",
+          offset: (37.5, 0.0),
+        ),
+        "logics::PinOf": (4294967127),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+        "logics::StartOfSegments": ([
+          4294967103,
+        ]),
+      },
+    ),
+    4294967235: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967011,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "Q",
+          offset: (-25.0, 0.0),
+        ),
+        "logics::PinOf": (4294967129),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967236: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967033,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "Q",
+          offset: (-25.0, 0.0),
+        ),
+        "logics::PinOf": (4294967130),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
+      },
+    ),
+    4294967237: (
+      components: {
+        "logics::EndOfSegments": ([
+          4294967036,
+        ]),
+        "logics::PinModel": (
+          pin_type: Input,
+          label: "Q",
+          offset: (-25.0, 0.0),
+        ),
+        "logics::PinOf": (4294967169),
+        "logics::SignalState": (
+          previous_signal: Low,
+          signal: Low,
+        ),
       },
     ),
   },

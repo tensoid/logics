@@ -37,7 +37,7 @@ pub struct SaveFormat {
 }
 
 impl SaveFormat {
-    pub const CURRENT: Self = Self { version: 2 };
+    pub const CURRENT: Self = Self { version: 3 };
 }
 
 impl Default for SaveFormat {
@@ -199,7 +199,7 @@ fn handle_load_request(sender: Res<AsyncSender<LoadFilePick>>) {
 pub fn save_world(path: PathBuf) -> SaveWorld {
     SaveWorld::default_into_file(path)
         .include_resource::<SaveFormat>()
-        // ObservedBy references observer entities (e.g. the per-wire selection observers),
+        // ObservedBy references observer entities (e.g. of entity observers),
         // those are recreated at runtime and must not be saved.
         .exclude_component::<ObservedBy>()
 }

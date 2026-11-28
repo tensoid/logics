@@ -1,178 +1,233 @@
-//! Wire views.
+//! Wire views: a line for every [`WireSegment`] and a dot for every [`WireNode`].
+//!
+//! The dot of a node shows what it is: a junction (three or more segments) gets a big dot,
+//! a loose end a medium one, and a bend a dot as wide as the wire, which rounds the corner.
 
-use bevy::{ecs::system::SystemParam, prelude::*};
+use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
 use moonshine_view::prelude::*;
 
 use crate::{
     model::{
-        editor::WireDragPoint,
         position::Position,
         signal::{Signal, SignalState},
-        wire::{WireEnd, WireJointModel, WireJoints, WireModel, WireStart},
+        wire::{WireGraph, WireNode, WireSegment},
     },
     view::{
         bounding_box::{BoundingBox, BoundingShape},
-        pin::PinViewTarget,
         render_settings::CircuitBoardRenderingSettings,
         shape_path::build_path,
     },
 };
 
-impl ViewableKind for WireModel {}
+impl ViewableKind for WireSegment {}
+impl ViewableKind for WireNode {}
 
-/// The view of a wire: a line through the start pin, all joints and the end pin.
+/// Height of wires above the board: segments, node dots.
+const SEGMENT_Z: f32 = 0.005;
+const NODE_Z: f32 = 0.006;
+
+/// The view of a segment: a straight line between its endpoints.
 #[derive(Component)]
-pub struct WireView;
-
-fn wire_view(render_settings: &CircuitBoardRenderingSettings) -> impl Bundle {
-    (
-        WireView,
-        ShapeBuilder::with(&shapes::Line(Vec2::ZERO, Vec2::ZERO))
-            .stroke((
-                render_settings.signal_low_color,
-                render_settings.wire_line_width,
-            ))
-            .build(),
-        Transform::from_xyz(0.0, 0.0, 0.005),
-        BoundingBox::wire(),
-    )
+pub struct SegmentView {
+    /// The points the line was last built with.
+    points: [Vec2; 2],
 }
 
-/// Builds the view of a wire once its [`Viewable`] is spawned.
-pub fn build_wire_view(
-    event: On<Add<Viewable<WireModel>>>,
-    q_wires: Query<&Viewable<WireModel>>,
+/// The view of a node: an invisible circle that can be pointed at, with the visible dot as child.
+#[derive(Component)]
+pub struct NodeView {
+    /// The number of segments the dot was last built for.
+    degree: usize,
+}
+
+/// The visible dot of a node.
+#[derive(Component)]
+pub struct NodeDot;
+
+impl CircuitBoardRenderingSettings {
+    pub fn signal_color(&self, signal: Signal) -> Color {
+        match signal {
+            Signal::Low => self.signal_low_color,
+            Signal::High => self.signal_high_color,
+            Signal::Conflict => self.signal_conflict_color,
+        }
+    }
+
+    /// The radius of the dot of a node with `degree` segments.
+    fn node_dot_radius(&self, degree: usize) -> f32 {
+        match degree {
+            0 | 2 => self.wire_line_width / 2.0,
+            1 => self.wire_loose_end_radius,
+            _ => self.wire_junction_radius,
+        }
+    }
+}
+
+fn line(points: [Vec2; 2]) -> tess::path::Path {
+    build_path(&shapes::Line(points[0], points[1]))
+}
+
+fn dot(radius: f32) -> tess::path::Path {
+    build_path(&shapes::Circle {
+        radius,
+        ..default()
+    })
+}
+
+/// Builds the view of a segment once its [`Viewable`] is spawned.
+pub fn build_segment_view(
+    event: On<Add<Viewable<WireSegment>>>,
+    q_segments: Query<(&Viewable<WireSegment>, &SignalState)>,
     render_settings: Res<CircuitBoardRenderingSettings>,
     mut commands: Commands,
 ) {
-    let Ok(viewable) = q_wires.get(event.entity) else {
+    let Ok((viewable, signal)) = q_segments.get(event.entity) else {
         return;
     };
 
-    commands
-        .entity(viewable.view().entity())
-        .insert(wire_view(&render_settings));
+    commands.entity(viewable.view().entity()).insert((
+        Name::new("Segment"),
+        SegmentView {
+            points: [Vec2::ZERO; 2],
+        },
+        ShapeBuilder::with(&shapes::Line(Vec2::ZERO, Vec2::ZERO))
+            .stroke((
+                render_settings.signal_color(signal.get_signal()),
+                render_settings.wire_line_width,
+            ))
+            .build(),
+        Transform::from_xyz(0.0, 0.0, SEGMENT_Z),
+        BoundingBox::wire(),
+    ));
 }
 
-/// Resolves the world positions of the points of wires:
-/// the start pin, all joints in order and the end pin.
-///
-/// Pin positions are taken from the [`GlobalTransform`] of the pin views,
-/// so this has to run after transform propagation to be up to date.
-#[derive(SystemParam)]
-pub struct WireGeometry<'w, 's> {
-    wires: Query<
-        'w,
-        's,
-        (
-            &'static WireStart,
-            Option<&'static WireEnd>,
-            Option<&'static WireJoints>,
-        ),
-    >,
-    joints: Query<'w, 's, &'static Position, With<WireJointModel>>,
-    pin_views: Query<'w, 's, &'static PinViewTarget>,
-    transforms: Query<'w, 's, &'static GlobalTransform>,
-}
-
-impl WireGeometry<'_, '_> {
-    /// The points of a wire, or `None` if the wire or one of its pin views does not exist.
-    pub fn points(&self, wire: Entity) -> Option<Vec<Vec2>> {
-        let (start, end, joints) = self.wires.get(wire).ok()?;
-
-        let mut points = vec![self.pin_position(start.0)?];
-        if let Some(joints) = joints {
-            points.extend(
-                joints
-                    .iter()
-                    .filter_map(|joint| self.joints.get(joint).ok().map(|p| p.0)),
-            );
-        }
-        if let Some(end) = end {
-            points.push(self.pin_position(end.0)?);
-        }
-
-        Some(points)
-    }
-
-    fn pin_position(&self, pin: Entity) -> Option<Vec2> {
-        let view = self.pin_views.get(pin).ok()?.view();
-        Some(self.transforms.get(view).ok()?.translation().truncate())
-    }
-}
-
-pub fn update_wire_views(
-    q_wires: Query<(Entity, &Viewable<WireModel>, Option<&WireDragPoint>)>,
-    wire_geometry: WireGeometry,
-    mut q_wire_views: Query<&mut Shape, With<WireView>>,
+/// Builds the view of a node once its [`Viewable`] is spawned.
+pub fn build_node_view(
+    event: On<Add<Viewable<WireNode>>>,
+    q_nodes: Query<(&Viewable<WireNode>, &Position, &SignalState)>,
+    render_settings: Res<CircuitBoardRenderingSettings>,
+    mut commands: Commands,
 ) {
-    for (wire, wire_viewable, drag_point) in q_wires.iter() {
-        let Some(mut points) = wire_geometry.points(wire) else {
+    let Ok((viewable, position, signal)) = q_nodes.get(event.entity) else {
+        return;
+    };
+
+    commands.entity(viewable.view().entity()).insert((
+        Name::new("Node"),
+        NodeView { degree: 0 },
+        ShapeBuilder::with(&shapes::Circle {
+            radius: render_settings.wire_node_pick_radius,
+            ..default()
+        })
+        .fill(Color::NONE)
+        .build(),
+        Transform::from_translation(position.to_translation(NODE_Z)),
+        children![(
+            NodeDot,
+            ShapeBuilder::with(&shapes::Circle {
+                radius: render_settings.node_dot_radius(0),
+                ..default()
+            })
+            .fill(render_settings.signal_color(signal.get_signal()))
+            .build(),
+            Transform::default(),
+            Pickable::IGNORE,
+        )],
+    ));
+}
+
+/// Moves the lines of segments to their endpoints.
+pub fn update_segment_views(
+    q_segments: Query<(Entity, &Viewable<WireSegment>)>,
+    wire_graph: WireGraph,
+    mut q_views: Query<(&mut SegmentView, &mut Shape, &mut BoundingBox)>,
+) {
+    for (segment, viewable) in q_segments.iter() {
+        let Some(points) = wire_graph.points(segment) else {
             continue;
         };
-        let Ok(mut wire_shape) = q_wire_views.get_mut(wire_viewable.view().entity()) else {
+        let Ok((mut view, mut shape, mut bbox)) = q_views.get_mut(viewable.view().entity()) else {
             continue;
         };
-
-        //TODO: only update wires whose points changed
-
-        // wire that is currently being placed
-        if let Some(drag_point) = drag_point {
-            points.push(drag_point.0);
+        if view.points == points {
+            continue;
         }
 
-        wire_shape.path = build_path(&shapes::Polygon {
-            points,
-            closed: false,
-        });
+        view.points = points;
+        shape.path = line(points);
+        bbox.bounding_shape = BoundingShape::Wire(points.to_vec());
     }
 }
 
-pub fn update_wire_bbox(
-    q_wires: Query<(Entity, &Viewable<WireModel>)>,
-    wire_geometry: WireGeometry,
-    mut q_wire_views: Query<&mut BoundingBox, With<WireView>>,
-) {
-    for (wire, wire_viewable) in q_wires.iter() {
-        let Some(points) = wire_geometry.points(wire) else {
-            continue;
-        };
-        let Ok(mut wire_bbox) = q_wire_views.get_mut(wire_viewable.view().entity()) else {
-            continue;
-        };
-
-        wire_bbox.bounding_shape = BoundingShape::Wire(points);
-    }
-}
-
-/// Updates the wire colors to match their signal.
-#[allow(clippy::type_complexity)]
-pub fn update_wire_view_signal_colors(
-    q_wires: Query<
-        (&Viewable<WireModel>, &SignalState),
-        Or<(Changed<SignalState>, Added<Viewable<WireModel>>)>,
-    >,
-    mut q_wire_views: Query<&mut Shape, With<WireView>>,
+/// Moves the views of nodes to their position and sizes their dot by their number of segments.
+pub fn update_node_views(
+    q_nodes: Query<(Entity, &Viewable<WireNode>, &Position)>,
+    wire_graph: WireGraph,
+    mut q_views: Query<(&mut NodeView, &mut Transform, &Children)>,
+    mut q_dots: Query<&mut Shape, With<NodeDot>>,
     render_settings: Res<CircuitBoardRenderingSettings>,
 ) {
-    // Color Wires
-    for (wire_viewable, signal_state) in q_wires.iter() {
-        let Ok(mut wire_shape) = q_wire_views.get_mut(wire_viewable.view().entity()) else {
+    for (node, viewable, position) in q_nodes.iter() {
+        let Ok((mut view, mut transform, children)) = q_views.get_mut(viewable.view().entity())
+        else {
             continue;
         };
 
-        let signal_wire_stroke = Stroke::new(
-            match signal_state.get_signal() {
-                Signal::Low => render_settings.signal_low_color,
-                Signal::High => render_settings.signal_high_color,
-                Signal::Conflict => render_settings.signal_conflict_color,
-            },
+        let translation = position.to_translation(NODE_Z);
+        if transform.translation != translation {
+            transform.translation = translation;
+        }
+
+        let degree = wire_graph.segments_at(node).count();
+        if view.degree != degree {
+            view.degree = degree;
+            for &child in children {
+                if let Ok(mut shape) = q_dots.get_mut(child) {
+                    shape.path = dot(render_settings.node_dot_radius(degree));
+                }
+            }
+        }
+    }
+}
+
+/// Colors segments and node dots by their signal.
+#[allow(clippy::type_complexity)]
+pub fn update_wire_signal_colors(
+    q_segments: Query<
+        (&Viewable<WireSegment>, &SignalState),
+        Or<(Changed<SignalState>, Added<Viewable<WireSegment>>)>,
+    >,
+    q_nodes: Query<
+        (&Viewable<WireNode>, &SignalState),
+        Or<(Changed<SignalState>, Added<Viewable<WireNode>>)>,
+    >,
+    q_children: Query<&Children>,
+    mut q_shapes: Query<&mut Shape>,
+    q_dots: Query<(), With<NodeDot>>,
+    render_settings: Res<CircuitBoardRenderingSettings>,
+) {
+    for (viewable, signal) in q_segments.iter() {
+        let stroke = Stroke::new(
+            render_settings.signal_color(signal.get_signal()),
             render_settings.wire_line_width,
         );
+        if let Ok(mut shape) = q_shapes.get_mut(viewable.view().entity()) {
+            if shape.stroke != Some(stroke) {
+                shape.stroke = Some(stroke);
+            }
+        }
+    }
 
-        if wire_shape.stroke != Some(signal_wire_stroke) {
-            wire_shape.stroke = Some(signal_wire_stroke);
+    for (viewable, signal) in q_nodes.iter() {
+        let fill = Fill::color(render_settings.signal_color(signal.get_signal()));
+        let Ok(children) = q_children.get(viewable.view().entity()) else {
+            continue;
+        };
+        for child in children.iter().filter(|&child| q_dots.contains(child)) {
+            if let Ok(mut shape) = q_shapes.get_mut(child) {
+                shape.fill = Some(fill);
+            }
         }
     }
 }

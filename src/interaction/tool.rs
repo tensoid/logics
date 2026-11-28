@@ -13,7 +13,7 @@ use crate::{
         selection::{click_select, start_box_selection, start_drag},
         wire::start_wire,
     },
-    model::{editor::Selected, position::Position},
+    model::{editor::Selected, grid::snap_to_grid, position::Position, wire::WireGraph},
     view::render_settings::CircuitBoardRenderingSettings,
 };
 
@@ -38,6 +38,7 @@ pub fn handle_idle_press(
     keys: Res<ButtonInput<KeyCode>>,
     q_selected: Query<Entity, With<Selected>>,
     q_positions: Query<&Position>,
+    wire_graph: WireGraph,
     render_settings: Res<CircuitBoardRenderingSettings>,
     mut next_tool: ResMut<NextState<ToolState>>,
     mut commands: Commands,
@@ -48,11 +49,20 @@ pub fn handle_idle_press(
         KeyCode::SuperLeft,
         KeyCode::SuperRight,
     ]);
+    let shift = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
 
     match pointer.target() {
         PointerTarget::Ui | PointerTarget::DeleteZone => {}
-        PointerTarget::Pin(pin) => {
-            start_wire(&mut commands, pin, cursor.0);
+        // wires start at pins and nodes ...
+        PointerTarget::Pin(endpoint) | PointerTarget::Node(endpoint) => {
+            if let Some(start) = wire_graph.position(endpoint) {
+                start_wire(&mut commands, &render_settings, start);
+                next_tool.set(ToolState::PlacingWire);
+            }
+        }
+        // ... or, with shift, anywhere on a segment, which makes a junction
+        PointerTarget::Segment(_) if shift => {
+            start_wire(&mut commands, &render_settings, snap_to_grid(cursor.0));
             next_tool.set(ToolState::PlacingWire);
         }
         PointerTarget::SwitchButton(device) => {
@@ -60,11 +70,25 @@ pub fn handle_idle_press(
         }
         PointerTarget::Device(device) => {
             let selected = click_select(&mut commands, &q_selected, device, ctrl);
-            start_drag(&mut commands, &selected, &q_positions, cursor.0);
+            start_drag(
+                &mut commands,
+                &selected,
+                &q_positions,
+                &wire_graph,
+                cursor.0,
+            );
             next_tool.set(ToolState::Dragging);
         }
-        PointerTarget::Wire(wire) => {
-            click_select(&mut commands, &q_selected, wire, ctrl);
+        PointerTarget::Segment(segment) => {
+            let selected = click_select(&mut commands, &q_selected, segment, ctrl);
+            start_drag(
+                &mut commands,
+                &selected,
+                &q_positions,
+                &wire_graph,
+                cursor.0,
+            );
+            next_tool.set(ToolState::Dragging);
         }
         PointerTarget::Nothing => {
             start_box_selection(&mut commands, &render_settings, cursor.0);

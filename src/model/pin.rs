@@ -1,12 +1,12 @@
 //! Pin models: the inputs and outputs of a device.
 //!
 //! Every pin is its own entity, linked to its device with the [`PinOf`] relationship.
-//! Wires connect to pins directly, see [`crate::model::wire`].
+//! Wire segments connect to pins directly, see [`crate::model::wire`].
 
 use bevy::prelude::*;
 use moonshine_save::save::Save;
 
-use crate::model::signal::SignalState;
+use crate::model::{position::Position, rotation::Rotation, signal::SignalState};
 
 #[derive(Reflect, PartialEq, Eq, Clone, Copy, Debug)]
 #[type_path = "logics"]
@@ -23,21 +23,31 @@ pub enum PinType {
 pub struct PinModel {
     pub pin_type: PinType,
     pub label: String,
+    /// Where the pin is, relative to the center of its device before rotation,
+    /// see [`crate::model::devices::layout`].
+    pub offset: Vec2,
 }
 
 impl PinModel {
-    pub fn input(label: impl Into<String>) -> Self {
+    pub fn input(label: impl Into<String>, offset: Vec2) -> Self {
         Self {
             pin_type: PinType::Input,
             label: label.into(),
+            offset,
         }
     }
 
-    pub fn output(label: impl Into<String>) -> Self {
+    pub fn output(label: impl Into<String>, offset: Vec2) -> Self {
         Self {
             pin_type: PinType::Output,
             label: label.into(),
+            offset,
         }
+    }
+
+    /// The position of the pin on the board, for a device at `position` with `rotation`.
+    pub fn position(&self, position: Position, rotation: Rotation) -> Vec2 {
+        position.0 + rotation.rotate(self.offset)
     }
 
     pub fn is_input(&self) -> bool {

@@ -11,7 +11,8 @@ use logics::{
         editor::Selected,
         pin::{DevicePins, PinOf},
         position::Position,
-        wire::{EndOfWires, JointOf, StartOfWires, WireEnd, WireJointModel, WireJoints, WireStart},
+        signal::Signal::*,
+        wire::{SegmentEnd, SegmentStart, StartOfSegments, WireNode, WireSegment},
     },
 };
 
@@ -20,28 +21,39 @@ fn copy_and_paste(circuit: &mut TestCircuit) {
     world.init_resource::<Clipboard>();
     world.run_system_once(copy_selection).unwrap();
     world.run_system_once(paste_clipboard).unwrap();
+    // pasting is an edit, the wire cleanup runs after it
+    circuit.app.update();
+}
+
+fn select_all(circuit: &mut TestCircuit) {
+    let world = circuit.app.world_mut();
+    let models: Vec<Entity> = world
+        .query_filtered::<Entity, Or<(With<DeviceModel>, With<WireSegment>)>>()
+        .iter(world)
+        .collect();
+    for model in models {
+        world.entity_mut(model).insert(Selected);
+    }
 }
 
 #[test]
 fn pasted_models_are_connected_to_each_other() {
-    // switch ── (joint) ── NOT, both selected with the wire
+    // switch ── (3 bends) ── NOT, everything selected.
+    // The pasted copy does not touch the original, otherwise they would be connected.
     let mut circuit = TestCircuit::new();
     let switch = circuit.place("SWITCH", 0.0, 0.0);
-    let not = circuit.place("NOT", 100.0, 0.0);
+    let not = circuit.place("NOT", 300.0, 0.0);
     let (switch_out, not_in) = (circuit.pin(switch, "Q"), circuit.pin(not, "A"));
-    let wire = circuit.wire(switch_out, not_in);
-    let joint = circuit
-        .app
-        .world_mut()
-        .spawn((
-            WireJointModel,
-            Position(Vec2::new(50.0, 50.0)),
-            JointOf(wire),
-        ))
-        .id();
-    for entity in [switch, not, wire, joint] {
-        circuit.app.world_mut().entity_mut(entity).insert(Selected);
-    }
+    let (from, to) = (circuit.position(switch_out), circuit.position(not_in));
+    circuit.draw(&[
+        from,
+        Vec2::new(75.0, 0.0),
+        Vec2::new(75.0, 100.0),
+        Vec2::new(to.x, 100.0),
+        to,
+    ]);
+    let original_segments = circuit.segments_at(switch_out);
+    select_all(&mut circuit);
 
     copy_and_paste(&mut circuit);
 
@@ -66,62 +78,79 @@ fn pasted_models_are_connected_to_each_other() {
     let mut pasted_pins = Vec::new();
     for &device in &pasted_devices {
         let position = world.get::<Position>(device).unwrap().0;
-        assert!(position == Vec2::new(50.0, -50.0) || position == Vec2::new(150.0, -50.0));
+        assert!(position == Vec2::new(50.0, -50.0) || position == Vec2::new(350.0, -50.0));
         for pin in world.get::<DevicePins>(device).unwrap().iter() {
             assert_eq!(world.get::<PinOf>(pin).unwrap().0, device);
             pasted_pins.push(pin);
         }
     }
 
-    // the pasted wire connects the pasted pins, and the pins list it
-    let pasted_wires: Vec<(Entity, Entity, Entity)> = world
-        .query::<(Entity, &WireStart, &WireEnd)>()
+    // the wire is copied with its bends, moved like the devices
+    assert_eq!(world.query::<&WireSegment>().iter(world).count(), 8);
+    let node_positions: Vec<Vec2> = world
+        .query_filtered::<&Position, With<WireNode>>()
         .iter(world)
-        .filter(|(pasted, ..)| *pasted != wire)
-        .map(|(wire, start, end)| (wire, start.0, end.0))
+        .map(|position| position.0)
         .collect();
-    assert_eq!(pasted_wires.len(), 1);
-    let (pasted_wire, start, end) = pasted_wires[0];
-    assert!(pasted_pins.contains(&start) && pasted_pins.contains(&end));
-    assert!(world
-        .get::<StartOfWires>(start)
-        .unwrap()
-        .iter()
-        .any(|w| w == pasted_wire));
-    assert!(world
-        .get::<EndOfWires>(end)
-        .unwrap()
-        .iter()
-        .any(|w| w == pasted_wire));
+    assert_eq!(node_positions.len(), 6);
+    for pasted in [(125.0, -50.0), (125.0, 50.0), (325.0, 50.0)] {
+        assert!(node_positions.contains(&Vec2::from(pasted)));
+    }
 
-    // the original pins only list the original wire
-    let original_wires: Vec<Entity> = world
-        .get::<StartOfWires>(switch_out)
+    // every segment end is listed by its endpoint, the original pin only lists its own segment
+    for (segment, start, end) in world
+        .query::<(Entity, &SegmentStart, &SegmentEnd)>()
+        .iter(world)
+    {
+        for endpoint in [start.0, end.0] {
+            assert!(world.get_entity(endpoint).is_ok());
+            assert!(logics_segments_at(world, endpoint).contains(&segment));
+        }
+    }
+    let segments_at_original: Vec<Entity> = world
+        .get::<StartOfSegments>(switch_out)
         .unwrap()
         .iter()
         .collect();
-    assert_eq!(original_wires, vec![wire]);
+    assert_eq!(segments_at_original, original_segments);
 
-    // the joint is copied with the wire
-    let pasted_joints = world.get::<WireJoints>(pasted_wire).unwrap().to_vec();
-    assert_eq!(pasted_joints.len(), 1);
-    assert_ne!(pasted_joints[0], joint);
-    assert_eq!(
-        world.get::<JointOf>(pasted_joints[0]).unwrap().0,
-        pasted_wire
-    );
-    assert_eq!(
-        world.get::<Position>(pasted_joints[0]).unwrap().0,
-        Vec2::new(100.0, 0.0)
-    );
+    // the pasted circuit works on its own
+    let pasted_switch = pasted_devices
+        .iter()
+        .copied()
+        .find(|&device| {
+            world
+                .get::<logics::model::devices::binary_io::BinarySwitch>(device)
+                .is_some()
+        })
+        .unwrap();
+    let pasted_not = pasted_devices
+        .iter()
+        .copied()
+        .find(|&device| device != pasted_switch)
+        .unwrap();
+    circuit.set_switch(pasted_switch, High);
+    circuit.tick(3);
+    assert_eq!(circuit.pin_signal(pasted_not, "Q"), Low);
+    assert_eq!(circuit.pin_signal(not, "Q"), High);
+}
+
+fn logics_segments_at(world: &World, endpoint: Entity) -> Vec<Entity> {
+    let starts = world.get::<StartOfSegments>(endpoint);
+    let ends = world.get::<logics::model::wire::EndOfSegments>(endpoint);
+    starts
+        .into_iter()
+        .flat_map(|s| s.iter())
+        .chain(ends.into_iter().flat_map(|e| e.iter()))
+        .collect()
 }
 
 #[test]
-fn wires_to_devices_that_are_not_copied_are_left_out() {
+fn segments_to_devices_that_are_not_copied_are_left_out() {
     // switch ── NOT, only the NOT and the wire are selected
     let mut circuit = TestCircuit::new();
     let switch = circuit.place("SWITCH", 0.0, 0.0);
-    let not = circuit.place("NOT", 100.0, 0.0);
+    let not = circuit.place("NOT", 150.0, 0.0);
     let (switch_out, not_in) = (circuit.pin(switch, "Q"), circuit.pin(not, "A"));
     let wire = circuit.wire(switch_out, not_in);
     for entity in [not, wire] {
@@ -132,8 +161,8 @@ fn wires_to_devices_that_are_not_copied_are_left_out() {
 
     assert_eq!(circuit.count::<With<DeviceModel>>(), 3);
     assert_eq!(
-        circuit.count::<With<WireStart>>(),
+        circuit.count::<With<WireSegment>>(),
         1,
-        "the wire must not be pasted"
+        "the segment must not be pasted"
     );
 }

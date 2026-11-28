@@ -7,6 +7,7 @@ pub mod binary_io;
 pub mod clock;
 pub mod device;
 pub mod generic_chip;
+pub mod layout;
 
 use bevy::prelude::*;
 

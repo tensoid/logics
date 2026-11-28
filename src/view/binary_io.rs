@@ -6,8 +6,11 @@ use moonshine_view::prelude::*;
 use crate::{
     assets::{common_assets::CommonAssets, designer_assets::DesignerAssets},
     model::{
-        devices::binary_io::{BinaryDisplay, BinarySwitch},
-        pin::DevicePins,
+        devices::{
+            binary_io::{BinaryDisplay, BinarySwitch},
+            layout::{DISPLAY_SIZE, SWITCH_SIZE},
+        },
+        pin::{DevicePins, PinModel},
         position::Position,
         rotation::Rotation,
         signal::{Signal, SignalState},
@@ -27,11 +30,8 @@ pub struct BinarySwitchButton;
 #[derive(Component)]
 pub struct BinaryValueLabel;
 
-fn switch_button(
-    render_settings: &CircuitBoardRenderingSettings,
-    image: Handle<Image>,
-) -> impl Bundle {
-    let extents = render_settings.binary_switch_extents;
+fn switch_button(image: Handle<Image>) -> impl Bundle {
+    let extents = SWITCH_SIZE;
     (
         Name::new("Button"),
         BinarySwitchButton,
@@ -69,6 +69,7 @@ pub fn build_binary_switch_view(
         (&Viewable<DeviceViewKind>, &Position, &Rotation, &DevicePins),
         With<BinarySwitch>,
     >,
+    q_pins: Query<&PinModel>,
     common_assets: Res<CommonAssets>,
     designer_assets: Res<DesignerAssets>,
     render_settings: Res<CircuitBoardRenderingSettings>,
@@ -78,20 +79,23 @@ pub fn build_binary_switch_view(
         return;
     };
 
+    let Some((pin, pin_model)) = device_pins.with_models(&q_pins).first().copied() else {
+        return;
+    };
     let render_settings = render_settings.as_ref();
-    let extents = render_settings.binary_switch_extents;
+    let extents = SWITCH_SIZE;
 
     commands.entity(viewable.view().entity()).insert((
         device_view(*position, *rotation, extents),
         children![
-            switch_button(render_settings, designer_assets.binary_switch_image.clone()),
+            switch_button(designer_assets.binary_switch_image.clone()),
             device_body(render_settings, extents, render_settings.binary_io_color),
             value_label(render_settings, &common_assets.font, extents.x / 4.0),
             pin_view(
                 render_settings,
-                device_pins[0],
+                pin,
+                pin_model,
                 render_settings.device_io_pin_radius,
-                Vec3::new(extents.x / 2.0, 0.0, 0.02),
             ),
         ],
     ));
@@ -104,6 +108,7 @@ pub fn build_binary_display_view(
         (&Viewable<DeviceViewKind>, &Position, &Rotation, &DevicePins),
         With<BinaryDisplay>,
     >,
+    q_pins: Query<&PinModel>,
     common_assets: Res<CommonAssets>,
     render_settings: Res<CircuitBoardRenderingSettings>,
     mut commands: Commands,
@@ -112,8 +117,11 @@ pub fn build_binary_display_view(
         return;
     };
 
+    let Some((pin, pin_model)) = device_pins.with_models(&q_pins).first().copied() else {
+        return;
+    };
     let render_settings = render_settings.as_ref();
-    let extents = render_settings.binary_display_extents;
+    let extents = DISPLAY_SIZE;
 
     commands.entity(viewable.view().entity()).insert((
         device_view(*position, *rotation, extents),
@@ -122,9 +130,9 @@ pub fn build_binary_display_view(
             value_label(render_settings, &common_assets.font, 0.0),
             pin_view(
                 render_settings,
-                device_pins[0],
+                pin,
+                pin_model,
                 render_settings.device_io_pin_radius,
-                Vec3::new(-extents.x / 2.0, 0.0, 0.02),
             ),
         ],
     ));

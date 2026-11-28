@@ -5,7 +5,12 @@ use moonshine_view::prelude::*;
 
 use crate::{
     assets::common_assets::CommonAssets,
-    model::{devices::clock::Clock, pin::DevicePins, position::Position, rotation::Rotation},
+    model::{
+        devices::{clock::Clock, layout::CLOCK_SIZE},
+        pin::{DevicePins, PinModel},
+        position::Position,
+        rotation::Rotation,
+    },
     view::{
         device::{device_body, device_label, device_view, DeviceViewKind},
         pin::pin_view,
@@ -17,6 +22,7 @@ use crate::{
 pub fn build_clock_view(
     event: On<Add<Viewable<DeviceViewKind>>>,
     q_models: Query<(&Viewable<DeviceViewKind>, &Position, &Rotation, &DevicePins), With<Clock>>,
+    q_pins: Query<&PinModel>,
     common_assets: Res<CommonAssets>,
     render_settings: Res<CircuitBoardRenderingSettings>,
     mut commands: Commands,
@@ -25,8 +31,11 @@ pub fn build_clock_view(
         return;
     };
 
+    let Some((pin, pin_model)) = device_pins.with_models(&q_pins).first().copied() else {
+        return;
+    };
     let render_settings = render_settings.as_ref();
-    let extents = render_settings.clock_extents;
+    let extents = CLOCK_SIZE;
 
     commands.entity(viewable.view().entity()).insert((
         device_view(*position, *rotation, extents),
@@ -40,9 +49,9 @@ pub fn build_clock_view(
             ),
             pin_view(
                 render_settings,
-                device_pins[0],
-                render_settings.clock_pin_radius,
-                Vec3::new(extents.x / 2.0, 0.0, 0.02),
+                pin,
+                pin_model,
+                render_settings.clock_pin_radius
             ),
         ],
     ));

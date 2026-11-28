@@ -3,7 +3,10 @@
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
 
-use crate::view::{device::device_label, render_settings::CircuitBoardRenderingSettings};
+use crate::{
+    model::pin::PinModel,
+    view::{device::device_label, render_settings::CircuitBoardRenderingSettings},
+};
 
 /// The view of a pin, pointing to its pin model.
 #[derive(Component)]
@@ -21,12 +24,13 @@ impl PinViewTarget {
     }
 }
 
-/// The view of the pin model `pin`: a filled circle.
+/// The view of the pin model `pin`: a filled circle at the offset of the pin,
+/// as child of the device view.
 pub fn pin_view(
     render_settings: &CircuitBoardRenderingSettings,
     pin: Entity,
+    model: &PinModel,
     radius: f32,
-    translation: Vec3,
 ) -> impl Bundle {
     (
         Name::new("Pin"),
@@ -37,7 +41,8 @@ pub fn pin_view(
         })
         .fill(render_settings.pin_color)
         .build(),
-        Transform::from_translation(translation),
+        // above the device body
+        Transform::from_translation(model.offset.extend(0.02)),
     )
 }
 

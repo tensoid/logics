@@ -31,8 +31,7 @@ use selection::{
 };
 use tool::{handle_idle_press, ToolState};
 use wire::{
-    cancel_wire_placement, end_wire_placement, handle_placing_wire_press, on_create_wire,
-    update_wire_drag_point,
+    cancel_wire_placement, end_wire_placement, handle_placing_wire_press, update_wire_placement,
 };
 
 pub struct InteractionPlugin;
@@ -72,19 +71,18 @@ impl Plugin for InteractionPlugin {
         );
 
         // wire tool
-        app.add_observer(on_create_wire)
-            .add_systems(
-                Update,
-                (
-                    handle_placing_wire_press.run_if(left_click.clone()),
-                    cancel_wire_placement.run_if(input_just_pressed(KeyCode::Escape)),
-                    update_wire_drag_point,
-                )
-                    .chain()
-                    .run_if(in_state(ToolState::PlacingWire))
-                    .in_set(DesignerSet::Edit),
+        app.add_systems(
+            Update,
+            (
+                update_wire_placement,
+                handle_placing_wire_press.run_if(left_click.clone()),
+                cancel_wire_placement.run_if(input_just_pressed(KeyCode::Escape)),
             )
-            .add_systems(OnExit(ToolState::PlacingWire), end_wire_placement);
+                .chain()
+                .run_if(in_state(ToolState::PlacingWire))
+                .in_set(DesignerSet::Edit),
+        )
+        .add_systems(OnExit(ToolState::PlacingWire), end_wire_placement);
 
         // drag tool
         app.add_systems(

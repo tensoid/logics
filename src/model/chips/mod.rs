@@ -12,6 +12,7 @@ use crate::model::{
     devices::{
         device::{DeviceCategory, DeviceInfo, DeviceRegistry, DeviceSymbol},
         generic_chip::GenericChip,
+        layout::{chip_size, pin_offset, Side},
     },
     pin::{DevicePins, PinModel},
     position::Position,
@@ -53,11 +54,16 @@ impl ChipDef {
 
     /// Spawns the model of this chip with all of its pins.
     pub fn spawn(&'static self, commands: &mut Commands, position: Position) -> Entity {
+        let (inputs, outputs) = (self.inputs.len(), self.outputs.len());
+        let size = chip_size(inputs, outputs);
         let pins: Vec<PinModel> = self
             .inputs
             .iter()
-            .map(|&label| PinModel::input(label))
-            .chain(self.outputs.iter().map(|&label| PinModel::output(label)))
+            .enumerate()
+            .map(|(i, &label)| PinModel::input(label, pin_offset(size, Side::Left, i, inputs)))
+            .chain(self.outputs.iter().enumerate().map(|(i, &label)| {
+                PinModel::output(label, pin_offset(size, Side::Right, i, outputs))
+            }))
             .collect();
 
         commands

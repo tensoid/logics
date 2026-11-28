@@ -5,7 +5,10 @@ use std::time::Duration;
 use bevy::prelude::*;
 
 use crate::model::{
-    devices::device::{Device, DeviceCategory, DeviceInfo, DeviceModel, DeviceSymbol},
+    devices::{
+        device::{Device, DeviceCategory, DeviceInfo, DeviceModel, DeviceSymbol},
+        layout::{middle_pin_offset, Side, CLOCK_SIZE},
+    },
     pin::{DevicePins, PinModel},
     position::Position,
 };
@@ -23,7 +26,7 @@ impl Device for Clock {
         (
             Clock::new(0.2),
             position,
-            related!(DevicePins[PinModel::output("Q")]),
+            related!(DevicePins[PinModel::output("Q", middle_pin_offset(CLOCK_SIZE, Side::Right))]),
         )
     }
 

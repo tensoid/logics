@@ -1,8 +1,15 @@
 //! Wire placement tool, active in [`ToolState::PlacingWire`].
 //!
-//! The wire that is being placed is the one with a [`WireDragPoint`].
+//! A wire is placed point by point. It starts at a pin, a wire node or a point on a segment.
+//! Every click on the board adds a bend; clicking a pin, node or segment, or the last point
+//! again, finishes the wire.
+//!
+//! Until it is finished, the wire is only a preview ([`WirePlacement`]), not a model.
+//! A finished wire is spawned with [`spawn_wire`], and the wire cleanup after the edit
+//! connects it to what its ends touch (see [`crate::model::wire::cleanup`]).
 
 use bevy::prelude::*;
+use bevy_prototype_lyon::prelude::*;
 
 use crate::{
     interaction::{
@@ -10,134 +17,134 @@ use crate::{
         tool::ToolState,
     },
     model::{
-        editor::{EditCommitted, Selected, WireDragPoint},
+        editor::EditCommitted,
         grid::snap_to_grid,
-        position::Position,
-        wire::{JointOf, WireEnd, WireJointModel, WireJoints, WireModel, WireStart},
+        wire::{spawn_wire, WireGraph},
     },
-    view::wire::WireGeometry,
+    view::{render_settings::CircuitBoardRenderingSettings, shape_path::build_path},
 };
 
-/// Creates observers when a wire is spawned
-pub fn on_create_wire(event: On<Add<WireModel>>, mut commands: Commands) {
-    commands.entity(event.entity).observe(on_select_wire);
-    commands.entity(event.entity).observe(on_deselect_wire);
+/// The wire that is being placed, drawn as a preview line.
+#[derive(Component)]
+pub struct WirePlacement {
+    /// The start and all bends placed so far.
+    points: Vec<Vec2>,
+    /// Where the wire would continue to, the grid point (or pin or node) at the cursor.
+    next: Vec2,
 }
 
-/// Selects the wire joints when a wire is selected
-fn on_select_wire(event: On<Add<Selected>>, q_wires: Query<&WireJoints>, mut commands: Commands) {
-    let Ok(joints) = q_wires.get(event.entity) else {
-        return;
-    };
-
-    for joint in joints.iter() {
-        commands.entity(joint).insert(Selected);
+impl WirePlacement {
+    fn preview_points(&self) -> Vec<Vec2> {
+        self.points.iter().copied().chain([self.next]).collect()
     }
 }
 
-/// Deselects the wire joints when a wire is deselected
-fn on_deselect_wire(
-    event: On<Remove<Selected>>,
-    q_wires: Query<&WireJoints>,
-    mut commands: Commands,
+/// Starts placing a wire at `start`.
+pub fn start_wire(
+    commands: &mut Commands,
+    render_settings: &CircuitBoardRenderingSettings,
+    start: Vec2,
 ) {
-    let Ok(joints) = q_wires.get(event.entity) else {
-        return;
-    };
-
-    for joint in joints.iter() {
-        // the joint may be despawned together with the wire
-        commands.entity(joint).try_remove::<Selected>();
-    }
-}
-
-/// Spawns a new wire starting at `pin`, that is placed by [`ToolState::PlacingWire`].
-pub fn start_wire(commands: &mut Commands, pin: Entity, cursor: Vec2) {
     commands.spawn((
-        WireModel,
-        WireStart(pin),
-        WireDragPoint(snap_to_grid(cursor)),
+        Name::new("Wire Placement"),
+        WirePlacement {
+            points: vec![start],
+            next: start,
+        },
+        ShapeBuilder::with(&shapes::Line(start, start))
+            .stroke((
+                render_settings.wire_preview_color,
+                render_settings.wire_line_width,
+            ))
+            .build(),
+        // above devices, so the preview is visible while crossing them
+        Transform::from_xyz(0.0, 0.0, 0.5),
+        Pickable::IGNORE,
     ));
 }
 
-/// Clicking a pin finishes the wire, clicking anywhere else on the board adds a joint.
+/// Moves the end of the preview to what the pointer points at: the position of a hovered
+/// pin or node, otherwise the closest grid point.
+/// While holding shift the last segment is kept horizontal or vertical.
+pub fn update_wire_placement(
+    pointer: PointerHits,
+    cursor: Res<CursorWorldPosition>,
+    keys: Res<ButtonInput<KeyCode>>,
+    wire_graph: WireGraph,
+    mut q_placement: Query<(&mut WirePlacement, &mut Shape)>,
+) {
+    let Ok((mut placement, mut shape)) = q_placement.single_mut() else {
+        return;
+    };
+
+    let mut next = match pointer.target() {
+        PointerTarget::Pin(endpoint) | PointerTarget::Node(endpoint) => wire_graph
+            .position(endpoint)
+            .unwrap_or_else(|| snap_to_grid(cursor.0)),
+        _ => snap_to_grid(cursor.0),
+    };
+
+    if keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]) {
+        let last = *placement.points.last().unwrap();
+        let delta = (next - last).abs();
+        match delta.x > delta.y {
+            true => next.y = last.y,
+            false => next.x = last.x,
+        }
+    }
+
+    if placement.next != next {
+        placement.next = next;
+        shape.path = build_path(&shapes::Polygon {
+            points: placement.preview_points(),
+            closed: false,
+        });
+    }
+}
+
+/// Clicking a pin, node or segment (or the last point again) finishes the wire,
+/// clicking anywhere else on the board adds a bend.
 pub fn handle_placing_wire_press(
     pointer: PointerHits,
-    q_placed_wire: Query<(Entity, &WireStart, &WireDragPoint)>,
+    mut q_placement: Query<&mut WirePlacement>,
     mut next_tool: ResMut<NextState<ToolState>>,
     mut edits: MessageWriter<EditCommitted>,
     mut commands: Commands,
 ) {
-    let Ok((wire, start, drag_point)) = q_placed_wire.single() else {
+    let Ok(mut placement) = q_placement.single_mut() else {
         next_tool.set(ToolState::Idle);
         return;
     };
 
-    match pointer.target() {
-        PointerTarget::Ui | PointerTarget::DeleteZone => {}
-        PointerTarget::Pin(pin) if pin == start.0 => {}
-        PointerTarget::Pin(pin) => {
-            commands
-                .entity(wire)
-                .insert(WireEnd(pin))
-                .remove::<WireDragPoint>();
-            edits.write(EditCommitted);
-            next_tool.set(ToolState::Idle);
+    let next = placement.next;
+    let is_new_point = placement.points.last() != Some(&next);
+    let finishes = match pointer.target() {
+        PointerTarget::Ui | PointerTarget::DeleteZone => return,
+        PointerTarget::Pin(_) | PointerTarget::Node(_) | PointerTarget::Segment(_) => true,
+        PointerTarget::Device(_) | PointerTarget::SwitchButton(_) | PointerTarget::Nothing => {
+            !is_new_point
         }
-        _ => {
-            commands.spawn((WireJointModel, Position(drag_point.0), JointOf(wire)));
-        }
-    }
-}
-
-/// Moves the end of the placed wire to the grid point at the cursor.
-/// While holding shift the last segment is kept horizontal or vertical.
-pub fn update_wire_drag_point(
-    cursor: Res<CursorWorldPosition>,
-    mut q_placed_wire: Query<(Entity, &mut WireDragPoint)>,
-    input: Res<ButtonInput<KeyCode>>,
-    wire_geometry: WireGeometry,
-) {
-    let Ok((wire, mut drag_point)) = q_placed_wire.single_mut() else {
-        return;
     };
 
-    let cursor = snap_to_grid(cursor.0);
-    if !input.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]) {
-        drag_point.0 = cursor;
-        return;
+    if is_new_point {
+        placement.points.push(next);
     }
 
-    let Some(&last_point) = wire_geometry
-        .points(wire)
-        .as_deref()
-        .and_then(<[Vec2]>::last)
-    else {
-        return;
-    };
-
-    let delta = (last_point - cursor).abs();
-
-    let mut new_point = cursor;
-    if delta.x > delta.y {
-        new_point.y = last_point.y;
-    } else {
-        new_point.x = last_point.x;
+    // a wire needs at least one segment, e.g. clicking the start pin again does nothing
+    if finishes && placement.points.len() >= 2 {
+        spawn_wire(&mut commands, &placement.points);
+        edits.write(EditCommitted);
+        next_tool.set(ToolState::Idle);
     }
-
-    drag_point.0 = new_point;
 }
 
 pub fn cancel_wire_placement(mut next_tool: ResMut<NextState<ToolState>>) {
     next_tool.set(ToolState::Idle);
 }
 
-/// Despawns the placed wire if placing it was not finished.
-pub fn end_wire_placement(
-    q_placed_wire: Query<Entity, (With<WireModel>, With<WireDragPoint>)>,
-    mut commands: Commands,
-) {
-    for wire in q_placed_wire.iter() {
-        commands.entity(wire).try_despawn();
+/// Removes the preview when placing ends, finished or not.
+pub fn end_wire_placement(q_placement: Query<Entity, With<WirePlacement>>, mut commands: Commands) {
+    for entity in q_placement.iter() {
+        commands.entity(entity).despawn();
     }
 }

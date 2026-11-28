@@ -10,7 +10,7 @@ use logics::{
         devices::device::DeviceModel,
         position::Position,
         signal::Signal::*,
-        wire::{WireEnd, WireModel, WireStart},
+        wire::{SegmentEnd, SegmentStart, WireSegment},
     },
 };
 
@@ -19,7 +19,7 @@ fn devices(circuit: &mut TestCircuit) -> usize {
 }
 
 fn wires(circuit: &mut TestCircuit) -> usize {
-    circuit.count::<With<WireModel>>()
+    circuit.count::<With<WireSegment>>()
 }
 
 #[test]
@@ -78,7 +78,7 @@ fn undoing_a_delete_restores_the_connected_circuit() {
 
     // the restored wires connect the restored pins, and the circuit simulates again
     let world = circuit.app.world_mut();
-    for (start, end) in world.query::<(&WireStart, &WireEnd)>().iter(world) {
+    for (start, end) in world.query::<(&SegmentStart, &SegmentEnd)>().iter(world) {
         assert!(world.get_entity(start.0).is_ok() && world.get_entity(end.0).is_ok());
     }
     let display = world

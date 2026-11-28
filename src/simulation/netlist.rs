@@ -1,6 +1,6 @@
 //! The netlist: the circuit in a form that is fast to simulate.
 //!
-//! Pins connected by wires form a [`Net`], all pins and wires of a net carry the same signal.
+//! Pins connected by wires form a [`Net`], all pins and wire parts of a net carry the same signal.
 //! Chips are stored with their pins already resolved, so simulating does not need to look
 //! up pins by label.
 //!
@@ -13,7 +13,7 @@ use crate::model::{
     chips::{ChipLibrary, ChipLogic},
     devices::generic_chip::GenericChip,
     pin::{DevicePins, PinModel, PinOf},
-    wire::{WireEnd, WireStart},
+    wire::{SegmentEnd, SegmentStart, WireNode},
 };
 
 /// Pins connected by wires.
@@ -23,7 +23,7 @@ pub struct Net {
     pub drivers: Vec<Entity>,
     /// Input pins that read the signal of the net.
     pub readers: Vec<Entity>,
-    /// Wires of the net, they show its signal.
+    /// Wire segments and nodes of the net, they show its signal.
     pub wires: Vec<Entity>,
 }
 
@@ -53,16 +53,17 @@ impl Default for Netlist {
     }
 }
 
-/// Marks the netlist dirty whenever pins, wires or chips are added or removed.
+/// Marks the netlist dirty whenever pins, segments or chips are added, removed or
+/// reconnected (inserting a segment end again replaces it).
 pub fn mark_netlist_dirty(
-    _: On<Add<(PinOf, WireStart, WireEnd, GenericChip)>>,
+    _: On<Insert<(PinOf, SegmentStart, SegmentEnd, GenericChip)>>,
     mut netlist: ResMut<Netlist>,
 ) {
     netlist.dirty = true;
 }
 
 pub fn mark_netlist_dirty_on_remove(
-    _: On<Remove<(PinOf, WireStart, WireEnd, GenericChip)>>,
+    _: On<Remove<(PinOf, SegmentStart, SegmentEnd, GenericChip)>>,
     mut netlist: ResMut<Netlist>,
 ) {
     netlist.dirty = true;
@@ -80,22 +81,28 @@ pub fn netlist_is_dirty(netlist: Res<Netlist>) -> bool {
 pub fn rebuild_netlist(
     mut netlist: ResMut<Netlist>,
     q_pins: Query<(Entity, &PinModel)>,
-    q_wires: Query<(Entity, &WireStart, Option<&WireEnd>)>,
+    q_nodes: Query<Entity, With<WireNode>>,
+    q_segments: Query<(Entity, &SegmentStart, &SegmentEnd)>,
     q_pin_models: Query<&PinModel>,
     q_chips: Query<(&GenericChip, &DevicePins)>,
     chip_library: Res<ChipLibrary>,
 ) {
-    // union find over all pins, joined by finished wires
+    // union find over all endpoints (pins and nodes), joined by segments
     let pins: Vec<(Entity, &PinModel)> = q_pins.iter().collect();
-    let index: EntityHashMap<usize> = pins
+    let endpoints: Vec<Entity> = pins
+        .iter()
+        .map(|(pin, _)| *pin)
+        .chain(q_nodes.iter())
+        .collect();
+    let index: EntityHashMap<usize> = endpoints
         .iter()
         .enumerate()
-        .map(|(i, (pin, _))| (*pin, i))
+        .map(|(i, endpoint)| (*endpoint, i))
         .collect();
-    let mut sets = DisjointSets::new(pins.len());
+    let mut sets = DisjointSets::new(endpoints.len());
 
-    for (_, start, end) in q_wires.iter() {
-        if let (Some(&a), Some(&b)) = (index.get(&start.0), end.and_then(|end| index.get(&end.0))) {
+    for (_, start, end) in q_segments.iter() {
+        if let (Some(&a), Some(&b)) = (index.get(&start.0), index.get(&end.0)) {
             sets.union(a, b);
         }
     }
@@ -103,8 +110,8 @@ pub fn rebuild_netlist(
     // one net per set
     let mut net_of_set: EntityHashMap<usize> = EntityHashMap::default();
     let mut nets: Vec<Net> = Vec::new();
-    let mut net_of_pin = |pin: usize, nets: &mut Vec<Net>| -> usize {
-        let root = pins[sets.find(pin)].0;
+    let mut net_of = |endpoint: usize, nets: &mut Vec<Net>| -> usize {
+        let root = endpoints[sets.find(endpoint)];
         *net_of_set.entry(root).or_insert_with(|| {
             nets.push(Net::default());
             nets.len() - 1
@@ -112,18 +119,22 @@ pub fn rebuild_netlist(
     };
 
     for (i, (pin, model)) in pins.iter().enumerate() {
-        let net = net_of_pin(i, &mut nets);
+        let net = net_of(i, &mut nets);
         match model.is_output() {
             true => nets[net].drivers.push(*pin),
             false => nets[net].readers.push(*pin),
         }
     }
 
-    // wires show the signal of the net of their start pin (also while they are being placed)
-    for (wire, start, _) in q_wires.iter() {
-        if let Some(&pin) = index.get(&start.0) {
-            let net = net_of_pin(pin, &mut nets);
-            nets[net].wires.push(wire);
+    for node in q_nodes.iter() {
+        let net = net_of(index[&node], &mut nets);
+        nets[net].wires.push(node);
+    }
+
+    for (segment, start, _) in q_segments.iter() {
+        if let Some(&endpoint) = index.get(&start.0) {
+            let net = net_of(endpoint, &mut nets);
+            nets[net].wires.push(segment);
         }
     }
 

@@ -3,7 +3,7 @@
 //! Must not depend on any other layer (simulation, view, interaction, ...).
 //!
 //! Models reference each other with entity relationships
-//! (pin → device, wire → pins, joint → wire), so lookups are direct and despawning
+//! (pin → device, segment → pins or nodes), so lookups are direct and despawning
 //! a model despawns everything that depends on it.
 //!
 //! All reflected model types use `#[type_path = "logics"]`.
@@ -26,7 +26,8 @@ use devices::DeviceModelPlugin;
 use pin::{DevicePins, PinModel, PinOf, PinType};
 use signal::{Signal, SignalState};
 use wire::{
-    EndOfWires, JointOf, StartOfWires, WireEnd, WireJointModel, WireJoints, WireModel, WireStart,
+    cleanup::cleanup_wires, EndOfSegments, SegmentEnd, SegmentStart, StartOfSegments, WireNode,
+    WireSegment,
 };
 
 pub struct ModelPlugin;
@@ -42,14 +43,18 @@ impl Plugin for ModelPlugin {
             .register_type::<PinModel>()
             .register_type::<PinOf>()
             .register_type::<DevicePins>()
-            .register_type::<WireModel>()
-            .register_type::<WireStart>()
-            .register_type::<WireEnd>()
-            .register_type::<StartOfWires>()
-            .register_type::<EndOfWires>()
-            .register_type::<WireJointModel>()
-            .register_type::<JointOf>()
-            .register_type::<WireJoints>()
+            .register_type::<WireSegment>()
+            .register_type::<WireNode>()
+            .register_type::<SegmentStart>()
+            .register_type::<SegmentEnd>()
+            .register_type::<StartOfSegments>()
+            .register_type::<EndOfSegments>()
             .add_plugins(DeviceModelPlugin);
+
+        // after every edit, before it is recorded for undo (in `Last`)
+        app.add_systems(
+            PostUpdate,
+            cleanup_wires.run_if(on_message::<editor::EditCommitted>),
+        );
     }
 }
