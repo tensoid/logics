@@ -1,16 +1,14 @@
-//! Spawning devices and interacting with them.
+//! Spawning devices.
 
 use bevy::prelude::*;
 
 use crate::{
     interaction::tool::ToolState,
     model::{
-        devices::{binary_io::BinarySwitch, device::DeviceRegistry},
-        editor::{Dragged, EditCommitted, Selected},
+        devices::device::DeviceRegistry,
+        editor::{Dragged, Selected},
         grid::snap_to_grid,
-        pin::DevicePins,
         position::Position,
-        signal::{SignalState, TrackedSignal},
     },
 };
 
@@ -54,32 +52,5 @@ pub fn spawn_devices(
             ));
             next_tool.set(ToolState::Dragging);
         }
-    }
-}
-
-/// Toggles the output of a binary switch device model.
-#[derive(EntityEvent, Clone, Copy)]
-pub struct ToggleSwitch {
-    pub entity: Entity,
-}
-
-pub fn toggle_switch(
-    event: On<ToggleSwitch>,
-    q_switches: Query<&DevicePins, With<BinarySwitch>>,
-    mut q_signals: Query<&mut SignalState>,
-    mut edits: MessageWriter<EditCommitted>,
-) {
-    let Some(output) = q_switches
-        .get(event.entity)
-        .ok()
-        .and_then(|pins| pins.first().copied())
-    else {
-        return;
-    };
-
-    if let Ok(mut state) = q_signals.get_mut(output) {
-        let current_signal = state.get_signal();
-        state.set_signal_tracked(current_signal.negate());
-        edits.write(EditCommitted);
     }
 }

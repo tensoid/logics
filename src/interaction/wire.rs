@@ -121,7 +121,7 @@ pub fn handle_placing_wire_press(
     let finishes = match pointer.target() {
         PointerTarget::Ui | PointerTarget::DeleteZone => return,
         PointerTarget::Pin(_) | PointerTarget::Node(_) | PointerTarget::Segment(_) => true,
-        PointerTarget::Device(_) | PointerTarget::SwitchButton(_) | PointerTarget::Nothing => {
+        PointerTarget::Device(_) | PointerTarget::DeviceButton(..) | PointerTarget::Nothing => {
             !is_new_point
         }
     };

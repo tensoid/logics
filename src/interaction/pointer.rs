@@ -17,9 +17,13 @@ use bevy_prototype_lyon::prelude::*;
 use moonshine_view::prelude::*;
 
 use crate::{
-    model::wire::{WireNode, WireSegment},
+    model::{
+        devices::action::DeviceAction,
+        wire::{WireNode, WireSegment},
+    },
     view::{
-        binary_io::BinarySwitchButton, device::DeviceViewKind, pin::PinView,
+        device::{DeviceButton, DeviceViewKind},
+        pin::PinView,
         render_settings::CircuitBoardRenderingSettings,
     },
 };
@@ -60,8 +64,8 @@ pub enum PointerTarget {
     DeleteZone,
     /// A pin model.
     Pin(Entity),
-    /// The toggle button of the binary switch device model.
-    SwitchButton(Entity),
+    /// A button on a device model, see [`DeviceButton`].
+    DeviceButton(Entity, DeviceAction),
     /// A device model.
     Device(Entity),
     /// A wire segment.
@@ -78,7 +82,7 @@ pub struct PointerHits<'w, 's> {
     ui_nodes: Query<'w, 's, (), With<Node>>,
     delete_zones: Query<'w, 's, (), With<DeleteDropZone>>,
     pin_views: Query<'w, 's, &'static PinView>,
-    switch_buttons: Query<'w, 's, (), With<BinarySwitchButton>>,
+    device_buttons: Query<'w, 's, &'static DeviceButton>,
     device_views: Query<'w, 's, &'static View<DeviceViewKind>>,
     segment_views: Query<'w, 's, &'static View<WireSegment>>,
     node_views: Query<'w, 's, &'static View<WireNode>>,
@@ -97,7 +101,7 @@ impl PointerHits<'_, '_> {
 
         // the hovered entity is usually a part of a view (e.g. the body of a chip),
         // so walk up the hierarchy until something is found
-        let mut is_switch_button = false;
+        let mut button = None;
         for entity in std::iter::once(hovered).chain(self.parents.iter_ancestors(hovered)) {
             if self.ui_nodes.contains(entity) {
                 let in_delete_zone = std::iter::once(entity)
@@ -111,14 +115,14 @@ impl PointerHits<'_, '_> {
             if let Ok(pin_view) = self.pin_views.get(entity) {
                 return PointerTarget::Pin(pin_view.0);
             }
-            if self.switch_buttons.contains(entity) {
-                is_switch_button = true;
+            if let Ok(device_button) = self.device_buttons.get(entity) {
+                button = button.or(Some(device_button.0));
             }
             if let Ok(view) = self.device_views.get(entity) {
                 let device = view.viewable().entity();
-                return match is_switch_button {
-                    true => PointerTarget::SwitchButton(device),
-                    false => PointerTarget::Device(device),
+                return match button {
+                    Some(action) => PointerTarget::DeviceButton(device, action),
+                    None => PointerTarget::Device(device),
                 };
             }
             if let Ok(view) = self.node_views.get(entity) {

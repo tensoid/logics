@@ -8,6 +8,7 @@ pub mod clock;
 pub mod device;
 pub mod generic_chip;
 pub mod grid;
+pub mod hex;
 pub mod pin;
 pub mod render_settings;
 pub mod selection;
@@ -27,6 +28,7 @@ use clock::build_clock_view;
 use device::{update_device_positions, update_device_rotation, DeviceViewKind};
 use generic_chip::build_generic_chip_view;
 use grid::GridPlugin;
+use hex::{build_hex_display_view, build_hex_input_view, update_hex_views};
 use render_settings::init_render_settings;
 use selection::{update_segment_selection_outlines, update_selection_outlines};
 use wire::{
@@ -50,6 +52,8 @@ impl Plugin for ViewPlugin {
             .add_observer(build_binary_display_view)
             .add_observer(build_generic_chip_view)
             .add_observer(build_clock_view)
+            .add_observer(build_hex_input_view)
+            .add_observer(build_hex_display_view)
             .add_observer(build_segment_view)
             .add_observer(build_node_view);
 
@@ -60,6 +64,7 @@ impl Plugin for ViewPlugin {
                 update_device_positions,
                 update_device_rotation,
                 update_binary_value_labels,
+                update_hex_views,
                 update_wire_signal_colors,
             )
                 .in_set(DesignerSet::SyncView),

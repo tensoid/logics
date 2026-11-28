@@ -19,7 +19,7 @@ use bevy::{
 
 use crate::sets::DesignerSet;
 use copy_paste::CopyPastePlugin;
-use devices::{spawn_devices, toggle_switch, SpawnDevice};
+use devices::{spawn_devices, SpawnDevice};
 use pointer::{
     highlight_hovered_pin, unhighlight_hovered_pin, update_cursor_world_position,
     CursorWorldPosition,
@@ -105,7 +105,7 @@ impl Plugin for InteractionPlugin {
         .add_systems(OnExit(ToolState::BoxSelecting), end_box_selection);
 
         // commands
-        app.add_observer(toggle_switch).add_systems(
+        app.add_systems(
             Update,
             (
                 spawn_devices.run_if(on_message::<SpawnDevice>),

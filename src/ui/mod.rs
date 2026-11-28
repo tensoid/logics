@@ -6,7 +6,10 @@ use crate::{assets::AppState, interaction::tool::ToolState, sets::DesignerSet};
 
 use self::{
     button::{fade_button_colors, update_button_states},
-    chip_selector::{hide_delete_hint, show_delete_hint, spawn_chip_selector, DragLeftPanel},
+    chip_selector::{
+        disable_board_zoom_over_ui, hide_delete_hint, show_delete_hint, spawn_chip_selector,
+        DragLeftPanel,
+    },
     simulation_controls::{spawn_simulation_controls, update_simulation_controls},
     theme::UiTheme,
 };
@@ -35,6 +38,12 @@ impl Plugin for UIPlugin {
                 )
                     .in_set(DesignerSet::SyncView),
             )
-            .add_systems(OnExit(ToolState::Dragging), hide_delete_hint);
+            .add_systems(OnExit(ToolState::Dragging), hide_delete_hint)
+            .add_systems(
+                Update,
+                disable_board_zoom_over_ui
+                    .before(bevy_pancam::PanCamSystems)
+                    .in_set(DesignerSet::Input),
+            );
     }
 }

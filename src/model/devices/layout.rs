@@ -17,6 +17,8 @@ pub const SWITCH_SIZE: Vec2 = Vec2::new(6.0 * GRID_SIZE, 2.0 * GRID_SIZE);
 pub const DISPLAY_SIZE: Vec2 = Vec2::new(4.0 * GRID_SIZE, 2.0 * GRID_SIZE);
 /// Size of a clock, its output is in the middle of the right side.
 pub const CLOCK_SIZE: Vec2 = Vec2::new(4.0 * GRID_SIZE, 2.0 * GRID_SIZE);
+/// Size of a hex input or display, with four pins on one side.
+pub const HEX_SIZE: Vec2 = Vec2::new(6.0 * GRID_SIZE, 9.0 * GRID_SIZE);
 
 /// The side of a device that pins are on.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -95,6 +97,10 @@ mod tests {
         for size in [SWITCH_SIZE, DISPLAY_SIZE, CLOCK_SIZE] {
             assert_on_grid_in_every_rotation(middle_pin_offset(size, Side::Left));
             assert_on_grid_in_every_rotation(middle_pin_offset(size, Side::Right));
+        }
+        for index in 0..4 {
+            assert_on_grid_in_every_rotation(pin_offset(HEX_SIZE, Side::Left, index, 4));
+            assert_on_grid_in_every_rotation(pin_offset(HEX_SIZE, Side::Right, index, 4));
         }
     }
 }

@@ -1,10 +1,12 @@
 //! The chip selector: a panel with a card per device, grouped by category.
 //! Pressing a card spawns the device and starts dragging it onto the board.
+//! The cards scroll with the mouse wheel when they do not fit.
 
 use bevy::{
     prelude::*,
-    ui_widgets::{Activate, ActivateOnPress},
+    ui_widgets::{Activate, ActivateOnPress, ScrollArea},
 };
+use bevy_pancam::PanCam;
 
 use crate::{
     assets::{common_assets::CommonAssets, designer_assets::DesignerAssets},
@@ -46,12 +48,6 @@ pub fn spawn_chip_selector(
 ) {
     let font = &common_assets.font;
 
-    // all previews get the height of the largest one, so the names of all cards line up
-    let preview_height = device_registry
-        .devices()
-        .map(preview_body_height)
-        .fold(0.0, f32::max);
-
     let panel = commands
         .spawn((
             Name::new("Chip Selector"),
@@ -59,17 +55,38 @@ pub fn spawn_chip_selector(
             DeleteDropZone,
             Node {
                 width: Val::Px(PANEL_WIDTH),
-                height: Val::Percent(100.0),
-                justify_self: JustifySelf::End,
-                flex_direction: FlexDirection::Column,
-                padding: UiRect::all(Val::Px(12.0)),
-                row_gap: Val::Px(6.0),
+                // pinned to the right edge of the window, it is never taller than the window,
+                // even if the cards are
+                position_type: PositionType::Absolute,
+                right: Val::Px(0.0),
+                top: Val::Px(0.0),
+                bottom: Val::Px(0.0),
                 border: UiRect::left(Val::Px(2.0)),
                 overflow: Overflow::clip(),
                 ..default()
             },
             BackgroundColor(theme.panel_background),
             BorderColor::all(theme.panel_border),
+        ))
+        .id();
+
+    // the cards scroll, the delete hint stays on top of the whole panel
+    let content = commands
+        .spawn((
+            Name::new("Cards"),
+            ScrollArea,
+            Node {
+                width: Val::Percent(100.0),
+                height: Val::Percent(100.0),
+                // without this the area grows with the cards instead of scrolling them
+                min_height: Val::Px(0.0),
+                flex_direction: FlexDirection::Column,
+                padding: UiRect::all(Val::Px(12.0)),
+                row_gap: Val::Px(6.0),
+                overflow: Overflow::scroll_y(),
+                ..default()
+            },
+            ChildOf(panel),
         ))
         .id();
 
@@ -82,7 +99,14 @@ pub fn spawn_chip_selector(
             continue;
         }
 
-        commands.spawn((header(&theme, font, category.label()), ChildOf(panel)));
+        // the previews of a category get the height of its largest one,
+        // so the names of the cards in a row line up
+        let preview_height = devices
+            .iter()
+            .map(|device| preview_body_height(device))
+            .fold(0.0, f32::max);
+
+        commands.spawn((header(&theme, font, category.label()), ChildOf(content)));
 
         let grid = commands
             .spawn((
@@ -93,9 +117,11 @@ pub fn spawn_chip_selector(
                     column_gap: Val::Px(8.0),
                     row_gap: Val::Px(8.0),
                     margin: UiRect::bottom(Val::Px(8.0)),
+                    // keep the cards at their size, the panel scrolls instead
+                    flex_shrink: 0.0,
                     ..default()
                 },
-                ChildOf(panel),
+                ChildOf(content),
             ))
             .id();
 
@@ -322,5 +348,32 @@ pub fn hide_delete_hint(
 
     for mut node in q_hint.iter_mut() {
         node.display = Display::None;
+    }
+}
+
+/// Turns off zooming the board with the mouse wheel while the pointer is over the UI,
+/// so scrolling the chip selector does not zoom as well. Panning keeps working.
+pub fn disable_board_zoom_over_ui(
+    pointer: PointerHits,
+    mut q_cameras: Query<&mut PanCam>,
+    // the sensitivity of the camera, while it is turned off
+    mut board_sensitivity: Local<Option<f32>>,
+) {
+    let over_ui = matches!(
+        pointer.target(),
+        PointerTarget::Ui | PointerTarget::DeleteZone
+    );
+    for mut pan_cam in q_cameras.iter_mut() {
+        match (over_ui, *board_sensitivity) {
+            (true, None) => {
+                *board_sensitivity = Some(pan_cam.mouse_wheel_sensitivity);
+                pan_cam.mouse_wheel_sensitivity = 0.0;
+            }
+            (false, Some(sensitivity)) => {
+                pan_cam.mouse_wheel_sensitivity = sensitivity;
+                *board_sensitivity = None;
+            }
+            _ => {}
+        }
     }
 }

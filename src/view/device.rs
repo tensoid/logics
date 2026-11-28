@@ -6,7 +6,11 @@ use moonshine_core::kind::Kind;
 use moonshine_view::prelude::*;
 
 use crate::{
-    model::{devices::device::DeviceModel, position::Position, rotation::Rotation},
+    model::{
+        devices::{action::DeviceAction, device::DeviceModel},
+        position::Position,
+        rotation::Rotation,
+    },
     view::{bounding_box::BoundingBox, render_settings::CircuitBoardRenderingSettings},
 };
 
@@ -77,6 +81,11 @@ pub fn device_label(
 }
 
 pub struct DeviceViewKind;
+
+/// A part of a device view that performs an action when clicked, e.g. the switch button.
+/// Has to be pickable.
+#[derive(Component, Clone, Copy)]
+pub struct DeviceButton(pub DeviceAction);
 
 impl Kind for DeviceViewKind {
     type Filter = With<DeviceModel>;

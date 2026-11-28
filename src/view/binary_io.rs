@@ -7,6 +7,7 @@ use crate::{
     assets::{common_assets::CommonAssets, designer_assets::DesignerAssets},
     model::{
         devices::{
+            action::DeviceAction,
             binary_io::{BinaryDisplay, BinarySwitch},
             layout::{DISPLAY_SIZE, SWITCH_SIZE},
         },
@@ -16,15 +17,11 @@ use crate::{
         signal::{Signal, SignalState},
     },
     view::{
-        device::{device_body, device_label, device_view, DeviceViewKind},
+        device::{device_body, device_label, device_view, DeviceButton, DeviceViewKind},
         pin::pin_view,
         render_settings::CircuitBoardRenderingSettings,
     },
 };
-
-/// The button of a binary switch, clicking it toggles the switch.
-#[derive(Component)]
-pub struct BinarySwitchButton;
 
 /// The text showing the signal of a binary switch or display.
 #[derive(Component)]
@@ -34,7 +31,7 @@ fn switch_button(image: Handle<Image>) -> impl Bundle {
     let extents = SWITCH_SIZE;
     (
         Name::new("Button"),
-        BinarySwitchButton,
+        DeviceButton(DeviceAction::Toggle),
         Sprite {
             custom_size: Some(Vec2::splat(extents.y * 0.85)),
             image,

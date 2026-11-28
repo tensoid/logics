@@ -3,18 +3,22 @@
 //! Logic chips are defined in the chip library (see [`crate::model::chips`]),
 //! devices with their own behavior and view implement [`Device`](device::Device).
 
+pub mod action;
 pub mod binary_io;
 pub mod clock;
 pub mod device;
 pub mod generic_chip;
+pub mod hex;
 pub mod layout;
 
 use bevy::prelude::*;
 
+use action::perform_device_action;
 use binary_io::{BinaryDisplay, BinarySwitch};
 use clock::Clock;
 use device::{DeviceModel, DeviceRegistry, RegisterDevice};
 use generic_chip::GenericChip;
+use hex::{HexDisplay, HexInput};
 
 use super::{
     chips::{builtin::*, ChipLibrary, RegisterChip},
@@ -34,7 +38,10 @@ impl Plugin for DeviceModelPlugin {
             .register_type::<BinarySwitch>()
             .register_type::<BinaryDisplay>()
             .register_type::<GenericChip>()
-            .register_type::<Clock>();
+            .register_type::<Clock>()
+            .register_type::<HexInput>()
+            .register_type::<HexDisplay>()
+            .add_observer(perform_device_action);
 
         // registration order is the order in the chip selector
         app.register_chip(&AND_2)
@@ -47,6 +54,8 @@ impl Plugin for DeviceModelPlugin {
             .register_chip(&D_FF)
             .register_chip(&T_FF)
             .register_device::<BinaryDisplay>()
-            .register_device::<BinarySwitch>();
+            .register_device::<BinarySwitch>()
+            .register_device::<HexInput>()
+            .register_device::<HexDisplay>();
     }
 }

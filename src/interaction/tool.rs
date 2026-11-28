@@ -8,12 +8,14 @@ use bevy::prelude::*;
 
 use crate::{
     interaction::{
-        devices::ToggleSwitch,
         pointer::{CursorWorldPosition, PointerHits, PointerTarget},
         selection::{click_select, start_box_selection, start_drag},
         wire::start_wire,
     },
-    model::{editor::Selected, grid::snap_to_grid, position::Position, wire::WireGraph},
+    model::{
+        devices::action::PerformDeviceAction, editor::Selected, grid::snap_to_grid,
+        position::Position, wire::WireGraph,
+    },
     view::render_settings::CircuitBoardRenderingSettings,
 };
 
@@ -67,8 +69,11 @@ pub fn handle_idle_press(
             start_wire(&mut commands, &render_settings, snap_to_grid(cursor.0));
             next_tool.set(ToolState::PlacingWire);
         }
-        PointerTarget::SwitchButton(device) => {
-            commands.trigger(ToggleSwitch { entity: device });
+        PointerTarget::DeviceButton(device, action) => {
+            commands.trigger(PerformDeviceAction {
+                entity: device,
+                action,
+            });
         }
         PointerTarget::Device(device) => {
             let selected = click_select(&mut commands, &q_selected, device, ctrl);
