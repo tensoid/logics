@@ -1,0 +1,159 @@
+//! A headless app with the model, simulation and io layers, and helpers to build circuits.
+#![allow(dead_code)] // not every test file uses every helper
+
+use std::path::PathBuf;
+
+use bevy::{ecs::system::RunSystemOnce, prelude::*, time::TimeUpdateStrategy};
+use logics::{
+    io::IoPlugin,
+    model::{
+        devices::device::DeviceRegistry,
+        pin::{DevicePins, PinModel},
+        position::Position,
+        signal::{Signal, SignalState},
+        wire::{WireEnd, WireModel, WireStart},
+        ModelPlugin,
+    },
+    simulation::SimulationPlugin,
+};
+use moonshine_save::prelude::*;
+
+/// A circuit in a headless app. Every [`TestCircuit::tick`] runs exactly one simulation step.
+pub struct TestCircuit {
+    pub app: App,
+}
+
+impl TestCircuit {
+    pub fn new() -> Self {
+        let mut app = App::new();
+        app.add_plugins((
+            MinimalPlugins,
+            AssetPlugin::default(),
+            ModelPlugin,
+            SimulationPlugin,
+            IoPlugin,
+        ));
+
+        // advance time by exactly one fixed timestep per update,
+        // so every update runs exactly one simulation tick
+        let timestep = app.world().resource::<Time<Fixed>>().timestep();
+        app.insert_resource(TimeUpdateStrategy::ManualDuration(timestep));
+
+        // the first update only initializes time
+        app.update();
+
+        Self { app }
+    }
+
+    /// Places a device by its id, as the chip selector does.
+    pub fn place(&mut self, id: &str, x: f32, y: f32) -> Entity {
+        let id = id.to_string();
+        self.app
+            .world_mut()
+            .run_system_once(
+                move |mut commands: Commands, registry: Res<DeviceRegistry>| {
+                    registry
+                        .spawn(&id, &mut commands, Position(Vec2::new(x, y)))
+                        .unwrap_or_else(|| panic!("unknown device {id}"))
+                },
+            )
+            .unwrap()
+    }
+
+    /// The pin of a device with the given label.
+    pub fn pin(&mut self, device: Entity, label: &str) -> Entity {
+        let world = self.app.world_mut();
+        let pins: Vec<Entity> = world.get::<DevicePins>(device).unwrap().to_vec();
+        pins.into_iter()
+            .find(|&pin| world.get::<PinModel>(pin).unwrap().label == label)
+            .unwrap_or_else(|| panic!("device has no pin {label}"))
+    }
+
+    /// Connects two pins with a wire.
+    pub fn wire(&mut self, from: Entity, to: Entity) -> Entity {
+        self.app
+            .world_mut()
+            .spawn((WireModel, WireStart(from), WireEnd(to)))
+            .id()
+    }
+
+    /// Sets the output of a binary switch.
+    pub fn set_switch(&mut self, switch: Entity, signal: Signal) {
+        let output = self.pin(switch, "Q");
+        self.app
+            .world_mut()
+            .get_mut::<SignalState>(output)
+            .unwrap()
+            .set_signal(signal);
+    }
+
+    pub fn signal(&self, pin_or_wire: Entity) -> Signal {
+        self.app
+            .world()
+            .get::<SignalState>(pin_or_wire)
+            .unwrap()
+            .get_signal()
+    }
+
+    /// The signal of a pin of a device.
+    pub fn pin_signal(&mut self, device: Entity, label: &str) -> Signal {
+        let pin = self.pin(device, label);
+        self.signal(pin)
+    }
+
+    pub fn tick(&mut self, ticks: usize) {
+        for _ in 0..ticks {
+            self.app.update();
+        }
+    }
+
+    pub fn count<F: bevy::ecs::query::QueryFilter>(&mut self) -> usize {
+        self.app
+            .world_mut()
+            .query_filtered::<(), F>()
+            .iter(self.app.world())
+            .count()
+    }
+
+    pub fn exists(&self, entity: Entity) -> bool {
+        self.app.world().get_entity(entity).is_ok()
+    }
+
+    /// Saves all models into a file, as the "save" action does.
+    pub fn save(&mut self, path: impl Into<PathBuf>) {
+        self.app
+            .world_mut()
+            .trigger_save(logics::io::save_world(path.into()));
+        self.app.update();
+    }
+
+    /// Loads a file and returns whether loading succeeded.
+    pub fn load(&mut self, path: impl Into<PathBuf>) -> bool {
+        #[derive(Resource)]
+        struct LoadSucceeded;
+
+        let observer = self
+            .app
+            .world_mut()
+            .add_observer(|_: On<Loaded>, mut commands: Commands| {
+                commands.insert_resource(LoadSucceeded);
+            })
+            .id();
+
+        self.app
+            .world_mut()
+            .trigger_load(LoadWorld::default_from_file(path.into()));
+        self.app.update();
+
+        self.app.world_mut().despawn(observer);
+        self.app
+            .world_mut()
+            .remove_resource::<LoadSucceeded>()
+            .is_some()
+    }
+}
+
+/// A temporary file path that is unique per test.
+pub fn temp_save_path(name: &str) -> PathBuf {
+    std::env::temp_dir().join(format!("logics-test-{}-{name}.ron", std::process::id()))
+}

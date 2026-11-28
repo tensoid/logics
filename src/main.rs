@@ -2,30 +2,11 @@ use bevy::{asset::AssetMetaCheck, prelude::*};
 use bevy_pancam::PanCamPlugin;
 use bevy_prototype_lyon::prelude::*;
 
-mod assets;
-mod camera;
-mod debug;
-mod input;
-mod interaction;
-mod io;
-mod model;
-mod sets;
-mod simulation;
-mod ui;
-mod view;
-
-// Layers, each one may only depend on the layers above it:
-// model -> simulation -> view -> interaction -> ui / io / input / debug
-use camera::CameraPlugin;
-use debug::DebugPlugin;
-use input::InputPlugin;
-use interaction::InteractionPlugin;
-use io::IoPlugin;
-use model::ModelPlugin;
-use sets::SetsPlugin;
-use simulation::SimulationPlugin;
-use ui::UIPlugin;
-use view::ViewPlugin;
+use logics::{
+    assets::AssetsPlugin, camera::CameraPlugin, debug::DebugPlugin, input::InputPlugin,
+    interaction::InteractionPlugin, io::IoPlugin, model::ModelPlugin, sets::SetsPlugin,
+    simulation::SimulationPlugin, ui::UIPlugin, view::ViewPlugin,
+};
 
 fn main() {
     let mut app = App::new();
@@ -49,7 +30,7 @@ fn main() {
     app.add_plugins(DebugPlugin);
 
     app.add_plugins((PanCamPlugin, ShapePlugin))
-        .add_plugins((SetsPlugin, assets::AssetsPlugin, CameraPlugin))
+        .add_plugins((SetsPlugin, AssetsPlugin, CameraPlugin))
         .add_plugins((
             ModelPlugin,
             SimulationPlugin,
