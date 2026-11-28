@@ -3,9 +3,16 @@
 mod common;
 
 use bevy::{ecs::system::RunSystemOnce, prelude::*};
+use bevy::{picking::hover::HoverMap, state::app::StatesPlugin};
 use common::TestCircuit;
 use logics::{
-    interaction::copy_paste::{copy_selection, paste_clipboard, Clipboard},
+    interaction::{
+        copy_paste::{
+            copy_selection, paste_at, Clipboard, CopyPastePlugin, Floating, PasteClipboard,
+        },
+        pointer::CursorWorldPosition,
+        tool::ToolState,
+    },
     model::{
         devices::device::DeviceModel,
         editor::Selected,
@@ -16,11 +23,12 @@ use logics::{
     },
 };
 
-fn copy_and_paste(circuit: &mut TestCircuit) {
+/// Copies the selection and pastes it right away with its middle at `position`.
+fn copy_and_paste_at(circuit: &mut TestCircuit, position: Vec2) {
     let world = circuit.app.world_mut();
     world.init_resource::<Clipboard>();
     world.run_system_once(copy_selection).unwrap();
-    world.run_system_once(paste_clipboard).unwrap();
+    paste_at(world, position);
     // pasting is an edit, the wire cleanup runs after it
     circuit.app.update();
 }
@@ -55,7 +63,8 @@ fn pasted_models_are_connected_to_each_other() {
     let original_segments = circuit.segments_at(switch_out);
     select_all(&mut circuit);
 
-    copy_and_paste(&mut circuit);
+    // the middle of the copied models is (150, 50), the copy is moved by (50, -50)
+    copy_and_paste_at(&mut circuit, Vec2::new(200.0, 0.0));
 
     let world = circuit.app.world_mut();
     let devices: Vec<Entity> = world
@@ -157,7 +166,7 @@ fn segments_to_devices_that_are_not_copied_are_left_out() {
         circuit.app.world_mut().entity_mut(entity).insert(Selected);
     }
 
-    copy_and_paste(&mut circuit);
+    copy_and_paste_at(&mut circuit, Vec2::new(150.0, -100.0));
 
     assert_eq!(circuit.count::<With<DeviceModel>>(), 3);
     assert_eq!(
@@ -165,4 +174,204 @@ fn segments_to_devices_that_are_not_copied_are_left_out() {
         1,
         "the segment must not be pasted"
     );
+}
+
+/// A circuit with the paste tool, driven by setting the cursor and pressing keys and buttons.
+fn with_paste_tool() -> TestCircuit {
+    TestCircuit::with(|app| {
+        if !app.is_plugin_added::<StatesPlugin>() {
+            app.add_plugins(StatesPlugin);
+        }
+        app.init_state::<ToolState>()
+            .init_resource::<CursorWorldPosition>()
+            .init_resource::<HoverMap>()
+            .init_resource::<ButtonInput<MouseButton>>()
+            .init_resource::<ButtonInput<KeyCode>>()
+            .add_plugins(CopyPastePlugin);
+    })
+}
+
+fn move_cursor(circuit: &mut TestCircuit, x: f32, y: f32) {
+    circuit
+        .app
+        .world_mut()
+        .resource_mut::<CursorWorldPosition>()
+        .0 = Vec2::new(x, y);
+    circuit.app.update();
+}
+
+fn click(circuit: &mut TestCircuit, button: MouseButton) {
+    circuit
+        .app
+        .world_mut()
+        .resource_mut::<ButtonInput<MouseButton>>()
+        .press(button);
+    circuit.app.update();
+    let mut buttons = circuit
+        .app
+        .world_mut()
+        .resource_mut::<ButtonInput<MouseButton>>();
+    buttons.release(button);
+    buttons.clear();
+    circuit.app.update();
+}
+
+fn tool(circuit: &TestCircuit) -> ToolState {
+    *circuit.app.world().resource::<State<ToolState>>().get()
+}
+
+fn positions<F: bevy::ecs::query::QueryFilter>(circuit: &mut TestCircuit) -> Vec<Vec2> {
+    let world = circuit.app.world_mut();
+    let mut positions: Vec<Vec2> = world
+        .query_filtered::<&Position, (With<DeviceModel>, F)>()
+        .iter(world)
+        .map(|position| position.0)
+        .collect();
+    positions.sort_by(|a, b| a.x.total_cmp(&b.x).then(a.y.total_cmp(&b.y)));
+    positions
+}
+
+/// Copies a NOT at (0, 0) and starts pasting it.
+fn start_pasting_a_not() -> TestCircuit {
+    let mut circuit = with_paste_tool();
+    let not = circuit.place("NOT", 0.0, 0.0);
+    circuit.app.world_mut().entity_mut(not).insert(Selected);
+    circuit
+        .app
+        .world_mut()
+        .run_system_once(copy_selection)
+        .unwrap();
+    circuit.send(PasteClipboard);
+    circuit.app.update();
+    assert_eq!(tool(&circuit), ToolState::Pasting);
+    circuit
+}
+
+#[test]
+fn a_pasted_copy_follows_the_cursor_until_a_click_places_it() {
+    let mut circuit = start_pasting_a_not();
+
+    move_cursor(&mut circuit, 103.0, -48.0);
+    assert_eq!(
+        positions::<With<Floating>>(&mut circuit),
+        vec![Vec2::new(100.0, -50.0)],
+        "the copy is at the grid point at the cursor"
+    );
+    move_cursor(&mut circuit, 200.0, 0.0);
+    assert_eq!(
+        positions::<With<Floating>>(&mut circuit),
+        vec![Vec2::new(200.0, 0.0)]
+    );
+
+    click(&mut circuit, MouseButton::Left);
+
+    assert_eq!(tool(&circuit), ToolState::Idle);
+    assert_eq!(circuit.count::<With<Floating>>(), 0);
+    assert_eq!(
+        positions::<()>(&mut circuit),
+        vec![Vec2::new(0.0, 0.0), Vec2::new(200.0, 0.0)]
+    );
+}
+
+#[test]
+fn shift_click_keeps_stamping_and_escape_cancels() {
+    let mut circuit = start_pasting_a_not();
+    circuit
+        .app
+        .world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>()
+        .press(KeyCode::ShiftLeft);
+
+    move_cursor(&mut circuit, 100.0, 0.0);
+    click(&mut circuit, MouseButton::Left);
+    move_cursor(&mut circuit, 200.0, 0.0);
+    click(&mut circuit, MouseButton::Left);
+
+    assert_eq!(tool(&circuit), ToolState::Pasting);
+    assert_eq!(
+        positions::<Without<Floating>>(&mut circuit),
+        vec![
+            Vec2::new(0.0, 0.0),
+            Vec2::new(100.0, 0.0),
+            Vec2::new(200.0, 0.0)
+        ]
+    );
+    assert_eq!(circuit.count::<With<Floating>>(), 1, "the next copy");
+
+    let mut keys = circuit
+        .app
+        .world_mut()
+        .resource_mut::<ButtonInput<KeyCode>>();
+    keys.release(KeyCode::ShiftLeft);
+    keys.press(KeyCode::Escape);
+    circuit.app.update();
+    circuit.app.update();
+
+    assert_eq!(tool(&circuit), ToolState::Idle);
+    assert_eq!(circuit.count::<With<Floating>>(), 0);
+    assert_eq!(circuit.count::<With<DeviceModel>>(), 3);
+}
+
+#[test]
+fn a_floating_copy_is_not_connected_and_cancelling_leaves_nothing_behind() {
+    // a NOT at (0, 0) with a wire from its output to a loose end at (100, 0)
+    let mut circuit = with_paste_tool();
+    let not = circuit.place("NOT", 0.0, 0.0);
+    circuit.draw(&[Vec2::new(25.0, 0.0), Vec2::new(100.0, 0.0)]);
+    assert_eq!(circuit.count::<With<WireNode>>(), 1);
+    circuit.app.world_mut().entity_mut(not).insert(Selected);
+    circuit
+        .app
+        .world_mut()
+        .run_system_once(copy_selection)
+        .unwrap();
+    circuit.send(PasteClipboard);
+
+    // the input of the floating copy is on the loose end
+    move_cursor(&mut circuit, 125.0, 0.0);
+    circuit.tick(3);
+    assert_eq!(
+        positions::<With<Floating>>(&mut circuit),
+        vec![Vec2::new(125.0, 0.0)]
+    );
+    assert_eq!(
+        circuit.count::<With<WireNode>>(),
+        1,
+        "the loose end is still loose"
+    );
+
+    click(&mut circuit, MouseButton::Right);
+    assert_eq!(tool(&circuit), ToolState::Idle);
+    assert_eq!(circuit.count::<With<DeviceModel>>(), 1);
+    assert_eq!(circuit.count::<With<WireSegment>>(), 1);
+    assert_eq!(circuit.count::<With<WireNode>>(), 1);
+}
+
+#[test]
+fn a_placed_copy_connects_to_what_it_touches() {
+    let mut circuit = with_paste_tool();
+    let not = circuit.place("NOT", 0.0, 0.0);
+    circuit.draw(&[Vec2::new(25.0, 0.0), Vec2::new(100.0, 0.0)]);
+    circuit.app.world_mut().entity_mut(not).insert(Selected);
+    circuit
+        .app
+        .world_mut()
+        .run_system_once(copy_selection)
+        .unwrap();
+    circuit.send(PasteClipboard);
+
+    move_cursor(&mut circuit, 125.0, 0.0);
+    click(&mut circuit, MouseButton::Left);
+
+    // the loose end became the input of the copy: NOT of NOT of low
+    assert_eq!(circuit.count::<With<WireNode>>(), 0);
+    circuit.tick(3);
+    let world = circuit.app.world_mut();
+    let copy = world
+        .query_filtered::<(Entity, &Position), With<DeviceModel>>()
+        .iter(world)
+        .find(|(_, position)| position.0 == Vec2::new(125.0, 0.0))
+        .map(|(copy, _)| copy)
+        .unwrap();
+    assert_eq!(circuit.pin_signal(copy, "Q"), Low);
 }

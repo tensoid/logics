@@ -28,6 +28,8 @@ pub enum ToolState {
     Dragging,
     /// A selection box is being drawn, see [`crate::interaction::selection`].
     BoxSelecting,
+    /// Copied models are stamped, see [`crate::interaction::copy_paste`].
+    Pasting,
 }
 
 /// Starts a tool depending on what is under the pointer when the left mouse button is pressed.

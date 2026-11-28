@@ -27,6 +27,11 @@ pub struct TestCircuit {
 
 impl TestCircuit {
     pub fn new() -> Self {
+        Self::with(|_| {})
+    }
+
+    /// A circuit with more plugins or resources, added by `setup` before the first update.
+    pub fn with(setup: impl FnOnce(&mut App)) -> Self {
         let mut app = App::new();
         app.add_plugins((
             MinimalPlugins,
@@ -36,6 +41,7 @@ impl TestCircuit {
             IoPlugin,
             HistoryPlugin,
         ));
+        setup(&mut app);
 
         // advance time by exactly one tick per update,
         // so every update runs exactly one simulation tick at a speed of 1×

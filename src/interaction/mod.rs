@@ -109,9 +109,13 @@ impl Plugin for InteractionPlugin {
             Update,
             (
                 spawn_devices.run_if(on_message::<SpawnDevice>),
-                select_all.run_if(on_message::<SelectAll>),
-                delete_selected.run_if(on_message::<DeleteSelected>),
-                rotate_selected_devices.run_if(on_message::<RotateSelected>),
+                // only while no tool is active, an active tool works with the selection
+                (
+                    select_all.run_if(on_message::<SelectAll>),
+                    delete_selected.run_if(on_message::<DeleteSelected>),
+                    rotate_selected_devices.run_if(on_message::<RotateSelected>),
+                )
+                    .run_if(in_state(ToolState::Idle)),
             )
                 .in_set(DesignerSet::Edit),
         );
