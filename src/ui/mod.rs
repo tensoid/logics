@@ -17,7 +17,7 @@ use self::{
 pub mod button;
 pub mod chip_selector;
 pub mod notifications;
-pub mod rename;
+pub mod properties;
 pub mod simulation_controls;
 pub mod theme;
 
@@ -25,6 +25,10 @@ pub struct UIPlugin;
 
 impl Plugin for UIPlugin {
     fn build(&self, app: &mut App) {
+        // Tab moves between text fields (e.g. the properties)
+        if !app.is_plugin_added::<bevy::input_focus::tab_navigation::TabNavigationPlugin>() {
+            app.add_plugins(bevy::input_focus::tab_navigation::TabNavigationPlugin);
+        }
         app.init_resource::<UiTheme>()
             .init_resource::<notifications::PendingNotifications>()
             .add_systems(Update, notifications::collect_notifications)
@@ -53,12 +57,12 @@ impl Plugin for UIPlugin {
                     .in_set(DesignerSet::SyncView),
             )
             .add_systems(OnExit(ToolState::Dragging), hide_delete_hint)
-            .add_message::<rename::RenameSelected>()
+            .add_message::<properties::EditProperties>()
             .add_systems(
                 Update,
                 (
-                    rename::open_rename_field.run_if(on_message::<rename::RenameSelected>),
-                    rename::handle_rename_keys,
+                    properties::open_properties.run_if(on_message::<properties::EditProperties>),
+                    properties::handle_property_keys,
                 )
                     .in_set(DesignerSet::Edit),
             )

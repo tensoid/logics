@@ -21,15 +21,18 @@ use bevy::{
 };
 use moonshine_save::prelude::Loaded;
 
-use crate::model::{
-    chips::{ChipLibrary, ChipLogic},
-    devices::{custom_chip::ChipInterface, generic_chip::GenericChip},
-    pin::{DevicePins, PinModel, PinOf},
-    signal::{Signal, SignalState, Value},
-    wire::{SegmentEnd, SegmentStart, WireNode, WireSegment},
+use crate::{
+    model::{
+        chips::{ChipLibrary, ChipLogic},
+        devices::{bus::Splitter, custom_chip::ChipInterface, generic_chip::GenericChip},
+        pin::{DevicePins, PinModel, PinOf},
+        signal::{Signal, SignalState, Value},
+        wire::{NetWidth, SegmentEnd, SegmentStart, WireNode, WireSegment},
+    },
+    notification::Notification,
 };
 
-/// Bits of a net or pin: the first slot and the number of bits.
+/// Bits of an output pin: the first drive slot and the number of bits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Slots {
     pub first: usize,
@@ -45,26 +48,27 @@ impl Slots {
 /// Pins connected by wires.
 #[derive(Debug)]
 pub struct Net {
-    pub slots: Slots,
-    /// The drive slots of the output pins on the net.
-    pub drivers: Vec<Slots>,
+    /// The slot of every bit. Slots can be shared with other nets (see [`Splitter`]).
+    pub slots: Vec<usize>,
+    /// The pins of the net do not all have the same width, its signal is a conflict.
+    pub error: bool,
 }
 
 /// A chip of the circuit, with the slots of its pins in the order of its
-/// [`ChipDef`](crate::model::chips::ChipDef). Chips have single bit pins.
+/// [`ChipDef`](crate::model::chips::ChipDef). A bus pin has one slot per bit.
 #[derive(Debug)]
 pub struct ChipInstance {
     pub logic: ChipLogic,
-    /// The net slot of every input.
+    /// The net slot of every input bit.
     pub inputs: Vec<usize>,
-    /// The drive slot of every output.
+    /// The drive slot of every output bit.
     pub outputs: Vec<usize>,
 }
 
 /// Where the signal of a model comes from, to show it.
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 enum Source {
-    Net(Slots),
+    Net(Vec<usize>),
     Drive(Slots),
 }
 
@@ -72,9 +76,13 @@ enum Source {
 pub struct Netlist {
     pub nets: Vec<Net>,
     pub chips: Vec<ChipInstance>,
-    /// The signal of every net bit, in this and in the previous tick.
+    /// The signal of every slot (net bit), in this and in the previous tick.
     pub current: Vec<Signal>,
     pub previous: Vec<Signal>,
+    /// The drive slots of the output pins on every slot.
+    pub slot_drivers: Vec<Vec<usize>>,
+    /// Slots of nets with an error, they are always in conflict.
+    pub slot_errors: Vec<bool>,
     /// The signal every output pin bit drives, in this and in the previous tick.
     pub drive_current: Vec<Signal>,
     pub drive_previous: Vec<Signal>,
@@ -82,6 +90,8 @@ pub struct Netlist {
     external: Vec<(Entity, Slots)>,
     /// Every pin, segment and node whose signal comes from the simulation.
     shown: Vec<(Entity, Source)>,
+    /// The number of nets with an error, to notify about new ones.
+    pub errors: usize,
     /// Set when the circuit changed, the netlist is rebuilt before the next simulation step.
     pub dirty: bool,
     /// Set by a tick, the signals have to be written to the models.
@@ -95,10 +105,13 @@ impl Default for Netlist {
             chips: Vec::new(),
             current: Vec::new(),
             previous: Vec::new(),
+            slot_drivers: Vec::new(),
+            slot_errors: Vec::new(),
             drive_current: Vec::new(),
             drive_previous: Vec::new(),
             external: Vec::new(),
             shown: Vec::new(),
+            errors: 0,
             dirty: true,
             changed: false,
         }
@@ -106,7 +119,15 @@ impl Default for Netlist {
 }
 
 /// The components the netlist is built from.
-type NetlistParts = (PinOf, SegmentStart, SegmentEnd, GenericChip, ChipInterface);
+/// (A pin model is inserted again when its width changes.)
+type NetlistParts = (
+    PinOf,
+    PinModel,
+    SegmentStart,
+    SegmentEnd,
+    GenericChip,
+    ChipInterface,
+);
 
 /// Marks the netlist dirty whenever pins, segments or chips are added, removed or
 /// reconnected (inserting a segment end again replaces it).
@@ -165,20 +186,34 @@ fn value_of(signals: &[Signal]) -> Value {
         })
 }
 
+/// The value of the signals in the given slots, the first one is bit 0.
+fn value_at(signals: &[Signal], slots: &[usize]) -> Value {
+    slots
+        .iter()
+        .enumerate()
+        .fold(Value::LOW, |value, (bit, &slot)| {
+            value.with_bit(bit, signals[slot])
+        })
+}
+
 /// Rebuilds the [`Netlist`] from the model.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub fn rebuild_netlist(
     mut netlist: ResMut<Netlist>,
-    q_pins: Query<(Entity, &PinModel, &SignalState)>,
+    q_pins: Query<(Entity, &PinModel, &PinOf, &SignalState)>,
     q_nodes: Query<(Entity, &SignalState), With<WireNode>>,
     q_segments: Query<(Entity, &SegmentStart, &SegmentEnd, &SignalState), With<WireSegment>>,
     q_custom_chips: Query<&ChipInterface>,
+    q_splitters: Query<&DevicePins, With<Splitter>>,
     q_pin_models: Query<&PinModel>,
     q_chips: Query<(&GenericChip, &DevicePins)>,
+    q_widths: Query<&NetWidth>,
     chip_library: Res<ChipLibrary>,
+    mut notifications: MessageWriter<Notification>,
+    mut commands: Commands,
 ) {
     // union find over all endpoints (pins and nodes), joined by segments
-    let pins: Vec<(Entity, &PinModel, &SignalState)> = q_pins.iter().collect();
+    let pins: Vec<(Entity, &PinModel, &PinOf, &SignalState)> = q_pins.iter().collect();
     let endpoints: Vec<Entity> = pins
         .iter()
         .map(|(pin, ..)| *pin)
@@ -209,91 +244,141 @@ pub fn rebuild_netlist(
         }
     }
 
-    // a net is as wide as its widest pin
-    let mut width_of_set: EntityHashMap<usize> = EntityHashMap::default();
-    for (i, (_, model, _)) in pins.iter().enumerate() {
+    // one net per set, as wide as its widest pin; pins of different widths are an error
+    let mut net_of_root: EntityHashMap<usize> = EntityHashMap::default();
+    let mut widths: Vec<(usize, usize)> = Vec::new();
+    let mut net_of_endpoint = vec![0; endpoints.len()];
+    for (i, net) in net_of_endpoint.iter_mut().enumerate() {
         let root = endpoints[sets.find(i)];
-        let width = width_of_set.entry(root).or_insert(1);
-        *width = (*width).max(model.width.max(1) as usize);
+        *net = *net_of_root.entry(root).or_insert_with(|| {
+            widths.push((usize::MAX, 0));
+            widths.len() - 1
+        });
+    }
+    for (i, (_, model, ..)) in pins.iter().enumerate() {
+        let width = model.width.max(1) as usize;
+        let (min, max) = &mut widths[net_of_endpoint[i]];
+        *min = (*min).min(width);
+        *max = (*max).max(width);
     }
 
-    // slots of every net, and the signal it starts with: the one stored in one of its parts
-    let mut net_of_set: EntityHashMap<usize> = EntityHashMap::default();
-    let mut nets: Vec<Net> = Vec::new();
-    let mut current: Vec<Signal> = Vec::new();
-    let mut previous: Vec<Signal> = Vec::new();
-    let mut net_of = |endpoint: usize, state: Option<&SignalState>, nets: &mut Vec<Net>| -> usize {
-        let root = endpoints[sets.find(endpoint)];
-        let net = *net_of_set.entry(root).or_insert_with(|| {
-            let width = width_of_set.get(&root).copied().unwrap_or(1);
-            nets.push(Net {
-                slots: Slots {
-                    first: current.len(),
-                    width,
-                },
-                drivers: Vec::new(),
-            });
-            current.extend(std::iter::repeat_n(Signal::Low, width));
-            previous.extend(std::iter::repeat_n(Signal::Low, width));
-            nets.len() - 1
-        });
-        if let Some(state) = state {
-            let slots = nets[net].slots;
-            for (slot, (now, before)) in slots.range().zip(
-                bits(state.get_value(), slots.width)
-                    .zip(bits(state.get_previous_value(), slots.width)),
-            ) {
-                current[slot] = now;
-                previous[slot] = before;
+    // slots: every net bit has one, splitters join the slot of a bus bit with the
+    // slot of the wire of that bit
+    let mut first_slot = Vec::with_capacity(widths.len());
+    let mut slot_count = 0;
+    for &(_, max) in &widths {
+        first_slot.push(slot_count);
+        slot_count += max.max(1);
+    }
+    let mut slot_sets = DisjointSets::new(slot_count);
+    for splitter in q_splitters.iter() {
+        let Some(bus) = splitter.find(&q_pin_models, "B") else {
+            continue;
+        };
+        let bus_net = net_of_endpoint[index[&bus]];
+        let bus_width = widths[bus_net].1.max(1);
+        for bit in 0..bus_width {
+            if let Some(pin) = splitter.find(&q_pin_models, &bit.to_string()) {
+                let bit_net = net_of_endpoint[index[&pin]];
+                slot_sets.union(first_slot[bus_net] + bit, first_slot[bit_net]);
             }
         }
-        net
+    }
+    let mut compact: Vec<Option<usize>> = vec![None; slot_count];
+    let mut slots = 0;
+    let mut slot_of = |slot: usize, slot_sets: &mut DisjointSets| {
+        let root = slot_sets.find(slot);
+        *compact[root].get_or_insert_with(|| {
+            slots += 1;
+            slots - 1
+        })
+    };
+    let mut nets: Vec<Net> = widths
+        .iter()
+        .enumerate()
+        .map(|(net, &(min, max))| Net {
+            slots: (0..max.max(1))
+                .map(|bit| slot_of(first_slot[net] + bit, &mut slot_sets))
+                .collect(),
+            // nets without pins (only wires) have no width to disagree on
+            error: max > 0 && min != max,
+        })
+        .collect();
+
+    let mut current = vec![Signal::Low; slots];
+    let mut previous = vec![Signal::Low; slots];
+    let mut slot_errors = vec![false; slots];
+    for net in nets.iter().filter(|net| net.error) {
+        for &slot in &net.slots {
+            slot_errors[slot] = true;
+        }
+    }
+    // a net starts with the signal stored in one of its parts
+    let mut start_from = |net: &Net, state: &SignalState| {
+        for (bit, &slot) in net.slots.iter().enumerate() {
+            current[slot] = state.get_value().bit(bit);
+            previous[slot] = state.get_previous_value().bit(bit);
+        }
     };
 
-    // drive slots of the output pins, they start with the signal of the pin
+    // output pins drive their nets, they start with the signal stored in them
+    let mut slot_drivers: Vec<Vec<usize>> = vec![Vec::new(); slots];
     let mut drive_current: Vec<Signal> = Vec::new();
     let mut drive_previous: Vec<Signal> = Vec::new();
     let mut drive_of: EntityHashMap<Slots> = EntityHashMap::default();
     let mut shown: Vec<(Entity, Source)> = Vec::new();
 
-    for (i, &(pin, model, state)) in pins.iter().enumerate() {
+    for (i, &(pin, model, _, state)) in pins.iter().enumerate() {
+        let net = &nets[net_of_endpoint[i]];
+        let width = model.width.max(1) as usize;
         let is_driver = model.is_output() && !joined.contains(&pin);
-        // the signal of a net is the one of its readers, drivers drive their own signal
-        let net = net_of(i, (!is_driver).then_some(state), &mut nets);
         if !is_driver {
-            shown.push((pin, Source::Net(nets[net].slots)));
+            // the signal of a net is the one of its readers
+            start_from(net, state);
+            shown.push((pin, Source::Net(net.slots[..width].to_vec())));
             continue;
         }
 
-        let width = model.width.max(1) as usize;
-        let slots = Slots {
+        let drive = Slots {
             first: drive_current.len(),
             width,
         };
         drive_current.extend(bits(state.get_value(), width));
         drive_previous.extend(bits(state.get_previous_value(), width));
-        nets[net].drivers.push(slots);
-        drive_of.insert(pin, slots);
+        for (bit, &slot) in net.slots.iter().enumerate().take(width) {
+            slot_drivers[slot].push(drive.first + bit);
+        }
+        drive_of.insert(pin, drive);
     }
 
     for (node, state) in q_nodes.iter() {
-        let net = net_of(index[&node], Some(state), &mut nets);
-        shown.push((node, Source::Net(nets[net].slots)));
+        let net = &nets[net_of_endpoint[index[&node]]];
+        start_from(net, state);
+        shown.push((node, Source::Net(net.slots.clone())));
     }
 
+    // wires know the width of their net, to be drawn as bus
+    let mut show_width = |entity: Entity, net: &Net| {
+        let width = NetWidth {
+            width: net.slots.len() as u8,
+            error: net.error,
+        };
+        if q_widths.get(entity).ok() != Some(&width) {
+            commands.entity(entity).insert(width);
+        }
+    };
+    for (node, _) in q_nodes.iter() {
+        show_width(node, &nets[net_of_endpoint[index[&node]]]);
+    }
     for (segment, start, _, _) in q_segments.iter() {
         if let Some(&endpoint) = index.get(&start.0) {
-            let net = net_of(endpoint, None, &mut nets);
-            shown.push((segment, Source::Net(nets[net].slots)));
+            let net = &nets[net_of_endpoint[endpoint]];
+            show_width(segment, net);
+            shown.push((segment, Source::Net(net.slots.clone())));
         }
     }
 
-    // resolve the pins of every chip in the order of its definition
-    let net_slot = |pin: Entity, sets: &mut DisjointSets| -> Option<usize> {
-        let root = endpoints[sets.find(*index.get(&pin)?)];
-        let net = *net_of_set.get(&root)?;
-        Some(nets[net].slots.first)
-    };
+    // resolve the pins of every chip in the order of its definition, bus pins bit by bit
     let mut chip_outputs = EntityHashSet::default();
     let mut chips = Vec::new();
     for (chip, device_pins) in q_chips.iter() {
@@ -303,11 +388,14 @@ pub fn rebuild_netlist(
         };
 
         let find = |label: &str| device_pins.find(&q_pin_models, label);
-        let inputs: Option<Vec<usize>> = def
-            .inputs
-            .iter()
-            .map(|label| net_slot(find(label)?, &mut sets))
-            .collect();
+        let input_slots = |label: &str| -> Option<Vec<usize>> {
+            let pin = find(label)?;
+            let width = q_pin_models.get(pin).ok()?.width.max(1) as usize;
+            let net = &nets[net_of_endpoint[*index.get(&pin)?]];
+            Some(net.slots[..width].to_vec())
+        };
+        let inputs: Option<Vec<Vec<usize>>> =
+            def.inputs.iter().map(|label| input_slots(label)).collect();
         let outputs: Option<Vec<Entity>> = def.outputs.iter().map(|label| find(label)).collect();
         let (Some(inputs), Some(outputs)) = (inputs, outputs) else {
             warn_once!("Chip {} is missing pins", chip.name);
@@ -315,8 +403,8 @@ pub fn rebuild_netlist(
         };
         let Some(output_slots) = outputs
             .iter()
-            .map(|pin| drive_of.get(pin).map(|slots| slots.first))
-            .collect::<Option<Vec<usize>>>()
+            .map(|pin| drive_of.get(pin).map(|slots| slots.range()))
+            .collect::<Option<Vec<_>>>()
         else {
             continue;
         };
@@ -324,8 +412,8 @@ pub fn rebuild_netlist(
         chip_outputs.extend(outputs.iter().copied());
         chips.push(ChipInstance {
             logic: def.logic,
-            inputs,
-            outputs: output_slots,
+            inputs: inputs.into_iter().flatten().collect(),
+            outputs: output_slots.into_iter().flatten().collect(),
         });
     }
 
@@ -338,15 +426,26 @@ pub fn rebuild_netlist(
         }
     }
 
+    let errors = nets.iter().filter(|net| net.error).count();
+    if errors > netlist.errors {
+        notifications.write(Notification::error(
+            "Wires connect pins of different widths, they are shown in red",
+        ));
+    }
+    nets.shrink_to_fit();
+
     *netlist = Netlist {
         nets,
         chips,
         current,
         previous,
+        slot_drivers,
+        slot_errors,
         drive_current,
         drive_previous,
         external,
         shown,
+        errors,
         dirty: false,
         changed: true,
     };
@@ -372,16 +471,21 @@ pub fn read_external_drivers(mut netlist: ResMut<Netlist>, q_signals: Query<&Sig
 /// Writes the simulated signals to the models, after the ticks of a frame.
 pub fn write_back_signals(mut netlist: ResMut<Netlist>, mut q_signals: Query<&mut SignalState>) {
     netlist.changed = false;
-    for &(entity, source) in &netlist.shown {
+    for (entity, source) in &netlist.shown {
+        let entity = *entity;
         let Ok(mut state) = q_signals.get_mut(entity) else {
             continue;
         };
-        let (current, previous, slots) = match source {
-            Source::Net(slots) => (&netlist.current, &netlist.previous, slots),
-            Source::Drive(slots) => (&netlist.drive_current, &netlist.drive_previous, slots),
+        let (now, before) = match source {
+            Source::Net(slots) => (
+                value_at(&netlist.current, slots),
+                value_at(&netlist.previous, slots),
+            ),
+            Source::Drive(slots) => (
+                value_of(&netlist.drive_current[slots.range()]),
+                value_of(&netlist.drive_previous[slots.range()]),
+            ),
         };
-        let now = value_of(&current[slots.range()]);
-        let before = value_of(&previous[slots.range()]);
         if state.get_value() != now || state.get_previous_value() != before {
             // the previous value alone does not count as a change for the views
             let changed = state.get_value() != now;

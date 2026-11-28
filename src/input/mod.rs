@@ -25,7 +25,7 @@ use crate::{
     },
     sets::DesignerSet,
     simulation::control::{StepSimulation, ToggleSimulation},
-    ui::rename::RenameSelected,
+    ui::properties::EditProperties,
 };
 
 pub struct InputPlugin;
@@ -43,7 +43,7 @@ impl Plugin for InputPlugin {
             .bind(KeyChord::ctrl('s'), SaveRequest)
             .bind(KeyChord::ctrl_shift('s'), SaveAsChip)
             .bind(KeyChord::ctrl('e'), EditChip)
-            .bind(KeyChord::key(KeyCode::F2), RenameSelected)
+            .bind(KeyChord::key(KeyCode::F2), EditProperties)
             .bind(KeyChord::ctrl('l'), LoadRequest)
             .bind(KeyChord::ctrl('n'), NewFile)
             .bind(KeyChord::ctrl('a'), SelectAll)

@@ -32,15 +32,21 @@ pub fn pin_view(
     model: &PinModel,
     radius: f32,
 ) -> impl Bundle {
+    // bus pins are squares
+    let shape = match model.width > 1 {
+        true => ShapeBuilder::with(&shapes::Rectangle {
+            extents: Vec2::splat(radius * 2.0),
+            ..default()
+        }),
+        false => ShapeBuilder::with(&shapes::Circle {
+            radius,
+            ..default()
+        }),
+    };
     (
         Name::new("Pin"),
         PinView(pin),
-        ShapeBuilder::with(&shapes::Circle {
-            radius,
-            ..default()
-        })
-        .fill(render_settings.pin_color)
-        .build(),
+        shape.fill(render_settings.pin_color).build(),
         // above the device body
         Transform::from_translation(model.offset.extend(0.02)),
     )

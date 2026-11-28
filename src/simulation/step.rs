@@ -35,23 +35,23 @@ pub fn evaluate_chips(mut netlist: ResMut<Netlist>) {
     }
 }
 
-/// Sets the signal of every net from the output pins driving it, bit by bit.
+/// Sets the signal of every slot (net bit) from the output pins driving it.
 ///
-/// A bit without drivers is low, a bit whose drivers disagree is in conflict.
+/// A slot without drivers is low, a slot whose drivers disagree is in conflict,
+/// as well as the slots of nets with an error.
 pub fn resolve_nets(mut netlist: ResMut<Netlist>) {
     let netlist = &mut *netlist;
-    for net in netlist.nets.iter() {
-        for bit in 0..net.slots.width {
-            let slot = net.slots.first + bit;
-            let signal = resolve(
-                net.drivers
+    for slot in 0..netlist.current.len() {
+        let signal = match netlist.slot_errors[slot] {
+            true => Signal::Conflict,
+            false => resolve(
+                netlist.slot_drivers[slot]
                     .iter()
-                    .filter(|drive| bit < drive.width)
-                    .map(|drive| netlist.drive_current[drive.first + bit]),
-            );
-            netlist.previous[slot] = netlist.current[slot];
-            netlist.current[slot] = signal;
-        }
+                    .map(|&drive| netlist.drive_current[drive]),
+            ),
+        };
+        netlist.previous[slot] = netlist.current[slot];
+        netlist.current[slot] = signal;
     }
     netlist.changed = true;
 }

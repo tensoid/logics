@@ -5,18 +5,21 @@
 
 pub mod action;
 pub mod binary_io;
+pub mod bus;
 pub mod clock;
 pub mod custom_chip;
 pub mod device;
 pub mod generic_chip;
 pub mod hex;
 pub mod layout;
+pub mod width;
 
 use bevy::prelude::*;
 use moonshine_save::prelude::Loaded;
 
 use action::perform_device_action;
 use binary_io::{BinaryDisplay, BinarySwitch, Led, PushButton};
+use bus::{BusInput, BusOutput, Splitter};
 use clock::Clock;
 use device::{DeviceModel, DeviceRegistry, RegisterDevice};
 use generic_chip::GenericChip;
@@ -37,6 +40,10 @@ impl Plugin for DeviceModelPlugin {
             .register_type::<DeviceModel>()
             .register_type::<Position>()
             .register_type::<Rotation>()
+            .register_type::<device::DeviceWidth>()
+            .register_type::<BusInput>()
+            .register_type::<BusOutput>()
+            .register_type::<Splitter>()
             .register_type::<BinarySwitch>()
             .register_type::<BinaryDisplay>()
             .register_type::<GenericChip>()
@@ -70,12 +77,18 @@ impl Plugin for DeviceModelPlugin {
             .register_chip(&MUX_2)
             .register_chip(&MUX_4)
             .register_chip(&DEC_2)
+            .register_chip(&BUS_MUX)
+            .register_device::<Splitter>()
             .register_device::<Clock>()
             .register_chip(&JK_FF)
             .register_chip(&D_FF)
             .register_chip(&T_FF)
             .register_chip(&REG_4)
             .register_chip(&CNT_4)
+            .register_chip(&BUS_REG)
+            .register_chip(&BUS_CNT)
+            .register_chip(&ADD)
+            .register_chip(&CMP)
             .register_device::<BinaryDisplay>()
             .register_device::<BinarySwitch>()
             .register_device::<PushButton>()
@@ -83,6 +96,8 @@ impl Plugin for DeviceModelPlugin {
             .register_chip(&HIGH)
             .register_chip(&LOW)
             .register_device::<HexInput>()
-            .register_device::<HexDisplay>();
+            .register_device::<HexDisplay>()
+            .register_device::<BusInput>()
+            .register_device::<BusOutput>();
     }
 }

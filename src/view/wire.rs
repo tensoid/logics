@@ -13,7 +13,7 @@ use crate::{
         devices::custom_chip::InsideChip,
         position::Position,
         signal::{Signal, SignalState},
-        wire::{WireGraph, WireNode, WireSegment},
+        wire::{NetWidth, WireGraph, WireNode, WireSegment},
     },
     view::{
         bounding_box::{BoundingBox, BoundingShape},
@@ -54,8 +54,9 @@ pub struct SegmentView {
 /// The view of a node: an invisible circle that can be pointed at, with the visible dot as child.
 #[derive(Component)]
 pub struct NodeView {
-    /// The number of segments the dot was last built for.
+    /// The number of segments the dot was last built for, and whether it is on a bus.
     degree: usize,
+    bus: bool,
 }
 
 /// The visible dot of a node.
@@ -71,13 +72,42 @@ impl CircuitBoardRenderingSettings {
         }
     }
 
-    /// The radius of the dot of a node with `degree` segments.
-    fn node_dot_radius(&self, degree: usize) -> f32 {
+    /// The radius of the dot of a node with `degree` segments, bigger on a bus.
+    fn node_dot_radius(&self, degree: usize, bus: bool) -> f32 {
+        let extra = if bus { 1.5 } else { 0.0 };
         match degree {
-            0 | 2 => self.wire_line_width / 2.0,
-            1 => self.wire_loose_end_radius,
-            _ => self.wire_junction_radius,
+            0 | 2 => self.line_width(bus) / 2.0,
+            1 => self.wire_loose_end_radius + extra,
+            _ => self.wire_junction_radius + extra,
         }
+    }
+
+    fn line_width(&self, bus: bool) -> f32 {
+        match bus {
+            true => self.bus_line_width,
+            false => self.wire_line_width,
+        }
+    }
+
+    /// The color and line width of a wire with `state` on a net of `width`.
+    /// Single bit wires show their signal. A bus is blue, lighter when its value is not 0,
+    /// and red if a bit is in conflict or its pins do not agree on the width.
+    pub fn wire_look(&self, state: &SignalState, width: Option<&NetWidth>) -> (Color, f32) {
+        let width = width.copied().unwrap_or(NetWidth {
+            width: 1,
+            error: false,
+        });
+        let value = state.get_value();
+        let color = match (width.width > 1, width.error) {
+            (_, true) => self.signal_conflict_color,
+            (false, false) => self.signal_color(value.bit(0)),
+            (true, false) => match (value.conflict != 0, value.bits != 0) {
+                (true, _) => self.signal_conflict_color,
+                (false, true) => self.bus_high_color,
+                (false, false) => self.bus_low_color,
+            },
+        };
+        (color, self.line_width(width.width > 1))
     }
 }
 
@@ -132,7 +162,10 @@ pub fn build_node_view(
 
     commands.entity(viewable.view().entity()).insert((
         Name::new("Node"),
-        NodeView { degree: 0 },
+        NodeView {
+            degree: 0,
+            bus: false,
+        },
         ShapeBuilder::with(&shapes::Circle {
             radius: render_settings.wire_node_pick_radius,
             ..default()
@@ -143,7 +176,7 @@ pub fn build_node_view(
         children![(
             NodeDot,
             ShapeBuilder::with(&shapes::Circle {
-                radius: render_settings.node_dot_radius(0),
+                radius: render_settings.node_dot_radius(0, false),
                 ..default()
             })
             .fill(render_settings.signal_color(signal.get_signal()))
@@ -179,13 +212,18 @@ pub fn update_segment_views(
 
 /// Moves the views of nodes to their position and sizes their dot by their number of segments.
 pub fn update_node_views(
-    q_nodes: Query<(Entity, &Viewable<NodeViewKind>, &Position)>,
+    q_nodes: Query<(
+        Entity,
+        &Viewable<NodeViewKind>,
+        &Position,
+        Option<&NetWidth>,
+    )>,
     wire_graph: WireGraph,
     mut q_views: Query<(&mut NodeView, &mut Transform, &Children)>,
     mut q_dots: Query<&mut Shape, With<NodeDot>>,
     render_settings: Res<CircuitBoardRenderingSettings>,
 ) {
-    for (node, viewable, position) in q_nodes.iter() {
+    for (node, viewable, position, width) in q_nodes.iter() {
         let Ok((mut view, mut transform, children)) = q_views.get_mut(viewable.view().entity())
         else {
             continue;
@@ -197,11 +235,13 @@ pub fn update_node_views(
         }
 
         let degree = wire_graph.segments_at(node).count();
-        if view.degree != degree {
+        let bus = width.is_some_and(|width| width.width > 1);
+        if view.degree != degree || view.bus != bus {
             view.degree = degree;
+            view.bus = bus;
             for &child in children {
                 if let Ok(mut shape) = q_dots.get_mut(child) {
-                    shape.path = dot(render_settings.node_dot_radius(degree));
+                    shape.path = dot(render_settings.node_dot_radius(degree, bus));
                 }
             }
         }
@@ -212,23 +252,29 @@ pub fn update_node_views(
 #[allow(clippy::type_complexity)]
 pub fn update_wire_signal_colors(
     q_segments: Query<
-        (&Viewable<SegmentViewKind>, &SignalState),
-        Or<(Changed<SignalState>, Added<Viewable<SegmentViewKind>>)>,
+        (&Viewable<SegmentViewKind>, &SignalState, Option<&NetWidth>),
+        Or<(
+            Changed<SignalState>,
+            Changed<NetWidth>,
+            Added<Viewable<SegmentViewKind>>,
+        )>,
     >,
     q_nodes: Query<
-        (&Viewable<NodeViewKind>, &SignalState),
-        Or<(Changed<SignalState>, Added<Viewable<NodeViewKind>>)>,
+        (&Viewable<NodeViewKind>, &SignalState, Option<&NetWidth>),
+        Or<(
+            Changed<SignalState>,
+            Changed<NetWidth>,
+            Added<Viewable<NodeViewKind>>,
+        )>,
     >,
     q_children: Query<&Children>,
     mut q_shapes: Query<&mut Shape>,
     q_dots: Query<(), With<NodeDot>>,
     render_settings: Res<CircuitBoardRenderingSettings>,
 ) {
-    for (viewable, signal) in q_segments.iter() {
-        let stroke = Stroke::new(
-            render_settings.signal_color(signal.get_signal()),
-            render_settings.wire_line_width,
-        );
+    for (viewable, signal, width) in q_segments.iter() {
+        let (color, line_width) = render_settings.wire_look(signal, width);
+        let stroke = Stroke::new(color, line_width);
         if let Ok(mut shape) = q_shapes.get_mut(viewable.view().entity()) {
             if shape.stroke != Some(stroke) {
                 shape.stroke = Some(stroke);
@@ -236,8 +282,8 @@ pub fn update_wire_signal_colors(
         }
     }
 
-    for (viewable, signal) in q_nodes.iter() {
-        let fill = Fill::color(render_settings.signal_color(signal.get_signal()));
+    for (viewable, signal, width) in q_nodes.iter() {
+        let fill = Fill::color(render_settings.wire_look(signal, width).0);
         let Ok(children) = q_children.get(viewable.view().entity()) else {
             continue;
         };

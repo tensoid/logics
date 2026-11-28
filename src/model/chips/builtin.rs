@@ -15,7 +15,9 @@ pub static AND_2: ChipDef = ChipDef {
     symbol: "&",
     inputs: &["B", "A"],
     outputs: &["Q"],
-    logic: |i, o| o[0] = gate(i[0].current, i[1].current, |a, b| a && b),
+    bus_pins: &["B", "A", "Q"],
+    default_width: 1,
+    logic: |i, o| bitwise(i, o, |a, b| a && b),
 };
 
 pub static NAND_2: ChipDef = ChipDef {
@@ -25,7 +27,9 @@ pub static NAND_2: ChipDef = ChipDef {
     symbol: "!&",
     inputs: &["B", "A"],
     outputs: &["Q"],
-    logic: |i, o| o[0] = gate(i[0].current, i[1].current, |a, b| !(a && b)),
+    bus_pins: &["B", "A", "Q"],
+    default_width: 1,
+    logic: |i, o| bitwise(i, o, |a, b| !(a && b)),
 };
 
 pub static OR_2: ChipDef = ChipDef {
@@ -35,7 +39,9 @@ pub static OR_2: ChipDef = ChipDef {
     symbol: "|",
     inputs: &["B", "A"],
     outputs: &["Q"],
-    logic: |i, o| o[0] = gate(i[0].current, i[1].current, |a, b| a || b),
+    bus_pins: &["B", "A", "Q"],
+    default_width: 1,
+    logic: |i, o| bitwise(i, o, |a, b| a || b),
 };
 
 pub static XOR_2: ChipDef = ChipDef {
@@ -45,7 +51,9 @@ pub static XOR_2: ChipDef = ChipDef {
     symbol: "^",
     inputs: &["B", "A"],
     outputs: &["Q"],
-    logic: |i, o| o[0] = gate(i[0].current, i[1].current, |a, b| a != b),
+    bus_pins: &["B", "A", "Q"],
+    default_width: 1,
+    logic: |i, o| bitwise(i, o, |a, b| a != b),
 };
 
 pub static NOT: ChipDef = ChipDef {
@@ -55,7 +63,13 @@ pub static NOT: ChipDef = ChipDef {
     symbol: "!",
     inputs: &["A"],
     outputs: &["Q"],
-    logic: |i, o| o[0] = i[0].current.negate(),
+    bus_pins: &["A", "Q"],
+    default_width: 1,
+    logic: |i, o| {
+        for (output, input) in o.iter_mut().zip(i) {
+            *output = input.current.negate();
+        }
+    },
 };
 
 /// JK flip-flop, triggered by the rising edge of the clock `C`.
@@ -66,6 +80,8 @@ pub static JK_FF: ChipDef = ChipDef {
     symbol: "JK",
     inputs: &["K", "C", "J"],
     outputs: &["Q"],
+    bus_pins: &[],
+    default_width: 1,
     logic: |i, o| {
         let [k, c, j] = [i[0], i[1], i[2]];
         if !c.rising_edge() {
@@ -89,6 +105,8 @@ pub static D_FF: ChipDef = ChipDef {
     symbol: "D",
     inputs: &["C", "D"],
     outputs: &["Q"],
+    bus_pins: &[],
+    default_width: 1,
     logic: |i, o| {
         let [c, d] = [i[0], i[1]];
         if c.rising_edge() {
@@ -105,6 +123,8 @@ pub static T_FF: ChipDef = ChipDef {
     symbol: "T",
     inputs: &["C", "T"],
     outputs: &["Q"],
+    bus_pins: &[],
+    default_width: 1,
     logic: |i, o| {
         let [c, t] = [i[0], i[1]];
         if !c.rising_edge() {
@@ -126,6 +146,8 @@ pub static HIGH: ChipDef = ChipDef {
     symbol: "1",
     inputs: &[],
     outputs: &["Q"],
+    bus_pins: &[],
+    default_width: 1,
     logic: |_, o| o[0] = High,
 };
 
@@ -137,6 +159,8 @@ pub static LOW: ChipDef = ChipDef {
     symbol: "0",
     inputs: &[],
     outputs: &["Q"],
+    bus_pins: &[],
+    default_width: 1,
     logic: |_, o| o[0] = Low,
 };
 
@@ -148,6 +172,8 @@ pub static MUX_2: ChipDef = ChipDef {
     symbol: "M2",
     inputs: &["S", "B", "A"],
     outputs: &["Q"],
+    bus_pins: &[],
+    default_width: 1,
     logic: |i, o| {
         let [s, b, a] = [i[0], i[1], i[2]];
         o[0] = match s.current {
@@ -166,6 +192,8 @@ pub static MUX_4: ChipDef = ChipDef {
     symbol: "M4",
     inputs: &["S0", "S1", "D0", "D1", "D2", "D3"],
     outputs: &["Q"],
+    bus_pins: &[],
+    default_width: 1,
     logic: |i, o| {
         o[0] = match value(&i[0..2]) {
             Some(selected) => i[2 + selected].current,
@@ -182,6 +210,8 @@ pub static DEC_2: ChipDef = ChipDef {
     symbol: "D2",
     inputs: &["A0", "A1"],
     outputs: &["Q0", "Q1", "Q2", "Q3"],
+    bus_pins: &[],
+    default_width: 1,
     logic: |i, o| {
         let selected = value(i);
         for (index, output) in o.iter_mut().enumerate() {
@@ -202,6 +232,8 @@ pub static REG_4: ChipDef = ChipDef {
     symbol: "R4",
     inputs: &["C", "D0", "D1", "D2", "D3"],
     outputs: &["Q0", "Q1", "Q2", "Q3"],
+    bus_pins: &[],
+    default_width: 1,
     logic: |i, o| {
         if i[0].rising_edge() {
             for (output, input) in o.iter_mut().zip(&i[1..]) {
@@ -220,6 +252,8 @@ pub static CNT_4: ChipDef = ChipDef {
     symbol: "C4",
     inputs: &["R", "C"],
     outputs: &["Q0", "Q1", "Q2", "Q3"],
+    bus_pins: &[],
+    default_width: 1,
     logic: |i, o| {
         let [reset, clock] = [i[0], i[1]];
         let count = match (reset.current, clock.rising_edge()) {
@@ -230,6 +264,123 @@ pub static CNT_4: ChipDef = ChipDef {
             (Low, true) => value_of(o).map_or(0, |count| (count + 1) % 16),
         };
         write_value(o, count);
+    },
+};
+
+/// Bus register: stores the bus `D` on the rising edge of the clock `C`.
+pub static BUS_REG: ChipDef = ChipDef {
+    id: "BUS REG",
+    category: DeviceCategory::FlipFlops,
+    show_pin_labels: true,
+    symbol: "RB",
+    inputs: &["C", "D"],
+    outputs: &["Q"],
+    bus_pins: &["D", "Q"],
+    default_width: 8,
+    logic: |i, o| {
+        if i[0].rising_edge() {
+            for (output, input) in o.iter_mut().zip(&i[1..]) {
+                *output = input.current;
+            }
+        }
+    },
+};
+
+/// Bus counter: counts up on the rising edge of the clock `C`, wraps around at its width.
+/// While `R` is high it is reset to 0.
+pub static BUS_CNT: ChipDef = ChipDef {
+    id: "BUS CNT",
+    category: DeviceCategory::FlipFlops,
+    show_pin_labels: true,
+    symbol: "CB",
+    inputs: &["R", "C"],
+    outputs: &["Q"],
+    bus_pins: &["Q"],
+    default_width: 8,
+    logic: |i, o| {
+        let [reset, clock] = [i[0], i[1]];
+        let count = match (reset.current, clock.rising_edge()) {
+            (High, _) => 0,
+            (Conflict, _) => return o.fill(Conflict),
+            (Low, false) => return,
+            (Low, true) => value_of(o).map_or(0, |count| count.wrapping_add(1)),
+        };
+        write_value(o, count);
+    },
+};
+
+/// Bus multiplexer: `Q` is the bus `A` while `S` is low, `B` while it is high.
+pub static BUS_MUX: ChipDef = ChipDef {
+    id: "BUS MUX",
+    category: DeviceCategory::Plexers,
+    show_pin_labels: true,
+    symbol: "MB",
+    inputs: &["S", "B", "A"],
+    outputs: &["Q"],
+    bus_pins: &["B", "A", "Q"],
+    default_width: 8,
+    logic: |i, o| {
+        let width = o.len();
+        let (b, a) = (&i[1..1 + width], &i[1 + width..]);
+        for (bit, output) in o.iter_mut().enumerate() {
+            *output = match i[0].current {
+                Low => a[bit].current,
+                High => b[bit].current,
+                Conflict => Conflict,
+            };
+        }
+    },
+};
+
+/// Adder: `S` is `A + B + CIN`, `COUT` is the carry out of the highest bit.
+pub static ADD: ChipDef = ChipDef {
+    id: "ADD",
+    category: DeviceCategory::Arithmetic,
+    show_pin_labels: true,
+    symbol: "+",
+    inputs: &["CIN", "B", "A"],
+    outputs: &["COUT", "S"],
+    bus_pins: &["B", "A", "S"],
+    default_width: 8,
+    logic: |i, o| {
+        let width = o.len() - 1;
+        let (b, a) = (value(&i[1..1 + width]), value(&i[1 + width..]));
+        let carry_in = value(&i[..1]);
+        let (Some(a), Some(b), Some(carry_in)) = (a, b, carry_in) else {
+            return o.fill(Conflict);
+        };
+        let sum = a + b + carry_in;
+        write_value(&mut o[1..], sum);
+        o[0] = match sum >> width & 1 {
+            1 => High,
+            _ => Low,
+        };
+    },
+};
+
+/// Comparator: one of `LT`, `EQ` and `GT` is high, for `A` less than, equal to or greater than `B`.
+pub static CMP: ChipDef = ChipDef {
+    id: "CMP",
+    category: DeviceCategory::Arithmetic,
+    show_pin_labels: true,
+    symbol: "<>",
+    inputs: &["B", "A"],
+    outputs: &["LT", "EQ", "GT"],
+    bus_pins: &["B", "A"],
+    default_width: 8,
+    logic: |i, o| {
+        let width = i.len() / 2;
+        let (Some(b), Some(a)) = (value(&i[..width]), value(&i[width..])) else {
+            return o.fill(Conflict);
+        };
+        let order = a.cmp(&b);
+        for (output, wanted) in o.iter_mut().zip([
+            std::cmp::Ordering::Less,
+            std::cmp::Ordering::Equal,
+            std::cmp::Ordering::Greater,
+        ]) {
+            *output = if order == wanted { High } else { Low };
+        }
     },
 };
 
@@ -261,6 +412,14 @@ fn write_value(signals: &mut [Signal], value: usize) {
     }
 }
 
+/// A two input gate on every bit of its inputs `B` and `A` (each as wide as the output).
+fn bitwise(i: &[PinSignal], o: &mut [Signal], f: fn(bool, bool) -> bool) {
+    let width = o.len();
+    for (bit, output) in o.iter_mut().enumerate() {
+        *output = gate(i[bit].current, i[width + bit].current, f);
+    }
+}
+
 /// A two input gate, any conflicting input results in a conflict.
 fn gate(a: Signal, b: Signal, f: fn(bool, bool) -> bool) -> Signal {
     match (a, b) {
@@ -286,7 +445,7 @@ mod tests {
 
     const BUILTIN_CHIPS: &[&ChipDef] = &[
         &AND_2, &NAND_2, &OR_2, &XOR_2, &NOT, &JK_FF, &D_FF, &T_FF, &HIGH, &LOW, &MUX_2, &MUX_4,
-        &DEC_2, &REG_4, &CNT_4,
+        &DEC_2, &REG_4, &CNT_4, &BUS_REG, &BUS_CNT, &BUS_MUX, &ADD, &CMP,
     ];
 
     /// Runs the logic of a chip.
@@ -336,6 +495,74 @@ mod tests {
             [Low; 4],
             "reset"
         );
+    }
+
+    /// The signals of `value` with `width` bits, bit 0 first.
+    fn bits(value: usize, width: usize) -> Vec<PinSignal> {
+        (0..width)
+            .map(|bit| s(if value >> bit & 1 == 1 { High } else { Low }))
+            .collect()
+    }
+
+    fn number(signals: &[Signal]) -> usize {
+        value_of(signals).unwrap()
+    }
+
+    #[test]
+    fn arithmetic() {
+        // ADD with 8 bits: inputs CIN, B, A, outputs COUT, S
+        let add = |a: usize, b: usize, carry: usize| {
+            let inputs: Vec<PinSignal> = bits(carry, 1)
+                .into_iter()
+                .chain(bits(b, 8))
+                .chain(bits(a, 8))
+                .collect();
+            let outputs = eval_all(&ADD, &inputs, &[Low; 9]);
+            (number(&outputs[1..]), outputs[0] == High)
+        };
+        assert_eq!(add(100, 120, 0), (220, false));
+        assert_eq!(add(200, 100, 1), (45, true));
+
+        // CMP: inputs B, A, outputs LT, EQ, GT
+        let compare = |a: usize, b: usize| {
+            let inputs: Vec<PinSignal> = bits(b, 8).into_iter().chain(bits(a, 8)).collect();
+            eval_all(&CMP, &inputs, &[Low; 3])
+        };
+        assert_eq!(compare(3, 7), [High, Low, Low]);
+        assert_eq!(compare(7, 7), [Low, High, Low]);
+        assert_eq!(compare(9, 7), [Low, Low, High]);
+
+        // BUS CNT with 4 bits wraps at 16
+        let counted = eval_all(&BUS_CNT, &[s(Low), RISING], &[High; 4]);
+        assert_eq!(number(&counted), 0);
+    }
+
+    #[test]
+    fn bus_multiplexer_and_register() {
+        // BUS MUX with 4 bits: inputs S, B, A
+        let mux = |select| {
+            let inputs: Vec<PinSignal> = [s(select)]
+                .into_iter()
+                .chain(bits(5, 4))
+                .chain(bits(10, 4))
+                .collect();
+            number(&eval_all(&BUS_MUX, &inputs, &[Low; 4]))
+        };
+        assert_eq!(mux(Low), 10);
+        assert_eq!(mux(High), 5);
+
+        // BUS REG with 4 bits: inputs C, D
+        let inputs: Vec<PinSignal> = [RISING].into_iter().chain(bits(9, 4)).collect();
+        assert_eq!(number(&eval_all(&BUS_REG, &inputs, &[Low; 4])), 9);
+    }
+
+    #[test]
+    fn gates_work_on_every_bit_of_a_bus() {
+        // AND with 4 bits: inputs B, A
+        let inputs: Vec<PinSignal> = bits(0b1100, 4).into_iter().chain(bits(0b1010, 4)).collect();
+        assert_eq!(number(&eval_all(&AND_2, &inputs, &[Low; 4])), 0b1000);
+        assert_eq!(number(&eval_all(&XOR_2, &inputs, &[Low; 4])), 0b0110);
+        assert_eq!(number(&eval_all(&NOT, &bits(0b0101, 4), &[Low; 4])), 0b1010);
     }
 
     #[test]

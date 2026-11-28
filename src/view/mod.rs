@@ -4,6 +4,7 @@
 
 pub mod binary_io;
 pub mod bounding_box;
+pub mod bus;
 pub mod clock;
 pub mod device;
 pub mod generic_chip;
@@ -57,6 +58,9 @@ impl Plugin for ViewPlugin {
             .add_observer(build_hex_display_view)
             .add_observer(lights::build_push_button_view)
             .add_observer(lights::build_led_view)
+            .add_observer(bus::build_bus_input_view)
+            .add_observer(bus::build_bus_output_view)
+            .add_observer(bus::build_splitter_view)
             .add_observer(rebuild_updated_chip_view)
             .add_observer(build_segment_view)
             .add_observer(build_node_view);
@@ -70,6 +74,7 @@ impl Plugin for ViewPlugin {
                 update_binary_value_labels,
                 update_hex_views,
                 lights::update_lights,
+                bus::update_bus_values,
                 render_board_text_at_screen_size,
                 update_device_name_labels,
                 update_wire_signal_colors,

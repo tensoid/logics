@@ -24,6 +24,7 @@ use bevy::{
 };
 
 use crate::model::{
+    chips::ChipLibrary,
     devices::{
         custom_chip::{
             circuit_of, expand_custom_chips, register_chip, ChipDefinition, ChipDefinitions,
@@ -31,6 +32,7 @@ use crate::model::{
         },
         device::DeviceRegistry,
         hex::HEX_PIN_LABELS,
+        width::set_device_width,
     },
     grid::snap_to_grid,
     pin::{DevicePins, PinModel},
@@ -72,6 +74,7 @@ struct PlannedDevice {
     position: Vec2,
     quarter_turns: i32,
     name: Option<String>,
+    width: Option<u8>,
 }
 
 /// Collects devices and connections, see the [module documentation](self).
@@ -106,9 +109,19 @@ pub enum BuildError {
     NoRoute {
         from: String,
     },
-    WrongNets,
+    /// The routed wires do not connect the requested pins, e.g. `from` and `to`
+    /// are connected but should not be, or the other way around.
+    WrongNets {
+        from: String,
+        to: String,
+    },
     /// The circuit could not be made into a chip.
     Chip(String),
+    /// The width of a device could not be set.
+    Width {
+        device: String,
+        error: String,
+    },
 }
 
 impl fmt::Display for BuildError {
@@ -118,8 +131,12 @@ impl fmt::Display for BuildError {
             Self::UnknownPin { device, label } => write!(f, "{device} has no pin {label}"),
             Self::Overlap { a, b } => write!(f, "{a} and {b} overlap"),
             Self::NoRoute { from } => write!(f, "found no route from {from}"),
-            Self::WrongNets => write!(f, "the routed wires do not connect the requested pins"),
+            Self::WrongNets { from, to } => write!(
+                f,
+                "the routed wires do not connect the requested pins, e.g. {from} and {to}"
+            ),
             Self::Chip(error) => write!(f, "the circuit is no chip: {error}"),
+            Self::Width { device, error } => write!(f, "{device}: {error}"),
         }
     }
 }
@@ -144,6 +161,7 @@ impl CircuitBuilder {
             position: snap_to_grid(Vec2::new(x, y)),
             quarter_turns,
             name: None,
+            width: None,
         });
         DeviceRef(self.devices.len() - 1)
     }
@@ -152,6 +170,11 @@ impl CircuitBuilder {
     /// see [`CircuitBuilder::build_chip`].
     pub fn name(&mut self, device: DeviceRef, name: impl Into<String>) {
         self.devices[device.0].name = Some(name.into());
+    }
+
+    /// Sets the width of a device with bus pins (bus parts, gates, splitters, ...).
+    pub fn width(&mut self, device: DeviceRef, width: u8) {
+        self.devices[device.0].width = Some(width);
     }
 
     /// Connects two pins. Connected pins form nets, a net can connect any number of pins.
@@ -197,6 +220,14 @@ impl CircuitBuilder {
             }
         });
         world.flush();
+        for (planned, &device) in self.devices.iter().zip(&devices) {
+            if let Some(width) = planned.width {
+                set_device_width(world, device, width).map_err(|error| BuildError::Width {
+                    device: format!("{} at {}", planned.id, planned.position),
+                    error,
+                })?;
+            }
+        }
 
         // every pin by its reference, with its position and the direction away from its device
         let mut pins: HashMap<PinRef, (Entity, Vec2)> = HashMap::default();
@@ -278,7 +309,17 @@ impl CircuitBuilder {
                         from: pin_name(world, pin),
                     }
                 })?;
-                connected = router.cells_of(net);
+                // only the routed cells are connected, other pins of the net are not yet
+                for pair in points.windows(2) {
+                    let (from, to) = (to_cell(pair[0]), to_cell(pair[1]));
+                    let step = (to - from).signum();
+                    let mut cell = from;
+                    connected.insert(cell);
+                    while cell != to {
+                        cell += step;
+                        connected.insert(cell);
+                    }
+                }
                 wires.push(points);
             }
         }
@@ -295,8 +336,29 @@ impl CircuitBuilder {
             let net = find(&mut parent, net_of[pin]);
             (*pin, net)
         }));
-        if connected_pins(world, &all_pins) != requested {
-            return Err(BuildError::WrongNets);
+        let connected = connected_pins(world, &all_pins);
+        if connected != requested {
+            // a pair of pins that is in the same group in one, but not in the other
+            let group_of = |groups: &Vec<Vec<Entity>>, pin: Entity| {
+                groups.iter().position(|group| group.contains(&pin))
+            };
+            let pair = connected
+                .iter()
+                .chain(&requested)
+                .flat_map(|group| group.iter().map(move |&a| (a, group)))
+                .flat_map(|(a, group)| group.iter().map(move |&b| (a, b)))
+                .find(|&(a, b)| {
+                    (group_of(&connected, a) == group_of(&connected, b))
+                        != (group_of(&requested, a) == group_of(&requested, b))
+                });
+            if let (Some((a, b)), true) = (pair, std::env::var("LOGICS_DEBUG_ROUTES").is_ok()) {
+                debug_reachable(world, a);
+                debug_reachable(world, b);
+            }
+            let (from, to) = pair.map_or((String::new(), String::new()), |(a, b)| {
+                (pin_name(world, a), pin_name(world, b))
+            });
+            return Err(BuildError::WrongNets { from, to });
         }
 
         Ok(BuiltCircuit { devices })
@@ -311,6 +373,7 @@ impl CircuitBuilder {
         let mut chip_world = World::new();
         chip_world.insert_resource(world.resource::<AppTypeRegistry>().clone());
         chip_world.insert_resource(world.remove_resource::<DeviceRegistry>().unwrap());
+        chip_world.insert_resource(world.remove_resource::<ChipLibrary>().unwrap_or_default());
         chip_world.insert_resource(
             world
                 .remove_resource::<ChipDefinitions>()
@@ -324,6 +387,7 @@ impl CircuitBuilder {
         });
 
         world.insert_resource(chip_world.remove_resource::<DeviceRegistry>().unwrap());
+        world.insert_resource(chip_world.remove_resource::<ChipLibrary>().unwrap());
         world.insert_resource(chip_world.remove_resource::<ChipDefinitions>().unwrap());
         let circuit = built?;
 
@@ -438,4 +502,35 @@ fn connected_pins(world: &mut World, pins: &[(Entity, Vec2)]) -> Vec<Vec<Entity>
         }
     }
     partition(pins.iter().map(|&(pin, _)| (pin, find(&mut parent, pin))))
+}
+
+/// Prints everything that is connected to `start`, for debugging routes.
+fn debug_reachable(world: &mut World, start: Entity) {
+    let segments: Vec<(Entity, Entity, Entity)> = world
+        .query::<(Entity, &SegmentStart, &SegmentEnd)>()
+        .iter(world)
+        .map(|(segment, start, end)| (segment, start.0, end.0))
+        .collect();
+    let graph = crate::model::wire::GraphSnapshot::read(world);
+    let mut seen = vec![start];
+    let mut queue = vec![start];
+    while let Some(endpoint) = queue.pop() {
+        for &(_, a, b) in &segments {
+            for (from, to) in [(a, b), (b, a)] {
+                if from == endpoint && !seen.contains(&to) {
+                    seen.push(to);
+                    queue.push(to);
+                }
+            }
+        }
+    }
+    eprintln!("connected to {}:", pin_name(world, start));
+    for endpoint in seen {
+        let kind = if world.get::<PinModel>(endpoint).is_some() {
+            pin_name(world, endpoint)
+        } else {
+            "node".into()
+        };
+        eprintln!("  {kind} at {:?}", graph.position(endpoint));
+    }
 }

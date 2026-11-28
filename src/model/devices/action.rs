@@ -6,11 +6,12 @@ use bevy::prelude::*;
 use crate::model::{
     devices::{
         binary_io::{BinarySwitch, PushButton},
+        bus::BusInput,
         hex::{hex_signals, hex_value, HexInput},
     },
     editor::{EditCommitted, HeldDown},
-    pin::DevicePins,
-    signal::{Signal, SignalState, TrackedSignal},
+    pin::{DevicePins, PinModel},
+    signal::{Signal, SignalState, TrackedSignal, Value},
 };
 
 /// What a button on a device does.
@@ -44,14 +45,45 @@ pub fn perform_device_action(
         Has<BinarySwitch>,
         Has<HexInput>,
         Has<PushButton>,
+        Has<BusInput>,
     )>,
+    q_widths: Query<&PinModel>,
     mut q_signals: Query<&mut SignalState>,
     mut edits: MessageWriter<EditCommitted>,
     mut commands: Commands,
 ) {
-    let Ok((pins, is_switch, is_hex_input, is_button)) = q_devices.get(event.entity) else {
+    let Ok((pins, is_switch, is_hex_input, is_button, is_bus_input)) = q_devices.get(event.entity)
+    else {
         return;
     };
+
+    // a bus input counts within its width
+    if is_bus_input {
+        let Some(&pin) = pins.first() else {
+            return;
+        };
+        let width = q_widths.get(pin).map_or(1, |model| model.width as u32);
+        let Ok(mut state) = q_signals.get_mut(pin) else {
+            return;
+        };
+        let mask = if width >= 64 {
+            u64::MAX
+        } else {
+            (1u64 << width) - 1
+        };
+        let value = state.get_value().bits;
+        let next = match event.action {
+            DeviceAction::Increment => value.wrapping_add(1),
+            DeviceAction::Decrement => value.wrapping_sub(1),
+            _ => return,
+        } & mask;
+        state.set_value_tracked(Value {
+            bits: next,
+            conflict: 0,
+        });
+        edits.write(EditCommitted);
+        return;
+    }
 
     if is_button {
         let (signal, held) = match event.action {

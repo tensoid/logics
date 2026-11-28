@@ -281,15 +281,6 @@ impl Router {
         }
     }
 
-    /// All cells used by `net`.
-    pub fn cells_of(&self, net: NetId) -> HashSet<IVec2> {
-        self.cells
-            .iter()
-            .filter(|(_, use_)| [use_.node, use_.horizontal, use_.vertical].contains(&Some(net)))
-            .map(|(&cell, _)| cell)
-            .collect()
-    }
-
     /// The grid around `center` as text, for debugging routes: `#` device body,
     /// a letter per net (upper case for nodes), `-` and `|` for passing wires,
     /// `+` where two nets cross.

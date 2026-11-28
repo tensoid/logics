@@ -10,9 +10,10 @@ use crate::{
     model::{
         devices::{
             action::DeviceAction,
-            custom_chip::{ChipUpdated, DeviceName, InsideChip},
+            custom_chip::{DeviceName, InsideChip},
             device::DeviceModel,
         },
+        pin::PinsChanged,
         position::Position,
         rotation::Rotation,
     },
@@ -70,6 +71,17 @@ pub fn device_label(
     font_size: f32,
     translation: Vec3,
 ) -> impl Bundle {
+    colored_label(text, font, font_size, translation, Color::BLACK)
+}
+
+/// A centered text on a device in `color`, see [`device_label`].
+pub fn colored_label(
+    text: impl Into<String>,
+    font: &Handle<Font>,
+    font_size: f32,
+    translation: Vec3,
+    color: Color,
+) -> impl Bundle {
     (
         Name::new("Label"),
         Text2d::new(text),
@@ -79,7 +91,7 @@ pub fn device_label(
             font_size: FontSize::Px(font_size),
             ..default()
         },
-        TextColor(Color::BLACK),
+        TextColor(color),
         TextLayout::justify(Justify::Center),
         Transform::from_translation(translation),
         Pickable::IGNORE,
@@ -222,10 +234,10 @@ pub fn update_device_rotation(
     }
 }
 
-/// Rebuilds the view of a custom chip that was updated, its size and pins may have changed.
+/// Rebuilds the view of a device whose pins changed (an updated custom chip, a new width).
 /// The view is despawned, a new one is built for the chip in the next frame.
 pub fn rebuild_updated_chip_view(
-    event: On<ChipUpdated>,
+    event: On<PinsChanged>,
     q_devices: Query<&Viewable<DeviceViewKind>>,
     mut commands: Commands,
 ) {

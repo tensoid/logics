@@ -70,22 +70,32 @@ fn step_button(
     action: DeviceAction,
     y: f32,
 ) -> impl Bundle {
+    step_button_at(render_settings, action, Vec2::new(-CONTENT_X, y), 1.0)
+}
+
+/// A step button at `at`, `scale` sizes the triangle and the area that can be clicked.
+pub fn step_button_at(
+    render_settings: &CircuitBoardRenderingSettings,
+    action: DeviceAction,
+    at: Vec2,
+    scale: f32,
+) -> impl Bundle {
     let direction = match action {
         DeviceAction::Decrement => -1.0,
         _ => 1.0,
     };
-    let (width, height) = (20.0, 10.0);
+    let (width, height) = (20.0 * scale, 10.0 * scale);
     (
         Name::new("Step Button"),
         DeviceButton(action),
         // the whole area around the triangle can be clicked
         ShapeBuilder::with(&shapes::Rectangle {
-            extents: Vec2::new(30.0, 22.0),
+            extents: Vec2::new(30.0, 22.0) * scale,
             ..default()
         })
         .fill(Color::NONE)
         .build(),
-        Transform::from_xyz(-CONTENT_X, y, 0.01),
+        Transform::from_translation(at.extend(0.01)),
         children![(
             ShapeBuilder::with(&shapes::Polygon {
                 points: vec![

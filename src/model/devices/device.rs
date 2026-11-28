@@ -14,16 +14,19 @@ pub enum DeviceCategory {
     Plexers,
     /// Flip-flops, registers and counters.
     FlipFlops,
+    /// Adders and comparators.
+    Arithmetic,
     InputOutput,
     /// Custom chips, see [`crate::model::devices::custom_chip`].
     Custom,
 }
 
 impl DeviceCategory {
-    pub const ALL: [Self; 5] = [
+    pub const ALL: [Self; 6] = [
         Self::Gates,
         Self::Plexers,
         Self::FlipFlops,
+        Self::Arithmetic,
         Self::InputOutput,
         Self::Custom,
     ];
@@ -33,6 +36,7 @@ impl DeviceCategory {
             Self::Gates => "Gates",
             Self::Plexers => "Plexers",
             Self::FlipFlops => "Memory",
+            Self::Arithmetic => "Arithmetic",
             Self::InputOutput => "Input / Output",
             Self::Custom => "Custom",
         }
@@ -150,3 +154,13 @@ impl RegisterDevice for App {
 #[reflect(Component)]
 #[require(Save, Position, Rotation)]
 pub struct DeviceModel;
+
+/// The largest width of a bus.
+pub const MAX_WIDTH: u8 = 32;
+
+/// The width of the buses of a device whose width can be set (bus parts, splitters, ...).
+/// See [`set_device_width`](crate::model::devices::width::set_device_width).
+#[derive(Component, Reflect, Clone, Copy, Debug, PartialEq, Eq)]
+#[type_path = "logics"]
+#[reflect(Component)]
+pub struct DeviceWidth(pub u8);

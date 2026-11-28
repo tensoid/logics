@@ -165,3 +165,106 @@ pub fn adder_from_chips(builder: &mut CircuitBuilder, bits: usize) -> Adder {
     builder.connect(carry.unwrap(), adder.carry_out.pin("Q"));
     adder
 }
+
+/// Name of the chip made by [`alu_chip`].
+pub const ALU_CHIP: &str = "ALU-8";
+
+/// The operations of the ALU, by the number on its `OP` input.
+pub const ALU_OPERATIONS: [&str; 8] = [
+    "A + B", "A - B", "A AND B", "A OR B", "A XOR B", "NOT A", "A", "B",
+];
+
+/// The circuit of an 8 bit ALU, with bus inputs `A`, `B`, `OP` (3 bits) and the outputs
+/// `Y` (8 bits) and the flags `Z` (Y is 0), `C` (carry out of the adder, for subtraction it is
+/// high when there is no borrow) and `N` (bit 7 of Y). See [`ALU_OPERATIONS`].
+///
+/// One adder does addition and subtraction (`A + NOT B + 1`), a tree of bus multiplexers
+/// picks the result by the bits of `OP`.
+pub fn alu_circuit(b: &mut CircuitBuilder) {
+    // the pins of the chip, from top to bottom
+    let a = b.place("BUS IN", -1000.0, 450.0);
+    let bus_b = b.place("BUS IN", -1000.0, 150.0);
+    let op = b.place("BUS IN", -1000.0, -750.0);
+    b.width(op, 3);
+    let y = b.place("BUS OUT", 1200.0, 300.0);
+    let zero = b.place("DISPLAY", 1200.0, 100.0);
+    let carry = b.place("DISPLAY", 1200.0, -50.0);
+    let negative = b.place("DISPLAY", 1200.0, -200.0);
+    for (device, name) in [
+        (a, "A"),
+        (bus_b, "B"),
+        (op, "OP"),
+        (y, "Y"),
+        (zero, "Z"),
+        (carry, "C"),
+        (negative, "N"),
+    ] {
+        b.name(device, name);
+    }
+
+    // the bits of OP
+    let op_bits = b.place("SPLIT", -750.0, -750.0);
+    b.width(op_bits, 3);
+    b.connect(op.pin("Q"), op_bits.pin("B"));
+    let op_bit = |bit: usize| op_bits.pin(bit.to_string());
+
+    // addition and subtraction
+    let not_b = b.place("NOT", -700.0, 0.0);
+    let b_or_not_b = b.place("BUS MUX", -450.0, 250.0);
+    let add = b.place("ADD", -150.0, 400.0);
+    b.connect_all([bus_b.pin("Q"), not_b.pin("A"), b_or_not_b.pin("A")]);
+    b.connect(not_b.pin("Q"), b_or_not_b.pin("B"));
+    b.connect_all([op_bit(0), b_or_not_b.pin("S"), add.pin("CIN")]);
+    b.connect(b_or_not_b.pin("Q"), add.pin("B"));
+    b.connect(add.pin("COUT"), carry.pin("Q"));
+
+    // logic
+    let and = b.place("AND-2", -400.0, -100.0);
+    let or = b.place("OR-2", -400.0, -300.0);
+    let xor = b.place("XOR-2", -400.0, -500.0);
+    let not_a = b.place("NOT", -400.0, -650.0);
+    for gate in [and, or, xor, not_a] {
+        b.width(gate, 8);
+    }
+    b.width(not_b, 8);
+    b.connect_all([
+        a.pin("Q"),
+        add.pin("A"),
+        and.pin("A"),
+        or.pin("A"),
+        xor.pin("A"),
+        not_a.pin("A"),
+    ]);
+    b.connect_all([bus_b.pin("Q"), and.pin("B"), or.pin("B"), xor.pin("B")]);
+
+    // picking the result: OP bit 0, then bit 1, then bit 2
+    let mux =
+        |b: &mut CircuitBuilder, x: f32, y: f32, select: PinRef, low: PinRef, high: PinRef| {
+            let mux = b.place("BUS MUX", x, y);
+            b.connect(select, mux.pin("S"));
+            b.connect(low, mux.pin("A"));
+            b.connect(high, mux.pin("B"));
+            mux.pin("Q")
+        };
+    let and_or = mux(b, 0.0, -150.0, op_bit(0), and.pin("Q"), or.pin("Q"));
+    let xor_not = mux(b, 0.0, -450.0, op_bit(0), xor.pin("Q"), not_a.pin("Q"));
+    let a_or_b = mux(b, 0.0, -750.0, op_bit(0), a.pin("Q"), bus_b.pin("Q"));
+    let arithmetic_or_and_or = mux(b, 350.0, 200.0, op_bit(1), add.pin("S"), and_or);
+    let rest = mux(b, 350.0, -550.0, op_bit(1), xor_not, a_or_b);
+    let result = mux(b, 650.0, -100.0, op_bit(2), arithmetic_or_and_or, rest);
+
+    // the result and its flags
+    let compare = b.place("CMP", 900.0, 100.0);
+    let bits = b.place("SPLIT", 900.0, -350.0);
+    b.connect_all([result, y.pin("Q"), compare.pin("A"), bits.pin("B")]);
+    // B of the comparator is not connected, it is 0
+    b.connect(compare.pin("EQ"), zero.pin("Q"));
+    b.connect(bits.pin("7"), negative.pin("Q"));
+}
+
+/// Makes the ALU ([`alu_circuit`]) a chip called [`ALU_CHIP`].
+pub fn alu_chip(world: &mut World) -> Result<ChipDefinition, BuildError> {
+    let mut builder = CircuitBuilder::new();
+    alu_circuit(&mut builder);
+    builder.build_chip(world, ALU_CHIP)
+}

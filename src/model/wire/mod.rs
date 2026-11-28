@@ -81,6 +81,14 @@ impl FromWorld for SegmentEnd {
     }
 }
 
+/// The width of the net of a wire segment or node and whether its pins disagree on it,
+/// set by the simulation. Not saved.
+#[derive(Component, Clone, Copy, Debug, PartialEq, Eq, Default)]
+pub struct NetWidth {
+    pub width: u8,
+    pub error: bool,
+}
+
 /// The components of a segment from `start` to `end`.
 pub fn segment(start: Entity, end: Entity) -> impl Bundle {
     (WireSegment, SegmentStart(start), SegmentEnd(end))

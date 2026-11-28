@@ -29,11 +29,12 @@ use crate::notification::{notify, Notification};
 use crate::model::{
     devices::{
         binary_io::{BinaryDisplay, BinarySwitch},
+        bus::{BusInput, BusOutput},
         device::{DeviceCategory, DeviceInfo, DeviceModel, DeviceRegistry, DeviceSymbol},
         hex::{HexDisplay, HexInput},
         layout::{chip_size, pin_offset, Side, PIN_GAP},
     },
-    pin::{DevicePins, PinModel, PinOf},
+    pin::{set_pins, DevicePins, PinModel},
     position::Position,
 };
 
@@ -98,6 +99,13 @@ impl ChipInterface {
 pub struct InterfacePin {
     pub label: String,
     pub pin: u64,
+    /// The width of the pin, more than 1 for a bus (see [`BusInput`] and [`BusOutput`]).
+    #[reflect(default = "one_bit")]
+    pub width: u8,
+}
+
+fn one_bit() -> u8 {
+    1
 }
 
 /// A circuit that can be placed as chip.
@@ -213,8 +221,8 @@ fn write_circuit(circuit: &DynamicWorld, registry: &AppTypeRegistry) -> Result<S
 impl ChipDefinition {
     /// The definition of a chip made from `circuit`.
     ///
-    /// Switches and hex inputs become inputs on the left, displays and hex displays outputs on
-    /// the right, in the order they have in the circuit from top to bottom (left to right if
+    /// Switches, hex inputs and bus inputs become inputs on the left, displays, hex displays and
+    /// bus outputs outputs on the right, in the order they have in the circuit from top to bottom (left to right if
     /// they are at the same height). A pin is named after its device ([`DeviceName`]),
     /// a hex device has four pins with the bit appended to its name (`A0` to `A3`).
     /// Unnamed devices are called `I1`, `I2`, ... and `O1`, `O2`, ...
@@ -241,25 +249,23 @@ impl ChipDefinition {
                 &Position,
                 &DevicePins,
                 Option<&DeviceName>,
-                Has<BinarySwitch>,
-                Has<HexInput>,
-                Has<BinaryDisplay>,
-                Has<HexDisplay>,
+                (Has<BinarySwitch>, Has<HexInput>, Has<BusInput>),
+                (Has<BinaryDisplay>, Has<HexDisplay>, Has<BusOutput>),
             ), Without<InsideChip>>()
             .iter(&scratch)
-            .filter(|(.., switch, hex_in, display, hex_out)| {
-                *switch || *hex_in || *display || *hex_out
-            })
-            .map(|(position, pins, name, switch, hex_in, _, hex_out)| {
-                let is_input = switch || hex_in;
-                let is_hex = hex_in || hex_out;
-                (
-                    position.0,
-                    pins.to_vec(),
-                    name.map(|name| name.0.clone()),
-                    is_input,
-                    is_hex,
-                )
+            .filter_map(|(position, pins, name, inputs, outputs)| {
+                let is_input = inputs.0 || inputs.1 || inputs.2;
+                let is_output = outputs.0 || outputs.1 || outputs.2;
+                let is_hex = inputs.1 || outputs.1;
+                (is_input || is_output).then(|| {
+                    (
+                        position.0,
+                        pins.to_vec(),
+                        name.map(|name| name.0.clone()),
+                        is_input,
+                        is_hex,
+                    )
+                })
             })
             .collect();
         // top to bottom, then left to right
@@ -301,6 +307,7 @@ impl ChipDefinition {
                     InterfacePin {
                         label: unique,
                         pin: stored[&pin].to_bits(),
+                        width: scratch.get::<PinModel>(pin).map_or(1, |model| model.width),
                     }
                 })
                 .collect::<Vec<_>>()
@@ -356,6 +363,7 @@ impl ChipDefinition {
                         interface.label.clone(),
                         pin_offset(size, side, index, pins.len()),
                     )
+                    .with_width(interface.width.max(1))
                 })
                 .collect::<Vec<_>>()
         };
@@ -478,12 +486,6 @@ pub fn expand_custom_chips(world: &mut World) {
     }
 }
 
-/// Triggered on a placed chip that was updated to a new definition, its view has to be rebuilt.
-#[derive(EntityEvent, Clone, Copy, Debug)]
-pub struct ChipUpdated {
-    pub entity: Entity,
-}
-
 /// Updates a placed chip to the current definition of its chip.
 ///
 /// The circuit inside is replaced (its state is lost). Pins are matched by their labels:
@@ -505,29 +507,7 @@ fn update_chip(world: &mut World, chip: Entity, definition: &ChipDefinition) {
         .entity_mut(chip)
         .remove::<(ChipInterface, ChipInternals)>();
 
-    let pins: Vec<Entity> = world
-        .get::<DevicePins>(chip)
-        .map(|pins| pins.to_vec())
-        .unwrap_or_default();
-    let mut existing: HashMap<String, Entity> = pins
-        .into_iter()
-        .filter_map(|pin| Some((world.get::<PinModel>(pin)?.label.clone(), pin)))
-        .collect();
-    for model in definition.pins() {
-        match existing.remove(&model.label) {
-            Some(pin) => {
-                world.entity_mut(pin).insert(model);
-            }
-            None => {
-                world.spawn((model, PinOf(chip)));
-            }
-        }
-    }
-    for pin in existing.into_values() {
-        world.entity_mut(pin).despawn();
-    }
-
-    world.trigger(ChipUpdated { entity: chip });
+    set_pins(world, chip, definition.pins());
 }
 
 /// Updates every placed chip called `name` (also inside other chips) to the current definition,
