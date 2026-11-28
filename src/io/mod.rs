@@ -217,13 +217,16 @@ fn check_loaded_save_format(_: On<Loaded>, mut save_format: ResMut<SaveFormat>) 
     }
 }
 
-/// Gets the "saves" folder next to the executable,
-/// or relative to the working directory if the executable path is unknown.
+/// Gets the "saves" folder, found the same way bevy finds the "assets" folder:
+/// in the project root when started with `cargo run` (`CARGO_MANIFEST_DIR` is set),
+/// otherwise next to the executable.
 fn get_saves_folder() -> PathBuf {
-    current_exe()
-        .ok()
-        .and_then(|exe| exe.parent().map(|dir| dir.join("saves")))
-        .unwrap_or_else(|| PathBuf::from("saves"))
+    let base = std::env::var_os("CARGO_MANIFEST_DIR")
+        .map(PathBuf::from)
+        .or_else(|| current_exe().ok()?.parent().map(PathBuf::from))
+        .unwrap_or_default();
+
+    base.join("saves")
 }
 
 fn update_window_title(
