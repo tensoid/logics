@@ -5,9 +5,11 @@ use std::path::PathBuf;
 
 use bevy::{ecs::system::RunSystemOnce, prelude::*, time::TimeUpdateStrategy};
 use logics::{
+    history::{self, HistoryPlugin, Redo, Undo},
     io::IoPlugin,
     model::{
         devices::device::DeviceRegistry,
+        editor::EditCommitted,
         pin::{DevicePins, PinModel},
         position::Position,
         signal::{Signal, SignalState},
@@ -32,6 +34,7 @@ impl TestCircuit {
             ModelPlugin,
             SimulationPlugin,
             IoPlugin,
+            HistoryPlugin,
         ));
 
         // advance time by exactly one fixed timestep per update,
@@ -41,6 +44,9 @@ impl TestCircuit {
 
         // the first update only initializes time
         app.update();
+
+        // the empty circuit is the first state of the undo history
+        history::reset(app.world_mut());
 
         Self { app }
     }
@@ -99,6 +105,22 @@ impl TestCircuit {
     pub fn pin_signal(&mut self, device: Entity, label: &str) -> Signal {
         let pin = self.pin(device, label);
         self.signal(pin)
+    }
+
+    /// Finishes an edit, it becomes one undo step.
+    pub fn commit(&mut self) {
+        self.app.world_mut().write_message(EditCommitted);
+        self.app.update();
+    }
+
+    pub fn undo(&mut self) {
+        self.app.world_mut().write_message(Undo);
+        self.app.update();
+    }
+
+    pub fn redo(&mut self) {
+        self.app.world_mut().write_message(Redo);
+        self.app.update();
     }
 
     pub fn tick(&mut self, ticks: usize) {

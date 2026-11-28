@@ -34,7 +34,8 @@ impl Plugin for ModelPlugin {
     fn build(&self, app: &mut App) {
         // Saved types are registered explicitly, so saving does not depend on
         // bevy's `reflect_auto_register` feature.
-        app.register_type::<Signal>()
+        app.add_message::<editor::EditCommitted>()
+            .register_type::<Signal>()
             .register_type::<SignalState>()
             .register_type::<PinType>()
             .register_type::<PinModel>()

@@ -12,7 +12,7 @@ use crate::{
     },
     model::{
         devices::device::DeviceModel,
-        editor::{Dragged, Selected},
+        editor::{Dragged, EditCommitted, Selected},
         position::Position,
         rotation::Rotation,
         wire::{WireJointModel, WireModel},
@@ -84,6 +84,7 @@ pub fn start_drag(
         if let Ok(position) = q_positions.get(model) {
             commands.entity(model).insert(Dragged {
                 cursor_offset: Position(position.0 - cursor),
+                start: Some(*position),
             });
         }
     }
@@ -101,18 +102,34 @@ pub fn drag(cursor: Res<CursorWorldPosition>, mut q_dragged: Query<(&mut Positio
 pub fn release_drag(
     mouse: Res<ButtonInput<MouseButton>>,
     pointer: PointerHits,
-    q_dragged: Query<Entity, With<Dragged>>,
+    q_dragged: Query<(Entity, &Position, &Dragged)>,
     mut next_tool: ResMut<NextState<ToolState>>,
+    mut edits: MessageWriter<EditCommitted>,
     mut commands: Commands,
 ) {
     if mouse.pressed(MouseButton::Left) {
         return;
     }
 
-    if pointer.target() == PointerTarget::Ui {
-        for entity in q_dragged.iter() {
+    let dropped_on_ui = pointer.target() == PointerTarget::Ui;
+    if dropped_on_ui {
+        for (entity, ..) in q_dragged.iter() {
             commands.entity(entity).try_despawn();
         }
+    }
+
+    let edited =
+        q_dragged.iter().any(
+            |(_, position, dragged)| match (dropped_on_ui, dragged.start) {
+                // deleting placed models is an edit, dropping a new device back only cancels it
+                (true, start) => start.is_some(),
+                // placing a new device
+                (false, None) => true,
+                (false, Some(start)) => start != *position,
+            },
+        );
+    if edited {
+        edits.write(EditCommitted);
     }
 
     next_tool.set(ToolState::Idle);
@@ -215,7 +232,15 @@ pub fn end_box_selection(
     }
 }
 
-pub fn delete_selected(mut commands: Commands, q_selected_entities: Query<Entity, With<Selected>>) {
+pub fn delete_selected(
+    mut commands: Commands,
+    q_selected_entities: Query<Entity, With<Selected>>,
+    mut edits: MessageWriter<EditCommitted>,
+) {
+    if !q_selected_entities.is_empty() {
+        edits.write(EditCommitted);
+    }
+
     for selected_entity in q_selected_entities.iter() {
         // try, because joints and pins are also despawned together with their wire or device
         commands.entity(selected_entity).try_despawn();
@@ -223,7 +248,14 @@ pub fn delete_selected(mut commands: Commands, q_selected_entities: Query<Entity
 }
 
 /// Rotates the selected devices by 90° clockwise.
-pub fn rotate_selected_devices(mut q_selected_devices: Query<&mut Rotation, With<Selected>>) {
+pub fn rotate_selected_devices(
+    mut q_selected_devices: Query<&mut Rotation, With<Selected>>,
+    mut edits: MessageWriter<EditCommitted>,
+) {
+    if !q_selected_devices.is_empty() {
+        edits.write(EditCommitted);
+    }
+
     for mut rotation in q_selected_devices.iter_mut() {
         rotation.0 -= FRAC_PI_2;
         if rotation.0 < -0.01 {

@@ -10,7 +10,7 @@ use crate::{
         tool::ToolState,
     },
     model::{
-        editor::{Selected, WireDragPoint},
+        editor::{EditCommitted, Selected, WireDragPoint},
         position::Position,
         wire::{JointOf, WireEnd, WireJointModel, WireJoints, WireModel, WireStart},
     },
@@ -60,6 +60,7 @@ pub fn handle_placing_wire_press(
     pointer: PointerHits,
     q_placed_wire: Query<(Entity, &WireStart, &WireDragPoint)>,
     mut next_tool: ResMut<NextState<ToolState>>,
+    mut edits: MessageWriter<EditCommitted>,
     mut commands: Commands,
 ) {
     let Ok((wire, start, drag_point)) = q_placed_wire.single() else {
@@ -75,6 +76,7 @@ pub fn handle_placing_wire_press(
                 .entity(wire)
                 .insert(WireEnd(pin))
                 .remove::<WireDragPoint>();
+            edits.write(EditCommitted);
             next_tool.set(ToolState::Idle);
         }
         _ => {

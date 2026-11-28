@@ -13,7 +13,7 @@ use bevy::{
 use crate::{
     model::{
         devices::device::DeviceModel,
-        editor::Selected,
+        editor::{EditCommitted, Selected},
         pin::DevicePins,
         position::Position,
         wire::{
@@ -134,6 +134,8 @@ pub fn paste_clipboard(world: &mut World) {
         }
         Some(Ok(())) => {}
     }
+
+    world.write_message(EditCommitted);
 
     for &entity in entity_map.values() {
         let mut entity_mut = world.entity_mut(entity);

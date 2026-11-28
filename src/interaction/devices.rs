@@ -6,7 +6,7 @@ use crate::{
     interaction::tool::ToolState,
     model::{
         devices::{binary_io::BinarySwitch, device::DeviceRegistry},
-        editor::{Dragged, Selected},
+        editor::{Dragged, EditCommitted, Selected},
         pin::DevicePins,
         position::Position,
         signal::{SignalState, TrackedSignal},
@@ -48,6 +48,7 @@ pub fn spawn_devices(
                 Selected,
                 Dragged {
                     cursor_offset: Position::ZERO,
+                    start: None,
                 },
             ));
             next_tool.set(ToolState::Dragging);
@@ -65,6 +66,7 @@ pub fn toggle_switch(
     event: On<ToggleSwitch>,
     q_switches: Query<&DevicePins, With<BinarySwitch>>,
     mut q_signals: Query<&mut SignalState>,
+    mut edits: MessageWriter<EditCommitted>,
 ) {
     let Some(output) = q_switches
         .get(event.entity)
@@ -77,5 +79,6 @@ pub fn toggle_switch(
     if let Ok(mut state) = q_signals.get_mut(output) {
         let current_signal = state.get_signal();
         state.set_signal_tracked(current_signal.negate());
+        edits.write(EditCommitted);
     }
 }

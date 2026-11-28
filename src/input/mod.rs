@@ -3,7 +3,13 @@
 //! All shortcuts are listed in [`InputPlugin`]. A shortcut writes a message,
 //! which is handled by the module that owns it.
 
-use bevy::prelude::*;
+use bevy::{
+    input::{
+        keyboard::{Key, KeyboardInput},
+        ButtonState,
+    },
+    prelude::*,
+};
 
 use crate::{
     debug::debug_mode_state::ToggleDebugMode,
@@ -22,15 +28,50 @@ impl Plugin for InputPlugin {
         app.init_resource::<Keymap>()
             .add_systems(Update, handle_keybindings.in_set(DesignerSet::Input));
 
-        app.bind(KeyChord::key(KeyCode::KeyD), ToggleDebugMode)
+        app.bind(KeyChord::key('d'), ToggleDebugMode)
             .bind(KeyChord::key(KeyCode::Delete), DeleteSelected)
-            .bind(KeyChord::key(KeyCode::KeyR), RotateSelected)
-            .bind(KeyChord::ctrl(KeyCode::KeyC), CopySelection)
-            .bind(KeyChord::ctrl(KeyCode::KeyV), PasteClipboard)
-            .bind(KeyChord::ctrl(KeyCode::KeyS), SaveRequest)
-            .bind(KeyChord::ctrl(KeyCode::KeyL), LoadRequest)
-            .bind(KeyChord::ctrl(KeyCode::KeyN), NewFile)
-            .bind(KeyChord::ctrl(KeyCode::KeyA), SelectAll);
+            .bind(KeyChord::key('r'), RotateSelected)
+            .bind(KeyChord::ctrl('c'), CopySelection)
+            .bind(KeyChord::ctrl('v'), PasteClipboard)
+            .bind(KeyChord::ctrl('s'), SaveRequest)
+            .bind(KeyChord::ctrl('l'), LoadRequest)
+            .bind(KeyChord::ctrl('n'), NewFile)
+            .bind(KeyChord::ctrl('a'), SelectAll);
+    }
+}
+
+/// The key of a [`KeyChord`].
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChordKey {
+    /// A key that types a character, matched by that character in the active keyboard layout,
+    /// so e.g. `Ctrl+Z` is the key labeled Z on QWERTY, QWERTZ and AZERTY keyboards.
+    Character(char),
+    /// A key that does not type a character (e.g. Delete), matched by its position.
+    Code(KeyCode),
+}
+
+impl From<char> for ChordKey {
+    fn from(character: char) -> Self {
+        Self::Character(character.to_ascii_lowercase())
+    }
+}
+
+impl From<KeyCode> for ChordKey {
+    fn from(code: KeyCode) -> Self {
+        Self::Code(code)
+    }
+}
+
+impl ChordKey {
+    fn matches(self, input: &KeyboardInput) -> bool {
+        match self {
+            ChordKey::Character(character) => match &input.logical_key {
+                // shift makes the character uppercase
+                Key::Character(typed) => typed.to_lowercase() == character.to_string(),
+                _ => false,
+            },
+            ChordKey::Code(code) => input.key_code == code,
+        }
     }
 }
 
@@ -38,7 +79,7 @@ impl Plugin for InputPlugin {
 /// Modifiers that are not part of the chord must not be held, so e.g. `R` does not trigger on `Ctrl+R`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct KeyChord {
-    pub key: KeyCode,
+    pub key: ChordKey,
     /// Control, or Command on macOS.
     pub ctrl: bool,
     pub shift: bool,
@@ -46,19 +87,26 @@ pub struct KeyChord {
 }
 
 impl KeyChord {
-    pub const fn key(key: KeyCode) -> Self {
+    pub fn key(key: impl Into<ChordKey>) -> Self {
         Self {
-            key,
+            key: key.into(),
             ctrl: false,
             shift: false,
             alt: false,
         }
     }
 
-    pub const fn ctrl(key: KeyCode) -> Self {
+    pub fn ctrl(key: impl Into<ChordKey>) -> Self {
         Self {
             ctrl: true,
             ..Self::key(key)
+        }
+    }
+
+    pub fn ctrl_shift(key: impl Into<ChordKey>) -> Self {
+        Self {
+            shift: true,
+            ..Self::ctrl(key)
         }
     }
 }
@@ -100,10 +148,12 @@ impl BindKey for App {
 }
 
 fn handle_keybindings(
+    mut key_presses: MessageReader<KeyboardInput>,
     keys: Res<ButtonInput<KeyCode>>,
     keymap: Res<Keymap>,
     mut commands: Commands,
 ) {
+    // modifiers are matched by position, they are at the same place on every layout
     let ctrl = keys.any_pressed([
         KeyCode::ControlLeft,
         KeyCode::ControlRight,
@@ -113,13 +163,19 @@ fn handle_keybindings(
     let shift = keys.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]);
     let alt = keys.any_pressed([KeyCode::AltLeft, KeyCode::AltRight]);
 
-    for (chord, action) in keymap.bindings.iter() {
-        if keys.just_pressed(chord.key)
-            && chord.ctrl == ctrl
-            && chord.shift == shift
-            && chord.alt == alt
-        {
-            action(&mut commands);
+    let presses = key_presses
+        .read()
+        .filter(|input| input.state == ButtonState::Pressed && !input.repeat);
+
+    for press in presses {
+        for (chord, action) in keymap.bindings.iter() {
+            if chord.key.matches(press)
+                && chord.ctrl == ctrl
+                && chord.shift == shift
+                && chord.alt == alt
+            {
+                action(&mut commands);
+            }
         }
     }
 }
