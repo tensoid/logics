@@ -136,3 +136,17 @@ fn reset_starts_the_program_again() {
     assert!(halted(&mut circuit, &built, &cpu));
     assert_eq!(value(&mut circuit, built.device(cpu.out)), 7, "ran again");
 }
+
+#[test]
+fn the_microcode_adds_logic_instructions() {
+    // ((0b1100 AND 0b1010) OR 0b0001) XOR 0b1111, then NOT
+    let code = [ldi(0b1100), and(13), or(14), xor(15), NOT, OUT, HLT];
+    let data = [(13, 0b1010), (14, 0b0001), (15, 0b1111)];
+    assert_eq!(run(&program(&code, &data)), !0b0110u64 & 0xFF);
+}
+
+#[test]
+fn halt_does_not_output() {
+    // before the microcode HLT also did OUT
+    assert_eq!(run(&program(&[ldi(5), HLT], &[])), 0);
+}

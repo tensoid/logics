@@ -315,8 +315,91 @@ pub mod instructions {
     }
     /// OUT ← A
     pub const OUT: u64 = 0x70;
+    /// A ← A AND RAM[a]
+    pub fn and(a: u64) -> u64 {
+        0x80 | a
+    }
+    /// A ← A OR RAM[a]
+    pub fn or(a: u64) -> u64 {
+        0x90 | a
+    }
+    /// A ← A XOR RAM[a]
+    pub fn xor(a: u64) -> u64 {
+        0xA0 | a
+    }
+    /// A ← NOT A
+    pub const NOT: u64 = 0xB0;
     /// Stops the CPU.
     pub const HLT: u64 = 0xF0;
+}
+
+/// The control lines of the [`cpu`], the bits of a microcode word.
+pub mod control {
+    /// The program counter counts up.
+    pub const PC_COUNT: u64 = 1 << 0;
+    /// The program counter loads the operand (a jump).
+    pub const PC_LOAD: u64 = 1 << 1;
+    /// The instruction register loads the RAM output.
+    pub const IR_LOAD: u64 = 1 << 2;
+    /// The RAM address is the operand, otherwise the program counter.
+    pub const ADDRESS_OPERAND: u64 = 1 << 3;
+    /// The accumulator loads.
+    pub const A_LOAD: u64 = 1 << 4;
+    /// The accumulator loads the operand, otherwise the ALU output.
+    pub const A_OPERAND: u64 = 1 << 5;
+    /// The bits 6 to 8 are the ALU operation, see [`alu`].
+    pub const fn alu(operation: u64) -> u64 {
+        operation << 6
+    }
+    /// The RAM stores the accumulator.
+    pub const RAM_WRITE: u64 = 1 << 9;
+    /// The output register loads the accumulator.
+    pub const OUT_LOAD: u64 = 1 << 10;
+    /// Stops the clock.
+    pub const HALT: u64 = 1 << 11;
+    /// The number of control lines.
+    pub const WIDTH: u8 = 12;
+
+    /// The bits of a microcode address: the operation (bits 0 to 3), the phase
+    /// (bit 4, high while executing) and whether the accumulator is 0 (bit 5).
+    pub const ADDRESS_WIDTH: u8 = 6;
+    pub const EXECUTE: usize = 1 << 4;
+    pub const ZERO: usize = 1 << 5;
+}
+
+/// The microcode of the [`cpu`]: the control word for every operation, phase and zero flag,
+/// see [`control`]. Operations 12 to 14 do nothing.
+pub fn microcode() -> Vec<u64> {
+    use control::*;
+    // the ALU operations, see ALU_OPERATIONS
+    let (add, sub, and, or, xor, not, pass_b) = (0, 1, 2, 3, 4, 5, 7);
+    let alu_to_a = |operation| A_LOAD | ADDRESS_OPERAND | alu(operation);
+    (0..1 << ADDRESS_WIDTH)
+        .map(|address: usize| {
+            if address & EXECUTE == 0 {
+                // fetch: IR ← RAM[PC], PC ← PC + 1
+                return IR_LOAD | PC_COUNT;
+            }
+            let zero = address & ZERO != 0;
+            match address & 0xF {
+                0x0 => alu_to_a(pass_b),
+                0x1 => alu_to_a(add),
+                0x2 => alu_to_a(sub),
+                0x3 => RAM_WRITE | ADDRESS_OPERAND,
+                0x4 => A_LOAD | A_OPERAND,
+                0x5 => PC_LOAD,
+                0x6 if zero => PC_LOAD,
+                0x7 => OUT_LOAD,
+                0x8 => alu_to_a(and),
+                0x9 => alu_to_a(or),
+                0xA => alu_to_a(xor),
+                // NOT A does not read the RAM
+                0xB => A_LOAD | alu(not),
+                0xF => HALT,
+                _ => 0,
+            }
+        })
+        .collect()
 }
 
 /// A program that computes the Fibonacci numbers and outputs them, forever
@@ -349,10 +432,19 @@ pub fn fibonacci_program() -> Vec<u64> {
 /// first).
 ///
 /// It is built from parts like the 74 series chips of a breadboard CPU: registers with enable
-/// (74HC377), a loadable counter as program counter (74HC161) and a decoder with enable
-/// (74HC138). RESET clears the registers and the program counter and starts the program again
+/// (74HC377) and a loadable counter as program counter (74HC161). The control unit is a
+/// microcode ROM: its address is the operation, the phase and whether the accumulator is 0,
+/// its word the control lines (see [`control`] and [`microcode`]). New instructions only need
+/// new words in the ROM.
+///
+/// RESET clears the registers and the program counter and starts the program again
 /// (the RAM keeps its contents).
 pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
+    cpu_with_microcode(b, program, &microcode())
+}
+
+/// The [`cpu`] with other microcode.
+pub fn cpu_with_microcode(b: &mut CircuitBuilder, program: &[u64], microcode: &[u64]) -> Cpu {
     // every device that does something gets a name, shown above it on the board
     let gate =
         |b: &mut CircuitBuilder, id: &str, name: &str, x: f32, y: f32, a: PinRef, other: PinRef| {
@@ -403,29 +495,51 @@ pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
     b.connect(high.pin("Q"), phase_ff.pin("T"));
     b.connect(clock_gated.clone(), phase_ff.pin("C"));
     let phase = phase_ff.pin("Q");
-    let fetching = not(b, "FETCH", -900.0, 500.0, phase.clone());
+    // control unit: the microcode ROM, its address is the operation (bits 4 to 7 of the
+    // instruction), the phase and whether the accumulator is 0, its word the control lines
+    let rom = b.place("ROM", 1300.0, 300.0);
+    b.name(rom, "MICROCODE");
+    b.address_width(rom, control::ADDRESS_WIDTH);
+    b.width(rom, control::WIDTH);
+    b.contents(rom, microcode.iter().copied());
+    let rom_address = b.place_rotated("SPLIT", 1050.0, 300.0, 2);
+    b.name(rom_address, "UADDR");
+    b.width(rom_address, control::ADDRESS_WIDTH);
+    b.connect(rom_address.pin("B"), rom.pin("A"));
+    let lines = b.place("SPLIT", 1550.0, 300.0);
+    b.name(lines, "CONTROL");
+    b.width(lines, control::WIDTH);
+    b.connect(rom.pin("Q"), lines.pin("B"));
+    let line = |mask: u64| lines.pin(mask.trailing_zeros().to_string());
+    b.connect(line(control::HALT), halt_ff.pin("J"));
 
-    // program counter: counts up while fetching, loads the operand when jumping
+    // program counter: counts up or loads the operand (a jump)
     let pc = b.place("BUS CNT LD", -500.0, 700.0);
     b.name(pc, "PC CNT");
     b.width(pc, 4);
     b.connect(clock_gated.clone(), pc.pin("C"));
     b.connect(reset.pin("Q"), pc.pin("CLR"));
-    b.connect(fetching.clone(), pc.pin("EN"));
+    b.connect(line(control::PC_COUNT), pc.pin("EN"));
+    b.connect(line(control::PC_LOAD), pc.pin("LD"));
 
-    // memory, the address is the program counter while fetching, the operand while executing
+    // memory, the address is the program counter or the operand
     let ram = b.place("RAM", 0.0, 300.0);
     b.contents(ram, program.iter().copied());
     b.connect(clock_gated.clone(), ram.pin("C"));
+    b.connect(line(control::RAM_WRITE), ram.pin("WE"));
 
-    // instruction register, loaded while fetching
+    // instruction register
     let ir = register(b, "IR REG", 400.0, 700.0, 8);
-    b.connect(fetching, ir.pin("EN"));
+    b.connect(line(control::IR_LOAD), ir.pin("EN"));
     b.connect(ram.pin("Q"), ir.pin("D"));
     let ir_bits = b.place("SPLIT", 650.0, 700.0);
     b.name(ir_bits, "IR BITS");
     b.connect(ir.pin("Q"), ir_bits.pin("B"));
     let bit = |bit: usize| ir_bits.pin(bit.to_string());
+    for k in 0..4 {
+        b.connect(bit(4 + k), rom_address.pin(k.to_string()));
+    }
+    b.connect(phase.clone(), rom_address.pin("4"));
 
     // the operand: the low 4 bits, as address and as 8 bit number
     let operand = b.place_rotated("SPLIT", 900.0, 1050.0, 2);
@@ -444,72 +558,44 @@ pub fn cpu(b: &mut CircuitBuilder, program: &[u64]) -> Cpu {
     let address = b.place("BUS MUX", -250.0, 400.0);
     b.name(address, "ADDR SEL");
     b.width(address, 4);
-    b.connect(phase.clone(), address.pin("S"));
+    b.connect(line(control::ADDRESS_OPERAND), address.pin("S"));
     b.connect(pc.pin("Q"), address.pin("A"));
     b.connect(operand.pin("B"), address.pin("B"));
     b.connect(address.pin("Q"), ram.pin("A"));
 
-    // decoding: bits 4 to 6 pick the operation, only while executing; bit 7 is halt
-    let decoder = b.place("DEC-3", 1300.0, 300.0);
-    b.name(decoder, "DECODE");
-    b.connect(phase.clone(), decoder.pin("EN"));
-    for k in 0..3 {
-        b.connect(bit(4 + k), decoder.pin(format!("A{k}")));
-    }
-    let [lda, add, sub, sta, ldi, jmp, jz, out] =
-        std::array::from_fn(|k| decoder.pin(format!("Q{k}")));
-    let halting = gate(b, "AND-2", "HLT", 1300.0, -500.0, bit(7), phase.clone());
-    b.connect(halting, halt_ff.pin("J"));
-
-    // ALU: LDA passes B (operation 7), ADD is 0, SUB is 1
+    // ALU, the operation comes from the microcode
     let alu = b.place(ALU_CHIP, 2100.0, 400.0);
     b.name(alu, "ALU");
     let operation = b.place_rotated("SPLIT", 1850.0, 0.0, 2);
     b.width(operation, 3);
     b.name(operation, "ALU OP");
-    let load_or_sub = gate(
-        b,
-        "OR-2",
-        "LDA/SUB",
-        1800.0,
-        300.0,
-        lda.clone(),
-        sub.clone(),
-    );
-    b.connect(load_or_sub, operation.pin("0"));
-    b.connect_all([lda.clone(), operation.pin("1"), operation.pin("2")]);
+    for k in 0..3 {
+        b.connect(line(control::alu(1 << k)), operation.pin(k.to_string()));
+    }
     b.connect(operation.pin("B"), alu.pin("OP"));
     b.connect(ram.pin("Q"), alu.pin("B"));
 
-    // accumulator: loads from the ALU (LDA, ADD, SUB) or the operand (LDI)
+    // accumulator: loads the ALU output or the operand
     let accumulator = register(b, "A REG", 2800.0, 500.0, 8);
     b.connect(accumulator.pin("Q"), alu.pin("A"));
-    let from_alu = gate(b, "OR-2", "LDA/ADD", 2200.0, 900.0, lda, add);
-    let from_alu = gate(b, "OR-2", "FROM ALU", 2400.0, 950.0, from_alu, sub);
-    let loading = gate(b, "OR-2", "A LOAD", 2600.0, 1000.0, from_alu, ldi.clone());
-    b.connect(loading, accumulator.pin("EN"));
+    b.connect(line(control::A_LOAD), accumulator.pin("EN"));
     let accumulator_next = b.place("BUS MUX", 2600.0, 700.0);
     b.name(accumulator_next, "A SEL");
-    b.connect(ldi, accumulator_next.pin("S"));
+    b.connect(line(control::A_OPERAND), accumulator_next.pin("S"));
     b.connect(alu.pin("Y"), accumulator_next.pin("A"));
     b.connect(operand_8.pin("B"), accumulator_next.pin("B"));
     b.connect(accumulator_next.pin("Q"), accumulator.pin("D"));
-
-    // store
     b.connect(accumulator.pin("Q"), ram.pin("D"));
-    b.connect(sta, ram.pin("WE"));
 
-    // jumps: the program counter loads the operand
+    // the zero flag, for conditional jumps
     let zero = b.place("CMP", 2800.0, 100.0);
     b.name(zero, "A = 0");
     b.connect(accumulator.pin("Q"), zero.pin("A"));
-    let jump_if_zero = gate(b, "AND-2", "JZ TAKEN", 2600.0, -200.0, jz, zero.pin("EQ"));
-    let jumping = gate(b, "OR-2", "JUMP", 2600.0, -400.0, jmp, jump_if_zero);
-    b.connect(jumping, pc.pin("LD"));
+    b.connect(zero.pin("EQ"), rom_address.pin("5"));
 
     // output register
     let out_register = register(b, "OUT REG", 3200.0, 900.0, 8);
-    b.connect(out, out_register.pin("EN"));
+    b.connect(line(control::OUT_LOAD), out_register.pin("EN"));
     b.connect(accumulator.pin("Q"), out_register.pin("D"));
 
     // what to look at
