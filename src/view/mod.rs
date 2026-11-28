@@ -11,6 +11,7 @@ pub mod generic_chip;
 pub mod grid;
 pub mod hex;
 pub mod lights;
+pub mod memory;
 pub mod pin;
 pub mod render_settings;
 pub mod selection;
@@ -61,6 +62,7 @@ impl Plugin for ViewPlugin {
             .add_observer(bus::build_bus_input_view)
             .add_observer(bus::build_bus_output_view)
             .add_observer(bus::build_splitter_view)
+            .add_observer(memory::build_memory_view)
             .add_observer(rebuild_updated_chip_view)
             .add_observer(build_segment_view)
             .add_observer(build_node_view);

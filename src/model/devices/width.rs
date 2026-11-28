@@ -8,6 +8,7 @@ use crate::model::{
         bus::{bus_input_pins, bus_output_pins, splitter_pins, BusInput, BusOutput, Splitter},
         device::{DeviceWidth, MAX_WIDTH},
         generic_chip::GenericChip,
+        memory::{mask_contents, memory_pins, AddressWidth},
     },
     pin::{set_pins, PinModel},
 };
@@ -23,6 +24,9 @@ fn pins_for_width(world: &World, device: Entity, width: u8) -> Option<Vec<PinMod
     }
     if entity.contains::<Splitter>() {
         return Some(splitter_pins(width));
+    }
+    if let Some(address) = entity.get::<AddressWidth>() {
+        return memory_pins(world, device, address.0, width);
     }
     let chip = entity.get::<GenericChip>()?;
     let def = world.resource::<ChipLibrary>().get(&chip.name)?;
@@ -45,6 +49,7 @@ pub fn set_device_width(world: &mut World, device: Entity, width: u8) -> Result<
         return Ok(());
     }
     world.entity_mut(device).insert(DeviceWidth(width));
+    mask_contents(world, device, width);
     set_pins(world, device, pins);
     Ok(())
 }

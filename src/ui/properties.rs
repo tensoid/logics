@@ -1,4 +1,5 @@
-//! The properties of a device: its name and, for bus parts, its width.
+//! The properties of a device: its name, for bus parts its width,
+//! for memories the address width and the contents.
 //! F2 opens them at the top of the screen for the selected device.
 //!
 //! The names of switches and displays are the pin names of a custom chip made from the circuit.
@@ -20,6 +21,9 @@ use crate::{
         devices::{
             custom_chip::DeviceName,
             device::{DeviceModel, DeviceWidth},
+            memory::{
+                format_contents, set_address_width, set_contents, AddressWidth, MemoryContents,
+            },
             width::{has_width, set_device_width},
         },
         editor::{EditCommitted, Selected},
@@ -32,11 +36,15 @@ use crate::{
 #[derive(Message, Clone)]
 pub struct EditProperties;
 
-/// What a field of the properties edits.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// What a field of the properties edits, in the order they are applied.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Property {
     Name,
     Width,
+    /// The address width of a memory.
+    Address,
+    /// The words of a memory, as hexadecimal numbers.
+    Contents,
 }
 
 /// A field of the properties of `device`.
@@ -105,49 +113,50 @@ pub fn open_properties(world: &mut World) {
     {
         return;
     }
-    let width = has_width(world, device).then(|| {
-        world
-            .get::<DeviceWidth>(device)
-            .map_or(1, |width| width.0)
-            .to_string()
-    });
+    // the fields of the device: (property, label, value, grows), in rows
+    let mut first_row = vec![(
+        Property::Name,
+        "NAME",
+        name.clone().unwrap_or_default(),
+        true,
+    )];
+    if has_width(world, device) {
+        let width = world.get::<DeviceWidth>(device).map_or(1, |width| width.0);
+        first_row.push((Property::Width, "WIDTH", width.to_string(), false));
+    }
+    let mut second_row = Vec::new();
+    if let (Some(address), Some(contents)) = (
+        world.get::<AddressWidth>(device),
+        world.get::<MemoryContents>(device),
+    ) {
+        let data = world.get::<DeviceWidth>(device).map_or(1, |width| width.0);
+        first_row.push((Property::Address, "ADDR", address.0.to_string(), false));
+        second_row.push((
+            Property::Contents,
+            "CONTENTS",
+            format_contents(&contents.0, data),
+            true,
+        ));
+    }
+    let wide = !second_row.is_empty();
 
     let font = world.resource::<CommonAssets>().font.clone();
-    let theme = world.resource::<UiTheme>();
-    let (name_label, width_label) = (
-        text(&font, "NAME", theme.font_size, theme.header_text),
-        text(&font, "WIDTH", theme.font_size, theme.header_text),
-    );
-    let name_field = (
-        PropertyField {
-            device,
-            property: Property::Name,
-        },
-        field(theme, &font, name.as_deref().unwrap_or(""), 1.0, 0),
-    );
-    let width_field = width.as_ref().map(|width| {
-        (
-            PropertyField {
-                device,
-                property: Property::Width,
-            },
-            field(theme, &font, width, 0.0, 1),
-        )
-    });
+    let theme = world.resource::<UiTheme>().clone();
+    let box_width = if wide { 560.0 } else { 340.0 };
     let properties_box = (
         Name::new("Properties"),
         PropertiesBox,
         TabGroup::new(0),
-        // centered at the top of the board
+        // centered at the top of the board, below the simulation controls
         Node {
             position_type: PositionType::Absolute,
-            top: Val::Px(12.0),
+            top: Val::Px(64.0),
             left: Val::Percent(50.0),
-            margin: UiRect::left(Val::Px(-170.0)),
-            width: Val::Px(340.0),
+            margin: UiRect::left(Val::Px(-box_width / 2.0)),
+            width: Val::Px(box_width),
             padding: UiRect::all(Val::Px(8.0)),
-            column_gap: Val::Px(8.0),
-            align_items: AlignItems::Center,
+            row_gap: Val::Px(6.0),
+            flex_direction: FlexDirection::Column,
             border: UiRect::all(Val::Px(1.0)),
             border_radius: BorderRadius::all(Val::Px(theme.card_radius)),
             ..default()
@@ -157,19 +166,46 @@ pub fn open_properties(world: &mut World) {
     );
 
     let mut commands = world.commands();
-    let mut name_entity = Entity::PLACEHOLDER;
+    let mut first_field = Entity::PLACEHOLDER;
+    let mut tab_index = 0;
     commands.spawn(properties_box).with_children(|properties| {
-        properties.spawn(name_label);
-        name_entity = properties.spawn(name_field).id();
-        if let Some(width_field) = width_field {
-            properties.spawn(width_label);
-            properties.spawn(width_field);
+        for row in [first_row, second_row]
+            .into_iter()
+            .filter(|row| !row.is_empty())
+        {
+            properties
+                .spawn(Node {
+                    column_gap: Val::Px(8.0),
+                    align_items: AlignItems::Center,
+                    ..default()
+                })
+                .with_children(|row_node| {
+                    for (property, label, value, grows) in row {
+                        row_node.spawn(text(&font, label, theme.font_size, theme.header_text));
+                        let field = row_node
+                            .spawn((
+                                PropertyField { device, property },
+                                field(
+                                    &theme,
+                                    &font,
+                                    &value,
+                                    if grows { 1.0 } else { 0.0 },
+                                    tab_index,
+                                ),
+                            ))
+                            .id();
+                        if tab_index == 0 {
+                            first_field = field;
+                        }
+                        tab_index += 1;
+                    }
+                });
         }
     });
     world.flush();
     world
         .resource_mut::<InputFocus>()
-        .set(name_entity, FocusCause::Navigated);
+        .set(first_field, FocusCause::Navigated);
 }
 
 /// Applies the properties with Enter, closes them with Escape.
@@ -195,6 +231,9 @@ pub fn handle_property_keys(world: &mut World) {
                 )
             })
             .collect();
+        // the widths first, the contents depend on them
+        let mut fields = fields;
+        fields.sort_by_key(|(_, property, _)| *property);
         for (device, property, value) in fields {
             if world.get_entity(device).is_err() {
                 continue;
@@ -215,6 +254,20 @@ pub fn handle_property_keys(world: &mut World) {
                         .and_then(|width| set_device_width(world, device, width));
                     if let Err(error) = result {
                         notify(world, Notification::error(format!("Width: {error}")));
+                    }
+                }
+                Property::Address => {
+                    let result = value
+                        .parse::<u8>()
+                        .map_err(|_| format!("{value} is no width"))
+                        .and_then(|address| set_address_width(world, device, address));
+                    if let Err(error) = result {
+                        notify(world, Notification::error(format!("Address: {error}")));
+                    }
+                }
+                Property::Contents => {
+                    if let Err(error) = set_contents(world, device, &value) {
+                        notify(world, Notification::error(format!("Contents: {error}")));
                     }
                 }
             }

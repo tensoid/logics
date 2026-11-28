@@ -24,7 +24,12 @@ use moonshine_save::prelude::Loaded;
 use crate::{
     model::{
         chips::{ChipLibrary, ChipLogic},
-        devices::{bus::Splitter, custom_chip::ChipInterface, generic_chip::GenericChip},
+        devices::{
+            bus::Splitter,
+            custom_chip::ChipInterface,
+            generic_chip::GenericChip,
+            memory::{MemoryContents, Ram},
+        },
         pin::{DevicePins, PinModel, PinOf},
         signal::{Signal, SignalState, Value},
         wire::{NetWidth, SegmentEnd, SegmentStart, WireNode, WireSegment},
@@ -65,6 +70,23 @@ pub struct ChipInstance {
     pub outputs: Vec<usize>,
 }
 
+/// A RAM or ROM of the circuit, with a copy of its contents that the simulation works on.
+/// The contents are written to the model after the ticks of a frame, when they changed.
+#[derive(Debug)]
+pub struct MemoryInstance {
+    pub device: Entity,
+    /// The net slots of the address and the data input, bit 0 first.
+    pub address: Vec<usize>,
+    pub data: Vec<usize>,
+    /// The net slots of write enable and clock, only a RAM has them.
+    pub write: Option<(usize, usize)>,
+    /// The drive slots of the output.
+    pub output: Vec<usize>,
+    pub words: Vec<u64>,
+    /// Set when a word was written, the contents have to be written to the model.
+    pub written: bool,
+}
+
 /// Where the signal of a model comes from, to show it.
 #[derive(Debug, Clone)]
 enum Source {
@@ -76,6 +98,7 @@ enum Source {
 pub struct Netlist {
     pub nets: Vec<Net>,
     pub chips: Vec<ChipInstance>,
+    pub memories: Vec<MemoryInstance>,
     /// The signal of every slot (net bit), in this and in the previous tick.
     pub current: Vec<Signal>,
     pub previous: Vec<Signal>,
@@ -103,6 +126,7 @@ impl Default for Netlist {
         Self {
             nets: Vec::new(),
             chips: Vec::new(),
+            memories: Vec::new(),
             current: Vec::new(),
             previous: Vec::new(),
             slot_drivers: Vec::new(),
@@ -119,10 +143,12 @@ impl Default for Netlist {
 }
 
 /// The components the netlist is built from.
-/// (A pin model is inserted again when its width changes.)
+/// (A pin model is inserted again when its width changes,
+/// the contents of a memory when they are edited.)
 type NetlistParts = (
     PinOf,
     PinModel,
+    MemoryContents,
     SegmentStart,
     SegmentEnd,
     GenericChip,
@@ -207,6 +233,7 @@ pub fn rebuild_netlist(
     q_splitters: Query<&DevicePins, With<Splitter>>,
     q_pin_models: Query<&PinModel>,
     q_chips: Query<(&GenericChip, &DevicePins)>,
+    q_memories: Query<(Entity, &DevicePins, &MemoryContents, Has<Ram>)>,
     q_widths: Query<&NetWidth>,
     chip_library: Res<ChipLibrary>,
     mut notifications: MessageWriter<Notification>,
@@ -417,6 +444,39 @@ pub fn rebuild_netlist(
         });
     }
 
+    // memories: their inputs are read from the nets, their output is driven like a chip output
+    let mut memories = Vec::new();
+    for (device, device_pins, contents, is_ram) in q_memories.iter() {
+        let find = |label: &str| device_pins.find(&q_pin_models, label);
+        let slots_of = |label: &str| -> Option<Vec<usize>> {
+            let pin = find(label)?;
+            let width = q_pin_models.get(pin).ok()?.width.max(1) as usize;
+            Some(nets[net_of_endpoint[*index.get(&pin)?]].slots[..width].to_vec())
+        };
+        let Some(output) = find("Q").and_then(|pin| Some((pin, *drive_of.get(&pin)?))) else {
+            continue;
+        };
+        let (Some(address), data) = (slots_of("A"), slots_of("D").unwrap_or_default()) else {
+            continue;
+        };
+        let write = match is_ram {
+            true => slots_of("WE")
+                .zip(slots_of("C"))
+                .map(|(write_enable, clock)| (write_enable[0], clock[0])),
+            false => None,
+        };
+        chip_outputs.insert(output.0);
+        memories.push(MemoryInstance {
+            device,
+            address,
+            data,
+            write,
+            output: output.1.range().collect(),
+            words: contents.0.clone(),
+            written: false,
+        });
+    }
+
     // output pins of chips show their drive, the others are set from outside
     let mut external = Vec::new();
     for (pin, slots) in drive_of {
@@ -437,6 +497,7 @@ pub fn rebuild_netlist(
     *netlist = Netlist {
         nets,
         chips,
+        memories,
         current,
         previous,
         slot_drivers,
@@ -468,9 +529,19 @@ pub fn read_external_drivers(mut netlist: ResMut<Netlist>, q_signals: Query<&Sig
     }
 }
 
-/// Writes the simulated signals to the models, after the ticks of a frame.
-pub fn write_back_signals(mut netlist: ResMut<Netlist>, mut q_signals: Query<&mut SignalState>) {
+/// Writes the simulated signals (and memory contents) to the models, after the ticks of a frame.
+pub fn write_back_signals(
+    mut netlist: ResMut<Netlist>,
+    mut q_signals: Query<&mut SignalState>,
+    mut q_contents: Query<&mut MemoryContents>,
+) {
     netlist.changed = false;
+    for memory in netlist.memories.iter_mut().filter(|memory| memory.written) {
+        memory.written = false;
+        if let Ok(mut contents) = q_contents.get_mut(memory.device) {
+            contents.0.clone_from(&memory.words);
+        }
+    }
     for (entity, source) in &netlist.shown {
         let entity = *entity;
         let Ok(mut state) = q_signals.get_mut(entity) else {

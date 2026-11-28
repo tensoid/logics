@@ -12,6 +12,7 @@ pub mod device;
 pub mod generic_chip;
 pub mod hex;
 pub mod layout;
+pub mod memory;
 pub mod width;
 
 use bevy::prelude::*;
@@ -24,6 +25,7 @@ use clock::Clock;
 use device::{DeviceModel, DeviceRegistry, RegisterDevice};
 use generic_chip::GenericChip;
 use hex::{HexDisplay, HexInput};
+use memory::{AddressWidth, MemoryContents, Ram, Rom};
 
 use super::{
     chips::{builtin::*, ChipLibrary, RegisterChip},
@@ -44,6 +46,10 @@ impl Plugin for DeviceModelPlugin {
             .register_type::<BusInput>()
             .register_type::<BusOutput>()
             .register_type::<Splitter>()
+            .register_type::<Ram>()
+            .register_type::<Rom>()
+            .register_type::<MemoryContents>()
+            .register_type::<AddressWidth>()
             .register_type::<BinarySwitch>()
             .register_type::<BinaryDisplay>()
             .register_type::<GenericChip>()
@@ -87,6 +93,8 @@ impl Plugin for DeviceModelPlugin {
             .register_chip(&CNT_4)
             .register_chip(&BUS_REG)
             .register_chip(&BUS_CNT)
+            .register_device::<Ram>()
+            .register_device::<Rom>()
             .register_chip(&ADD)
             .register_chip(&CMP)
             .register_device::<BinaryDisplay>()

@@ -35,6 +35,50 @@ pub fn evaluate_chips(mut netlist: ResMut<Netlist>) {
     }
 }
 
+/// Reads and writes every memory. Like chips, memories see the nets of the last tick:
+/// a RAM stores its data on the rising edge of its clock while write enable is high,
+/// the output shows the word at the address (after the write).
+pub fn evaluate_memories(mut netlist: ResMut<Netlist>) {
+    let netlist = &mut *netlist;
+    let number = |slots: &[usize], signals: &[Signal]| -> Option<u64> {
+        slots
+            .iter()
+            .enumerate()
+            .try_fold(0, |value, (bit, &slot)| match signals[slot] {
+                Signal::Low => Some(value),
+                Signal::High => Some(value | 1 << bit),
+                Signal::Conflict => None,
+            })
+    };
+
+    for memory in netlist.memories.iter_mut() {
+        let address = number(&memory.address, &netlist.current)
+            .map(|address| address as usize)
+            .filter(|&address| address < memory.words.len());
+
+        if let (Some((write_enable, clock)), Some(address)) = (memory.write, address) {
+            let rising =
+                netlist.previous[clock] == Signal::Low && netlist.current[clock] == Signal::High;
+            if rising && netlist.current[write_enable] == Signal::High {
+                if let Some(data) = number(&memory.data, &netlist.current) {
+                    memory.words[address] = data;
+                    memory.written = true;
+                }
+            }
+        }
+
+        let word = address.map(|address| memory.words[address]);
+        for (bit, &slot) in memory.output.iter().enumerate() {
+            netlist.drive_previous[slot] = netlist.drive_current[slot];
+            netlist.drive_current[slot] = match word {
+                Some(word) if word >> bit & 1 == 1 => Signal::High,
+                Some(_) => Signal::Low,
+                None => Signal::Conflict,
+            };
+        }
+    }
+}
+
 /// Sets the signal of every slot (net bit) from the output pins driving it.
 ///
 /// A slot without drivers is low, a slot whose drivers disagree is in conflict,

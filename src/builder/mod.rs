@@ -32,6 +32,7 @@ use crate::model::{
         },
         device::DeviceRegistry,
         hex::HEX_PIN_LABELS,
+        memory::{set_address_width, set_contents},
         width::set_device_width,
     },
     grid::snap_to_grid,
@@ -75,6 +76,8 @@ struct PlannedDevice {
     quarter_turns: i32,
     name: Option<String>,
     width: Option<u8>,
+    address_width: Option<u8>,
+    contents: Option<Vec<u64>>,
 }
 
 /// Collects devices and connections, see the [module documentation](self).
@@ -162,6 +165,8 @@ impl CircuitBuilder {
             quarter_turns,
             name: None,
             width: None,
+            address_width: None,
+            contents: None,
         });
         DeviceRef(self.devices.len() - 1)
     }
@@ -175,6 +180,16 @@ impl CircuitBuilder {
     /// Sets the width of a device with bus pins (bus parts, gates, splitters, ...).
     pub fn width(&mut self, device: DeviceRef, width: u8) {
         self.devices[device.0].width = Some(width);
+    }
+
+    /// Sets the address width of a RAM or ROM.
+    pub fn address_width(&mut self, device: DeviceRef, address_width: u8) {
+        self.devices[device.0].address_width = Some(address_width);
+    }
+
+    /// Sets the words of a RAM or ROM, from address 0. Missing words are 0.
+    pub fn contents(&mut self, device: DeviceRef, words: impl IntoIterator<Item = u64>) {
+        self.devices[device.0].contents = Some(words.into_iter().collect());
     }
 
     /// Connects two pins. Connected pins form nets, a net can connect any number of pins.
@@ -221,11 +236,19 @@ impl CircuitBuilder {
         });
         world.flush();
         for (planned, &device) in self.devices.iter().zip(&devices) {
+            let error = |error| BuildError::Width {
+                device: format!("{} at {}", planned.id, planned.position),
+                error,
+            };
             if let Some(width) = planned.width {
-                set_device_width(world, device, width).map_err(|error| BuildError::Width {
-                    device: format!("{} at {}", planned.id, planned.position),
-                    error,
-                })?;
+                set_device_width(world, device, width).map_err(error)?;
+            }
+            if let Some(address_width) = planned.address_width {
+                set_address_width(world, device, address_width).map_err(error)?;
+            }
+            if let Some(words) = &planned.contents {
+                let text: Vec<String> = words.iter().map(|word| format!("{word:X}")).collect();
+                set_contents(world, device, &text.join(" ")).map_err(error)?;
             }
         }
 

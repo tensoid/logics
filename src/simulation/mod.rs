@@ -28,7 +28,7 @@ use netlist::{
     mark_netlist_dirty, mark_netlist_dirty_on_load, mark_netlist_dirty_on_remove, netlist_changed,
     netlist_is_dirty, read_external_drivers, rebuild_netlist, write_back_signals, Netlist,
 };
-use step::{evaluate_chips, resolve_nets};
+use step::{evaluate_chips, evaluate_memories, resolve_nets};
 
 pub struct SimulationPlugin;
 
@@ -50,6 +50,7 @@ impl Plugin for SimulationPlugin {
                     tick_clocks,
                     read_external_drivers,
                     evaluate_chips,
+                    evaluate_memories,
                     resolve_nets,
                     count_tick,
                 )
