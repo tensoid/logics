@@ -14,13 +14,14 @@ pub mod tool;
 pub mod wire;
 
 use bevy::{
-    input::common_conditions::input_just_pressed, picking::mesh_picking::MeshPickingPlugin,
+    input::common_conditions::{input_just_pressed, input_just_released},
+    picking::mesh_picking::MeshPickingPlugin,
     prelude::*,
 };
 
 use crate::sets::DesignerSet;
 use copy_paste::CopyPastePlugin;
-use devices::{spawn_devices, SpawnDevice};
+use devices::{release_held_buttons, spawn_devices, SpawnDevice};
 use drag::{drag, end_drag, release_drag};
 use pointer::{
     highlight_hovered_pin, unhighlight_hovered_pin, update_cursor_world_position,
@@ -113,6 +114,7 @@ impl Plugin for InteractionPlugin {
             Update,
             (
                 spawn_devices.run_if(on_message::<SpawnDevice>),
+                release_held_buttons.run_if(input_just_released(MouseButton::Left)),
                 // only while no tool is active, an active tool works with the selection
                 (
                     select_all.run_if(on_message::<SelectAll>),

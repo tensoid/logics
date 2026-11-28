@@ -5,12 +5,12 @@ use bevy::prelude::*;
 
 use crate::model::{
     devices::{
-        binary_io::BinarySwitch,
+        binary_io::{BinarySwitch, PushButton},
         hex::{hex_signals, hex_value, HexInput},
     },
-    editor::EditCommitted,
+    editor::{EditCommitted, HeldDown},
     pin::DevicePins,
-    signal::{SignalState, TrackedSignal},
+    signal::{Signal, SignalState, TrackedSignal},
 };
 
 /// What a button on a device does.
@@ -22,24 +22,52 @@ pub enum DeviceAction {
     Increment,
     /// Counts a hex input down, from 0 to F.
     Decrement,
+    /// Holds a push button down.
+    Press,
+    /// Lets go of a push button.
+    Release,
 }
 
-/// Performs an action on a device model, every action that changes something is an edit.
+/// Performs an action on a device model. Every action that changes something is an edit,
+/// except pressing and releasing a push button: it is only held while the mouse is down.
 #[derive(EntityEvent, Clone, Copy, Debug)]
 pub struct PerformDeviceAction {
     pub entity: Entity,
     pub action: DeviceAction,
 }
 
+#[allow(clippy::type_complexity)]
 pub fn perform_device_action(
     event: On<PerformDeviceAction>,
-    q_devices: Query<(&DevicePins, Has<BinarySwitch>, Has<HexInput>)>,
+    q_devices: Query<(
+        &DevicePins,
+        Has<BinarySwitch>,
+        Has<HexInput>,
+        Has<PushButton>,
+    )>,
     mut q_signals: Query<&mut SignalState>,
     mut edits: MessageWriter<EditCommitted>,
+    mut commands: Commands,
 ) {
-    let Ok((pins, is_switch, is_hex_input)) = q_devices.get(event.entity) else {
+    let Ok((pins, is_switch, is_hex_input, is_button)) = q_devices.get(event.entity) else {
         return;
     };
+
+    if is_button {
+        let (signal, held) = match event.action {
+            DeviceAction::Press => (Signal::High, true),
+            DeviceAction::Release => (Signal::Low, false),
+            _ => return,
+        };
+        if let Some(mut state) = pins.first().and_then(|&pin| q_signals.get_mut(pin).ok()) {
+            state.set_signal_tracked(signal);
+        }
+        match held {
+            true => commands.entity(event.entity).insert(HeldDown),
+            false => commands.entity(event.entity).remove::<HeldDown>(),
+        };
+        return;
+    }
 
     let signals: Vec<_> = match (event.action, is_switch, is_hex_input) {
         (DeviceAction::Toggle, true, _) => {

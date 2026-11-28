@@ -5,8 +5,9 @@ use bevy::prelude::*;
 use crate::{
     interaction::tool::ToolState,
     model::{
+        devices::action::{DeviceAction, PerformDeviceAction},
         devices::device::DeviceRegistry,
-        editor::{DragAxis, Dragged, Selected},
+        editor::{DragAxis, Dragged, HeldDown, Selected},
         grid::snap_to_grid,
         position::Position,
     },
@@ -53,5 +54,15 @@ pub fn spawn_devices(
             ));
             next_tool.set(ToolState::Dragging);
         }
+    }
+}
+
+/// Lets go of the push buttons held down with the mouse, wherever the mouse is released.
+pub fn release_held_buttons(q_held: Query<Entity, With<HeldDown>>, mut commands: Commands) {
+    for button in q_held.iter() {
+        commands.trigger(PerformDeviceAction {
+            entity: button,
+            action: DeviceAction::Release,
+        });
     }
 }

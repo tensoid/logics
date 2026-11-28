@@ -54,6 +54,11 @@ impl Dragged {
     }
 }
 
+/// A push button that is held down with the mouse, see
+/// [`DeviceAction::Press`](crate::model::devices::action::DeviceAction::Press).
+#[derive(Component)]
+pub struct HeldDown;
+
 /// Written when an edit of the circuit is finished (e.g. a wire was placed, devices were moved).
 /// Every edit becomes one undo step, see [`crate::history`].
 #[derive(Message, Clone, Copy, Default)]

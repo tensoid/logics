@@ -10,6 +10,9 @@ use crate::model::{position::Position, rotation::Rotation};
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum DeviceCategory {
     Gates,
+    /// Multiplexers and decoders.
+    Plexers,
+    /// Flip-flops, registers and counters.
     FlipFlops,
     InputOutput,
     /// Custom chips, see [`crate::model::devices::custom_chip`].
@@ -17,8 +20,9 @@ pub enum DeviceCategory {
 }
 
 impl DeviceCategory {
-    pub const ALL: [Self; 4] = [
+    pub const ALL: [Self; 5] = [
         Self::Gates,
+        Self::Plexers,
         Self::FlipFlops,
         Self::InputOutput,
         Self::Custom,
@@ -27,7 +31,8 @@ impl DeviceCategory {
     pub fn label(self) -> &'static str {
         match self {
             Self::Gates => "Gates",
-            Self::FlipFlops => "Flip-Flops",
+            Self::Plexers => "Plexers",
+            Self::FlipFlops => "Memory",
             Self::InputOutput => "Input / Output",
             Self::Custom => "Custom",
         }

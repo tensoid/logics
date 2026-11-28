@@ -17,6 +17,10 @@ pub const SWITCH_SIZE: Vec2 = Vec2::new(6.0 * GRID_SIZE, 2.0 * GRID_SIZE);
 pub const DISPLAY_SIZE: Vec2 = Vec2::new(4.0 * GRID_SIZE, 2.0 * GRID_SIZE);
 /// Size of a clock, its output is in the middle of the right side.
 pub const CLOCK_SIZE: Vec2 = Vec2::new(4.0 * GRID_SIZE, 2.0 * GRID_SIZE);
+/// Size of a push button, its output is in the middle of the right side.
+pub const BUTTON_SIZE: Vec2 = Vec2::new(4.0 * GRID_SIZE, 2.0 * GRID_SIZE);
+/// Size of a light, its input is in the middle of the left side.
+pub const LED_SIZE: Vec2 = Vec2::new(2.0 * GRID_SIZE, 2.0 * GRID_SIZE);
 /// Size of a hex input or display, with four pins on one side.
 pub const HEX_SIZE: Vec2 = Vec2::new(6.0 * GRID_SIZE, 9.0 * GRID_SIZE);
 
@@ -29,10 +33,13 @@ pub enum Side {
 
 /// Size of a chip with the given number of pins on the left and right side.
 /// The width is a whole number of pin gaps, so the pins on the sides are a whole number
-/// of grid steps from the center.
+/// of grid steps from the center. It grows with the pins up to four pin gaps.
 pub fn chip_size(inputs: usize, outputs: usize) -> Vec2 {
-    let pins = inputs.max(outputs) as f32;
-    Vec2::new(PIN_GAP * (pins + 1.0), PIN_GAP * (pins + 0.5))
+    let pins = inputs.max(outputs);
+    Vec2::new(
+        PIN_GAP * (pins.min(3) + 1) as f32,
+        PIN_GAP * (pins as f32 + 0.5),
+    )
 }
 
 /// The offset of pin `index` of `count` pins on one side of a body of `size`:
@@ -94,7 +101,7 @@ mod tests {
 
     #[test]
     fn io_device_pins_are_on_the_grid() {
-        for size in [SWITCH_SIZE, DISPLAY_SIZE, CLOCK_SIZE] {
+        for size in [SWITCH_SIZE, DISPLAY_SIZE, CLOCK_SIZE, BUTTON_SIZE, LED_SIZE] {
             assert_on_grid_in_every_rotation(middle_pin_offset(size, Side::Left));
             assert_on_grid_in_every_rotation(middle_pin_offset(size, Side::Right));
         }

@@ -16,7 +16,7 @@ use bevy::prelude::*;
 use moonshine_save::prelude::Loaded;
 
 use action::perform_device_action;
-use binary_io::{BinaryDisplay, BinarySwitch};
+use binary_io::{BinaryDisplay, BinarySwitch, Led, PushButton};
 use clock::Clock;
 use device::{DeviceModel, DeviceRegistry, RegisterDevice};
 use generic_chip::GenericChip;
@@ -41,6 +41,8 @@ impl Plugin for DeviceModelPlugin {
             .register_type::<BinaryDisplay>()
             .register_type::<GenericChip>()
             .register_type::<Clock>()
+            .register_type::<PushButton>()
+            .register_type::<Led>()
             .register_type::<HexInput>()
             .register_type::<HexDisplay>()
             .register_type::<custom_chip::DeviceName>()
@@ -65,12 +67,21 @@ impl Plugin for DeviceModelPlugin {
             .register_chip(&OR_2)
             .register_chip(&XOR_2)
             .register_chip(&NOT)
+            .register_chip(&MUX_2)
+            .register_chip(&MUX_4)
+            .register_chip(&DEC_2)
             .register_device::<Clock>()
             .register_chip(&JK_FF)
             .register_chip(&D_FF)
             .register_chip(&T_FF)
+            .register_chip(&REG_4)
+            .register_chip(&CNT_4)
             .register_device::<BinaryDisplay>()
             .register_device::<BinarySwitch>()
+            .register_device::<PushButton>()
+            .register_device::<Led>()
+            .register_chip(&HIGH)
+            .register_chip(&LOW)
             .register_device::<HexInput>()
             .register_device::<HexDisplay>();
     }
