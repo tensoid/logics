@@ -18,7 +18,7 @@ use crate::{
         wire::{WireJointModel, WireModel},
     },
     view::{
-        bounding_box::{BoundingBox, BoundingShape},
+        bounding_box::BoundingBox,
         device::{DeviceView, DeviceViewKind},
         render_settings::CircuitBoardRenderingSettings,
         shape_path::build_path,
@@ -32,7 +32,6 @@ pub struct SelectionBox {
     start: Vec2,
 }
 
-//TODO: fix after bounding box on model by checking for either selectable bounding box or selectable component
 #[allow(clippy::type_complexity)]
 pub fn select_all(
     mut commands: Commands,
@@ -223,25 +222,13 @@ pub fn delete_selected(mut commands: Commands, q_selected_entities: Query<Entity
     }
 }
 
-pub fn rotate_selected_devices(
-    mut q_selected_devices: Query<(&mut Rotation, &Viewable<DeviceViewKind>), With<Selected>>,
-    mut q_bboxes: Query<&mut BoundingBox>,
-) {
-    for (mut rotation, viewable) in q_selected_devices.iter_mut() {
+/// Rotates the selected devices by 90° clockwise.
+pub fn rotate_selected_devices(mut q_selected_devices: Query<&mut Rotation, With<Selected>>) {
+    for mut rotation in q_selected_devices.iter_mut() {
         rotation.0 -= FRAC_PI_2;
         if rotation.0 < -0.01 {
             // account for floating point error
             rotation.0 = FRAC_PI_2 * 3.0;
-        }
-
-        // rotate bbox
-        let view_entity = viewable.view().entity();
-        let Ok(mut bbox) = q_bboxes.get_mut(view_entity) else {
-            continue;
-        };
-
-        if let BoundingShape::Aabb(ref mut aabb) = bbox.bounding_shape {
-            aabb.rotate_by(FRAC_PI_2);
         }
     }
 }

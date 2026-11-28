@@ -117,7 +117,7 @@ pub fn new_file(
     mut commands: Commands,
 ) {
     for entity in q_entities.iter() {
-        commands.entity(entity).try_despawn(); //TODO: try insert unload instead
+        commands.entity(entity).try_despawn();
     }
 
     active_save_file.path = None;
@@ -167,9 +167,9 @@ fn handle_save_request(
                 .await;
 
             if let Some(file_handle) = result {
-                sender
-                    .send(SaveFilePick(file_handle.path().to_path_buf()))
-                    .unwrap();
+                if let Err(error) = sender.send(SaveFilePick(file_handle.path().to_path_buf())) {
+                    error!("Failed to pass the picked save file to the app: {error}");
+                }
             }
         })
         .detach();
@@ -187,9 +187,9 @@ fn handle_load_request(sender: Res<AsyncSender<LoadFilePick>>) {
                 .await;
 
             if let Some(file_handle) = result {
-                sender
-                    .send(LoadFilePick(file_handle.path().to_path_buf()))
-                    .unwrap();
+                if let Err(error) = sender.send(LoadFilePick(file_handle.path().to_path_buf())) {
+                    error!("Failed to pass the picked load file to the app: {error}");
+                }
             }
         })
         .detach();
@@ -217,24 +217,24 @@ fn check_loaded_save_format(_: On<Loaded>, mut save_format: ResMut<SaveFormat>) 
     }
 }
 
-/// Gets the "saves" folder that is relative to the executable.
+/// Gets the "saves" folder next to the executable,
+/// or relative to the working directory if the executable path is unknown.
 fn get_saves_folder() -> PathBuf {
-    let mut exe_path = current_exe().expect("Failed to get current executable path");
-    exe_path.pop();
-    exe_path.push("saves");
-    exe_path
+    current_exe()
+        .ok()
+        .and_then(|exe| exe.parent().map(|dir| dir.join("saves")))
+        .unwrap_or_else(|| PathBuf::from("saves"))
 }
 
 fn update_window_title(
     active_save_file: Res<ActiveSaveFile>,
-    mut q_window: Query<&mut Window, With<PrimaryWindow>>,
+    mut window: Single<&mut Window, With<PrimaryWindow>>,
 ) {
-    if let Ok(mut window) = q_window.single_mut() {
-        window.title = match &active_save_file.path {
-            Some(path) => path.file_name().unwrap().to_str().unwrap().to_string(),
-            None => "New File".into(),
-        };
-    } else {
-        eprintln!("Failed to get primary window");
-    }
+    window.title = match &active_save_file.path {
+        Some(path) => path
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_else(|| path.display().to_string()),
+        None => "New File".into(),
+    };
 }

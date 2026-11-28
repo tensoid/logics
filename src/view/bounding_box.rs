@@ -4,12 +4,14 @@
 
 use bevy::{
     prelude::*,
-    shape::{Aabb2d, BoundingVolume, IntersectsVolume},
+    shape::{Aabb2d, IntersectsVolume},
 };
+
+use crate::view::device::DeviceView;
 
 #[derive(Clone)]
 pub enum BoundingShape {
-    /// A rectangle, e.g. the body of a device. Its center follows the entity's position.
+    /// A rectangle, e.g. around the body of a device, see [`update_device_bounding_boxes`].
     Aabb(Aabb2d),
     /// The points of a wire, in world space.
     Wire(Vec<Vec2>),
@@ -44,12 +46,21 @@ impl BoundingBox {
     }
 }
 
-/// Moves rectangular bounding boxes to the position of their entity.
-pub fn update_bounding_boxes(mut q_entities: Query<(&GlobalTransform, &mut BoundingBox)>) {
-    for (entity_transform, mut bbox) in q_entities.iter_mut() {
-        if let BoundingShape::Aabb(ref mut aabb) = bbox.bounding_shape {
-            *aabb = Aabb2d::new(entity_transform.translation().truncate(), aabb.half_size());
-        }
+/// Fits the bounding boxes of device views around their (rotated) body.
+pub fn update_device_bounding_boxes(
+    mut q_device_views: Query<(&GlobalTransform, &DeviceView, &mut BoundingBox)>,
+) {
+    for (transform, device_view, mut bbox) in q_device_views.iter_mut() {
+        let (_, rotation, translation) = transform.to_scale_rotation_translation();
+        let half_size = device_view.extents / 2.0;
+
+        // half size of the axis aligned box around the rotated rectangle
+        let x_axis = (rotation * Vec3::X).truncate().abs();
+        let y_axis = (rotation * Vec3::Y).truncate().abs();
+        let rotated_half_size = x_axis * half_size.x + y_axis * half_size.y;
+
+        bbox.bounding_shape =
+            BoundingShape::Aabb(Aabb2d::new(translation.truncate(), rotated_half_size));
     }
 }
 

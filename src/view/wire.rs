@@ -21,31 +21,22 @@ use crate::{
 
 impl ViewableKind for WireModel {}
 
+/// The view of a wire: a line through the start pin, all joints and the end pin.
 #[derive(Component)]
 pub struct WireView;
 
-#[derive(Bundle)]
-pub struct WireViewBundle {
-    wire_view: WireView,
-    shape: Shape,
-    transform: Transform,
-    bounding_box: BoundingBox,
-}
-
-impl WireViewBundle {
-    pub fn new(render_settings: &CircuitBoardRenderingSettings) -> Self {
-        Self {
-            shape: ShapeBuilder::with(&shapes::Line(Vec2::ZERO, Vec2::ZERO))
-                .stroke((
-                    render_settings.signal_low_color,
-                    render_settings.wire_line_width,
-                ))
-                .build(),
-            transform: Transform::from_xyz(0.0, 0.0, 0.005),
-            wire_view: WireView,
-            bounding_box: BoundingBox::wire(),
-        }
-    }
+fn wire_view(render_settings: &CircuitBoardRenderingSettings) -> impl Bundle {
+    (
+        WireView,
+        ShapeBuilder::with(&shapes::Line(Vec2::ZERO, Vec2::ZERO))
+            .stroke((
+                render_settings.signal_low_color,
+                render_settings.wire_line_width,
+            ))
+            .build(),
+        Transform::from_xyz(0.0, 0.0, 0.005),
+        BoundingBox::wire(),
+    )
 }
 
 /// Builds the view of a wire once its [`Viewable`] is spawned.
@@ -61,7 +52,7 @@ pub fn build_wire_view(
 
     commands
         .entity(viewable.view().entity())
-        .insert(WireViewBundle::new(&render_settings));
+        .insert(wire_view(&render_settings));
 }
 
 /// Resolves the world positions of the points of wires:

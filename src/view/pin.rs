@@ -3,27 +3,7 @@
 use bevy::prelude::*;
 use bevy_prototype_lyon::prelude::*;
 
-use crate::view::render_settings::CircuitBoardRenderingSettings;
-
-#[derive(Component)]
-pub struct PinViewCollection;
-
-#[derive(Bundle)]
-pub struct PinViewCollectionBundle {
-    pin_view_collection: PinViewCollection,
-    transform: Transform,
-    visibility: Visibility,
-}
-
-impl PinViewCollectionBundle {
-    pub fn new() -> Self {
-        Self {
-            pin_view_collection: PinViewCollection,
-            transform: Transform::default(),
-            visibility: Visibility::default(),
-        }
-    }
-}
+use crate::view::{device::device_label, render_settings::CircuitBoardRenderingSettings};
 
 /// The view of a pin, pointing to its pin model.
 #[derive(Component)]
@@ -41,63 +21,37 @@ impl PinViewTarget {
     }
 }
 
-#[derive(Bundle)]
-pub struct PinViewBundle {
-    pin_view: PinView,
-    shape: Shape,
-    transform: Transform,
+/// The view of the pin model `pin`: a filled circle.
+pub fn pin_view(
+    render_settings: &CircuitBoardRenderingSettings,
+    pin: Entity,
+    radius: f32,
+    translation: Vec3,
+) -> impl Bundle {
+    (
+        Name::new("Pin"),
+        PinView(pin),
+        ShapeBuilder::with(&shapes::Circle {
+            radius,
+            ..default()
+        })
+        .fill(render_settings.pin_color)
+        .build(),
+        Transform::from_translation(translation),
+    )
 }
 
-impl PinViewBundle {
-    pub fn new(
-        render_settings: &CircuitBoardRenderingSettings,
-        pin: Entity,
-        radius: f32,
-        translation: Vec3,
-    ) -> Self {
-        Self {
-            pin_view: PinView(pin),
-            shape: ShapeBuilder::with(&shapes::Circle {
-                radius,
-                ..default()
-            })
-            .fill(render_settings.pin_color)
-            .build(),
-            transform: Transform::from_translation(translation),
-        }
-    }
-}
-
-#[derive(Component)]
-pub struct PinLabel;
-
-#[derive(Bundle)]
-pub struct PinLabelBundle {
-    pin_label: PinLabel,
-    text_2d: Text2d,
-    text_color: TextColor,
-    text_font: TextFont,
-    text_layout: TextLayout,
-    transform: Transform,
-    /// drawn on top, but should not block picking of what is below
-    pickable: Pickable,
-}
-
-impl PinLabelBundle {
-    pub fn new(
-        label: String,
-        text_color: TextColor,
-        text_font: TextFont,
-        translation: Vec3,
-    ) -> Self {
-        Self {
-            pickable: Pickable::IGNORE,
-            pin_label: PinLabel,
-            text_2d: Text2d(label),
-            text_layout: TextLayout::justify(Justify::Center),
-            text_color,
-            text_font,
-            transform: Transform::from_translation(translation),
-        }
-    }
+/// The label next to a pin, `offset` is relative to the pin.
+pub fn pin_label(
+    render_settings: &CircuitBoardRenderingSettings,
+    label: impl Into<String>,
+    font: &Handle<Font>,
+    offset: Vec2,
+) -> impl Bundle {
+    device_label(
+        label,
+        font,
+        render_settings.chip_pin_label_font_size,
+        offset.extend(0.2),
+    )
 }

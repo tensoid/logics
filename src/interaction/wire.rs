@@ -83,9 +83,9 @@ pub fn handle_placing_wire_press(
     }
 }
 
-///HACK: terrible, but only temporary until grid snapping is implemented
 /// Moves the end of the placed wire to the cursor.
 /// While holding shift the last segment is kept horizontal or vertical.
+//TODO: replace with grid snapping
 pub fn update_wire_drag_point(
     cursor: Res<CursorWorldPosition>,
     mut q_placed_wire: Query<(Entity, &mut WireDragPoint)>,
@@ -96,7 +96,7 @@ pub fn update_wire_drag_point(
         return;
     };
 
-    if !input.pressed(KeyCode::ShiftLeft) {
+    if !input.any_pressed([KeyCode::ShiftLeft, KeyCode::ShiftRight]) {
         drag_point.0 = cursor.0;
         return;
     }

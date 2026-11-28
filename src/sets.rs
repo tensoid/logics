@@ -7,6 +7,8 @@
 use bevy::{prelude::*, transform::TransformSystems};
 use bevy_prototype_lyon::plugin::BuildShapes;
 
+use crate::assets::AppState;
+
 /// Stages of a designer frame.
 ///
 /// In [`Update`] the stages run in this order:
@@ -15,6 +17,8 @@ use bevy_prototype_lyon::plugin::BuildShapes;
 /// The simulation runs in [`FixedUpdate`], before [`Update`] (see [`crate::simulation`]).
 ///
 /// [`SyncViewPostTransform`](DesignerSet::SyncViewPostTransform) runs in [`PostUpdate`].
+///
+/// All stages only run once the assets are loaded ([`AppState::Ready`]).
 #[derive(SystemSet, Debug, Clone, PartialEq, Eq, Hash)]
 pub enum DesignerSet {
     /// Read raw input: cursor position, keybindings, whether the cursor is over the UI.
@@ -34,13 +38,16 @@ impl Plugin for SetsPlugin {
     fn build(&self, app: &mut App) {
         app.configure_sets(
             Update,
-            (DesignerSet::Input, DesignerSet::Edit, DesignerSet::SyncView).chain(),
+            (DesignerSet::Input, DesignerSet::Edit, DesignerSet::SyncView)
+                .chain()
+                .run_if(in_state(AppState::Ready)),
         )
         .configure_sets(
             PostUpdate,
             DesignerSet::SyncViewPostTransform
                 .after(TransformSystems::Propagate)
-                .before(BuildShapes),
+                .before(BuildShapes)
+                .run_if(in_state(AppState::Ready)),
         );
     }
 }

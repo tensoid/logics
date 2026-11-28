@@ -42,7 +42,12 @@ pub fn handle_idle_press(
     mut next_tool: ResMut<NextState<ToolState>>,
     mut commands: Commands,
 ) {
-    let ctrl = keys.pressed(KeyCode::ControlLeft);
+    let ctrl = keys.any_pressed([
+        KeyCode::ControlLeft,
+        KeyCode::ControlRight,
+        KeyCode::SuperLeft,
+        KeyCode::SuperRight,
+    ]);
 
     match pointer.target() {
         PointerTarget::Ui => {}

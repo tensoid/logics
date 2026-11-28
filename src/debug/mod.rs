@@ -1,4 +1,6 @@
 use bevy::{diagnostic::FrameTimeDiagnosticsPlugin, prelude::*};
+
+use crate::sets::DesignerSet;
 use bevy_inspector_egui::{
     bevy_egui::EguiPlugin,
     quick::{ResourceInspectorPlugin, WorldInspectorPlugin},
@@ -15,7 +17,6 @@ mod bounding_box_gizmos;
 pub mod debug_mode_settings;
 pub mod debug_mode_state;
 mod entity_ids;
-mod window_fps_display;
 
 pub struct DebugPlugin;
 
@@ -35,14 +36,16 @@ impl Plugin for DebugPlugin {
             .init_gizmo_group::<BoundingBoxGizmos>()
             .add_systems(
                 Update,
-                draw_entity_ids.run_if(
-                    resource_changed::<DebugModeSettings>.or_else(state_changed::<DebugModeState>),
-                ),
-            )
-            .add_systems(Update, toggle_debug_mode)
-            .add_systems(
-                Update,
-                draw_bounding_boxes.run_if(should_draw_bounding_boxes),
+                (
+                    toggle_debug_mode,
+                    draw_entity_ids.run_if(
+                        resource_changed::<DebugModeSettings>
+                            .or_else(state_changed::<DebugModeState>),
+                    ),
+                    draw_bounding_boxes.run_if(should_draw_bounding_boxes),
+                )
+                    // needs the loaded assets (font), like the rest of the designer
+                    .in_set(DesignerSet::SyncView),
             );
     }
 }

@@ -1,12 +1,10 @@
 //! Binary switch and binary display views.
 
 use bevy::prelude::*;
-use bevy_prototype_lyon::prelude::*;
 use moonshine_view::prelude::*;
 
 use crate::{
     assets::{common_assets::CommonAssets, designer_assets::DesignerAssets},
-    find_descendant,
     model::{
         devices::binary_io::{BinaryDisplay, BinarySwitch},
         pin::DevicePins,
@@ -15,223 +13,53 @@ use crate::{
         signal::{Signal, SignalState},
     },
     view::{
-        device::{DeviceViewBundle, DeviceViewKind},
-        pin::{PinViewBundle, PinViewCollectionBundle},
+        device::{device_body, device_label, device_view, DeviceViewKind},
+        pin::pin_view,
         render_settings::CircuitBoardRenderingSettings,
     },
 };
 
+/// The button of a binary switch, clicking it toggles the switch.
 #[derive(Component)]
 pub struct BinarySwitchButton;
 
-#[derive(Bundle)]
-pub struct BinarySwitchButtonBundle {
-    binary_switch_switch: BinarySwitchButton,
-    sprite: Sprite,
-    transform: Transform,
-    /// sprites are only picked with an explicit `Pickable`
-    pickable: Pickable,
-}
-
-impl BinarySwitchButtonBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings, texture: Handle<Image>) -> Self {
-        Self {
-            pickable: Pickable::default(),
-            binary_switch_switch: BinarySwitchButton,
-            sprite: Sprite {
-                custom_size: Some(
-                    render_settings.binary_switch_extents / Vec2::new(2.0, 1.0) * 0.8,
-                ),
-                image: texture,
-                ..default()
-            },
-            transform: Transform::from_xyz(
-                -render_settings.binary_switch_extents.x / 4.0,
-                0.0,
-                0.01,
-            ),
-        }
-    }
-}
-
+/// The text showing the signal of a binary switch or display.
 #[derive(Component)]
-pub struct BinarySwitchBody;
+pub struct BinaryValueLabel;
 
-#[derive(Bundle)]
-pub struct BinarySwitchBodyBundle {
-    binary_switch_body: BinarySwitchBody,
-    shape: Shape,
+fn switch_button(
+    render_settings: &CircuitBoardRenderingSettings,
+    image: Handle<Image>,
+) -> impl Bundle {
+    let extents = render_settings.binary_switch_extents;
+    (
+        Name::new("Button"),
+        BinarySwitchButton,
+        Sprite {
+            custom_size: Some(extents / Vec2::new(2.0, 1.0) * 0.8),
+            image,
+            ..default()
+        },
+        Transform::from_xyz(-extents.x / 4.0, 0.0, 0.01),
+        // sprites are only picked with an explicit `Pickable`
+        Pickable::default(),
+    )
 }
 
-impl BinarySwitchBodyBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings) -> Self {
-        Self {
-            binary_switch_body: BinarySwitchBody,
-            shape: ShapeBuilder::with(&shapes::Rectangle {
-                extents: render_settings.binary_switch_extents,
-                radii: Some(BorderRadii::single(render_settings.device_border_radius)),
-                ..default()
-            })
-            .fill(render_settings.binary_io_color)
-            .stroke((
-                render_settings.device_stroke_color,
-                render_settings.device_stroke_width,
-            ))
-            .build(),
-        }
-    }
-}
-
-#[derive(Component)]
-pub struct BinarySwitchPin;
-
-#[derive(Bundle)]
-pub struct BinarySwitchPinBundle {
-    binary_switch_pin: BinarySwitchPin,
-    pin_view_bundle: PinViewBundle,
-}
-
-impl BinarySwitchPinBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings, pin: Entity) -> Self {
-        Self {
-            binary_switch_pin: BinarySwitchPin,
-            pin_view_bundle: PinViewBundle::new(
-                render_settings,
-                pin,
-                render_settings.device_io_pin_radius,
-                Vec3::new(render_settings.binary_switch_extents.x / 2.0, 0.0, 0.02),
-            ),
-        }
-    }
-}
-
-#[derive(Component)]
-struct BinarySwitchPinCollection;
-
-#[derive(Bundle)]
-struct BinarySwitchPinCollectionBundle {
-    binary_switch_pin_collection: BinarySwitchPinCollection,
-    pin_collection_bundle: PinViewCollectionBundle,
-}
-
-impl BinarySwitchPinCollectionBundle {
-    fn new() -> Self {
-        Self {
-            binary_switch_pin_collection: BinarySwitchPinCollection,
-            pin_collection_bundle: PinViewCollectionBundle::new(),
-        }
-    }
-}
-
-#[derive(Component)]
-pub struct BinaryDisplayBody;
-
-#[derive(Bundle)]
-pub struct BinaryDisplayBodyBundle {
-    binary_display_body: BinaryDisplayBody,
-    shape: Shape,
-}
-
-impl BinaryDisplayBodyBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings) -> Self {
-        Self {
-            binary_display_body: BinaryDisplayBody,
-            shape: ShapeBuilder::with(&shapes::Rectangle {
-                extents: render_settings.binary_display_extents,
-                radii: Some(BorderRadii::single(render_settings.device_border_radius)),
-                ..default()
-            })
-            .fill(render_settings.binary_io_color)
-            .stroke((
-                render_settings.device_stroke_color,
-                render_settings.device_stroke_width,
-            ))
-            .build(),
-        }
-    }
-}
-
-#[derive(Component)]
-pub struct BinaryDisplayPin;
-
-#[derive(Bundle)]
-pub struct BinaryDisplayPinBundle {
-    binary_display_pin: BinaryDisplayPin,
-    pin_view_bundle: PinViewBundle,
-}
-
-impl BinaryDisplayPinBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings, pin: Entity) -> Self {
-        Self {
-            binary_display_pin: BinaryDisplayPin,
-            pin_view_bundle: PinViewBundle::new(
-                render_settings,
-                pin,
-                render_settings.device_io_pin_radius,
-                Vec3::new(-render_settings.binary_display_extents.x / 2.0, 0.0, 0.02),
-            ),
-        }
-    }
-}
-
-#[derive(Component)]
-struct BinaryDisplayPinCollection;
-
-#[derive(Bundle)]
-struct BinaryDisplayPinCollectionBundle {
-    binary_display_pin_collection: BinaryDisplayPinCollection,
-    pin_collection_bundle: PinViewCollectionBundle,
-}
-
-impl BinaryDisplayPinCollectionBundle {
-    fn new() -> Self {
-        Self {
-            binary_display_pin_collection: BinaryDisplayPinCollection,
-            pin_collection_bundle: PinViewCollectionBundle::new(),
-        }
-    }
-}
-
-#[derive(Component)]
-pub struct BoardBinaryDisplay;
-
-#[derive(Bundle)]
-pub struct BoardBinaryDisplayBundle {
-    board_binary_display: BoardBinaryDisplay,
-    text_2d: Text2d,
-    text_color: TextColor,
-    text_font: TextFont,
-    text_layout: TextLayout,
-    transform: Transform,
-    /// drawn on top, but should not block picking of what is below
-    pickable: Pickable,
-}
-
-impl BoardBinaryDisplayBundle {
-    fn new(
-        render_settings: &CircuitBoardRenderingSettings,
-        common_assets: &CommonAssets,
-        is_input: bool,
-    ) -> Self {
-        let x_offset = match is_input {
-            true => render_settings.binary_switch_extents.x / 4.0,
-            false => 0.0,
-        };
-
-        Self {
-            pickable: Pickable::IGNORE,
-            board_binary_display: BoardBinaryDisplay,
-            text_2d: Text2d::new("0"),
-            text_color: TextColor(Color::BLACK),
-            text_font: TextFont {
-                font_size: FontSize::Px(render_settings.binary_display_font_size),
-                font: common_assets.font.clone().into(),
-                ..default()
-            },
-            text_layout: TextLayout::justify(Justify::Center),
-            transform: Transform::from_xyz(x_offset, 0.0, 0.01),
-        }
-    }
+fn value_label(
+    render_settings: &CircuitBoardRenderingSettings,
+    font: &Handle<Font>,
+    x: f32,
+) -> impl Bundle {
+    (
+        BinaryValueLabel,
+        device_label(
+            "0",
+            font,
+            render_settings.binary_display_font_size,
+            Vec3::new(x, 0.0, 0.01),
+        ),
+    )
 }
 
 /// Builds the view of a [`BinarySwitch`] once its [`Viewable`] is spawned.
@@ -251,33 +79,22 @@ pub fn build_binary_switch_view(
     };
 
     let render_settings = render_settings.as_ref();
-    let common_assets = common_assets.as_ref();
+    let extents = render_settings.binary_switch_extents;
 
-    commands
-        .entity(viewable.view().entity())
-        .insert(DeviceViewBundle::new(
-            *position,
-            *rotation,
-            render_settings.binary_switch_extents,
-        ))
-        .with_children(|device| {
-            device.spawn(BinarySwitchButtonBundle::new(
+    commands.entity(viewable.view().entity()).insert((
+        device_view(*position, *rotation, extents),
+        children![
+            switch_button(render_settings, designer_assets.binary_switch_image.clone()),
+            device_body(render_settings, extents, render_settings.binary_io_color),
+            value_label(render_settings, &common_assets.font, extents.x / 4.0),
+            pin_view(
                 render_settings,
-                designer_assets.binary_switch_image.clone(),
-            ));
-            device.spawn(BinarySwitchBodyBundle::new(render_settings));
-            device.spawn(BoardBinaryDisplayBundle::new(
-                render_settings,
-                common_assets,
-                true,
-            ));
-
-            device
-                .spawn(BinarySwitchPinCollectionBundle::new())
-                .with_children(|pc| {
-                    pc.spawn(BinarySwitchPinBundle::new(render_settings, device_pins[0]));
-                });
-        });
+                device_pins[0],
+                render_settings.device_io_pin_radius,
+                Vec3::new(extents.x / 2.0, 0.0, 0.02),
+            ),
+        ],
+    ));
 }
 
 /// Builds the view of a [`BinaryDisplay`] once its [`Viewable`] is spawned.
@@ -296,40 +113,33 @@ pub fn build_binary_display_view(
     };
 
     let render_settings = render_settings.as_ref();
-    let common_assets = common_assets.as_ref();
+    let extents = render_settings.binary_display_extents;
 
-    commands
-        .entity(viewable.view().entity())
-        .insert(DeviceViewBundle::new(
-            *position,
-            *rotation,
-            render_settings.binary_display_extents,
-        ))
-        .with_children(|device| {
-            device.spawn(BinaryDisplayBodyBundle::new(render_settings));
-            device.spawn(BoardBinaryDisplayBundle::new(
+    commands.entity(viewable.view().entity()).insert((
+        device_view(*position, *rotation, extents),
+        children![
+            device_body(render_settings, extents, render_settings.binary_io_color),
+            value_label(render_settings, &common_assets.font, 0.0),
+            pin_view(
                 render_settings,
-                common_assets,
-                false,
-            ));
-            device
-                .spawn(BinaryDisplayPinCollectionBundle::new())
-                .with_children(|pc| {
-                    pc.spawn(BinaryDisplayPinBundle::new(render_settings, device_pins[0]));
-                });
-        });
+                device_pins[0],
+                render_settings.device_io_pin_radius,
+                Vec3::new(-extents.x / 2.0, 0.0, 0.02),
+            ),
+        ],
+    ));
 }
 
 /// Shows the signal of binary switches and displays as text.
 #[allow(clippy::type_complexity)]
-pub fn update_board_binary_displays(
+pub fn update_binary_value_labels(
     q_board_binary_io: Query<
         (&DevicePins, Ref<Viewable<DeviceViewKind>>),
         Or<(With<BinarySwitch>, With<BinaryDisplay>)>,
     >,
     q_signals: Query<Ref<SignalState>>,
     q_children: Query<&Children>,
-    mut q_displays: Query<&mut Text2d, With<BoardBinaryDisplay>>,
+    mut q_labels: Query<&mut Text2d, With<BinaryValueLabel>>,
 ) {
     for (device_pins, viewable) in q_board_binary_io.iter() {
         let Some(signal) = device_pins.first().and_then(|&pin| q_signals.get(pin).ok()) else {
@@ -340,17 +150,20 @@ pub fn update_board_binary_displays(
             continue;
         }
 
-        find_descendant!(
-            q_children,
-            viewable.view().entity(),
-            q_displays,
-            |target: &mut Text2d| {
-                target.0 = match signal.get_signal() {
-                    Signal::High => "1".into(),
-                    Signal::Low => "0".into(),
-                    Signal::Conflict => "C".into(),
-                };
-            }
-        );
+        let view = viewable.view().entity();
+        let Some(label) = q_children
+            .iter_descendants(view)
+            .find(|&entity| q_labels.contains(entity))
+        else {
+            continue;
+        };
+
+        if let Ok(mut text) = q_labels.get_mut(label) {
+            text.0 = match signal.get_signal() {
+                Signal::High => "1".into(),
+                Signal::Low => "0".into(),
+                Signal::Conflict => "C".into(),
+            };
+        }
     }
 }

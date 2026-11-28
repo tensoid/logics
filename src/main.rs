@@ -8,7 +8,6 @@ mod debug;
 mod input;
 mod interaction;
 mod io;
-mod macros;
 mod model;
 mod sets;
 mod simulation;
@@ -50,7 +49,7 @@ fn main() {
     app.add_plugins(DebugPlugin);
 
     app.add_plugins((PanCamPlugin, ShapePlugin))
-        .add_plugins((SetsPlugin, assets::AssetPlugin, CameraPlugin))
+        .add_plugins((SetsPlugin, assets::AssetsPlugin, CameraPlugin))
         .add_plugins((
             ModelPlugin,
             SimulationPlugin,

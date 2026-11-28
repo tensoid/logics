@@ -1,7 +1,6 @@
 //! Generic chip view.
 
 use bevy::prelude::*;
-use bevy_prototype_lyon::prelude::*;
 use moonshine_view::prelude::*;
 
 use crate::{
@@ -13,209 +12,14 @@ use crate::{
         rotation::Rotation,
     },
     view::{
-        device::{DeviceViewBundle, DeviceViewKind},
-        pin::{PinLabelBundle, PinViewBundle, PinViewCollectionBundle},
+        device::{device_body, device_label, device_view, DeviceViewKind},
+        pin::{pin_label, pin_view},
         render_settings::CircuitBoardRenderingSettings,
     },
 };
 
-#[derive(Component)]
-pub struct GenericChipLabel;
-
-#[derive(Bundle)]
-pub struct GenericChipLabelBundle {
-    chip_label: GenericChipLabel,
-    text_2d: Text2d,
-    text_font: TextFont,
-    text_color: TextColor,
-    text_layout: TextLayout,
-    transform: Transform,
-    /// drawn on top, but should not block picking of what is below
-    pickable: Pickable,
-}
-
-impl GenericChipLabelBundle {
-    fn new(
-        label: String,
-        render_settings: &CircuitBoardRenderingSettings,
-        common_assets: &CommonAssets,
-    ) -> Self {
-        Self {
-            pickable: Pickable::IGNORE,
-            chip_label: GenericChipLabel,
-            text_2d: Text2d::new(label),
-            text_font: TextFont {
-                font: common_assets.font.clone().into(),
-                font_size: FontSize::Px(render_settings.chip_label_font_size),
-                ..default()
-            },
-            text_color: TextColor(Color::BLACK),
-            text_layout: TextLayout::justify(Justify::Center),
-            transform: Transform::from_xyz(0.0, 0.0, 0.01),
-        }
-    }
-}
-
-#[derive(Component)]
-pub struct GenericChipBody;
-
-#[derive(Bundle)]
-pub struct GenericChipBodyBundle {
-    chip_body: GenericChipBody,
-    shape: Shape,
-}
-
-impl GenericChipBodyBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings, chip_extents: Vec2) -> Self {
-        Self {
-            chip_body: GenericChipBody,
-            shape: ShapeBuilder::with(&shapes::Rectangle {
-                extents: chip_extents,
-                radii: Some(BorderRadii::single(render_settings.device_border_radius)),
-                ..default()
-            })
-            .fill(render_settings.chip_color)
-            .stroke((
-                render_settings.device_stroke_color,
-                render_settings.device_stroke_width,
-            ))
-            .build(),
-        }
-    }
-}
-
-//TODO: somehow merge these, they are too similar
-#[derive(Component)]
-pub struct GenericChipInputPin;
-
-#[derive(Bundle)]
-pub struct GenericChipInputPinBundle {
-    chip_input_pin: GenericChipInputPin,
-    pin_view_bundle: PinViewBundle,
-}
-
-impl GenericChipInputPinBundle {
-    fn new(
-        render_settings: &CircuitBoardRenderingSettings,
-        pin: Entity,
-        translation: Vec3,
-    ) -> Self {
-        Self {
-            chip_input_pin: GenericChipInputPin,
-            pin_view_bundle: PinViewBundle::new(
-                render_settings,
-                pin,
-                render_settings.chip_pin_radius,
-                translation,
-            ),
-        }
-    }
-}
-
-#[derive(Component)]
-pub struct GenericChipOutputPin;
-
-#[derive(Bundle)]
-pub struct GenericChipOutputPinBundle {
-    chip_output_pin: GenericChipOutputPin,
-    pin_view_bundle: PinViewBundle,
-}
-
-impl GenericChipOutputPinBundle {
-    fn new(
-        render_settings: &CircuitBoardRenderingSettings,
-        pin: Entity,
-        translation: Vec3,
-    ) -> Self {
-        Self {
-            chip_output_pin: GenericChipOutputPin,
-            pin_view_bundle: PinViewBundle::new(
-                render_settings,
-                pin,
-                render_settings.chip_pin_radius,
-                translation,
-            ),
-        }
-    }
-}
-
-#[derive(Component)]
-struct GenericChipPinCollection;
-
-#[derive(Bundle)]
-struct GenericChipPinCollectionBundle {
-    chip_pin_collection: GenericChipPinCollection,
-    pin_collection_bundle: PinViewCollectionBundle,
-}
-
-impl GenericChipPinCollectionBundle {
-    fn new() -> Self {
-        Self {
-            chip_pin_collection: GenericChipPinCollection,
-            pin_collection_bundle: PinViewCollectionBundle::new(),
-        }
-    }
-
-    fn spawn_pins(
-        pin_collection: &mut ChildSpawnerCommands,
-        render_settings: &CircuitBoardRenderingSettings,
-        common_assets: &CommonAssets,
-        chip_extents: Vec2,
-        pins: &[(Entity, &PinModel)],
-    ) {
-        //Input pins
-        for (i, (pin, pin_model)) in pins.iter().filter(|(_, p)| p.is_input()).enumerate() {
-            pin_collection
-                .spawn(GenericChipInputPinBundle::new(
-                    render_settings,
-                    *pin,
-                    Vec3::new(
-                        -(chip_extents.x / 2.0),
-                        ((i as f32 + 0.75) * render_settings.chip_pin_gap) - (chip_extents.y / 2.0),
-                        0.01,
-                    ),
-                ))
-                .with_children(|pc| {
-                    pc.spawn(PinLabelBundle::new(
-                        pin_model.label.clone(),
-                        TextColor(Color::BLACK),
-                        TextFont {
-                            font: common_assets.font.clone().into(),
-                            font_size: FontSize::Px(render_settings.chip_pin_label_font_size),
-                            ..default()
-                        },
-                        Vec3::new(12.0, 0.0, 0.2),
-                    ));
-                });
-        }
-
-        // Output pins
-        //TODO: only works with one output chips
-        let Some((output_pin, output_pin_model)) = pins.iter().find(|(_, p)| p.is_output()) else {
-            return;
-        };
-        pin_collection
-            .spawn(GenericChipOutputPinBundle::new(
-                render_settings,
-                *output_pin,
-                Vec3::new(chip_extents.x / 2.0, 0.0, 0.01),
-            ))
-            .with_children(|pc| {
-                pc.spawn(PinLabelBundle::new(
-                    output_pin_model.label.clone(),
-                    TextColor(Color::BLACK),
-                    TextFont {
-                        font: common_assets.font.clone().into(),
-                        font_size: FontSize::Px(render_settings.chip_pin_label_font_size),
-                        ..default()
-                    },
-                    Vec3::new(-12.0, 0.0, 0.2),
-                ));
-            });
-    }
-}
-
-/// Builds the view of a [`GenericChip`] once its [`Viewable`] is spawned.
+/// Builds the view of a [`GenericChip`] once its [`Viewable`] is spawned:
+/// a body with the chip name, input pins on the left and the output pin on the right.
 #[allow(clippy::type_complexity)]
 pub fn build_generic_chip_view(
     event: On<Add<Viewable<DeviceViewKind>>>,
@@ -237,37 +41,65 @@ pub fn build_generic_chip_view(
     };
 
     let render_settings = render_settings.as_ref();
-    let common_assets = common_assets.as_ref();
+    let font = &common_assets.font;
 
     let pins = device_pins.with_models(&q_pins);
-    let chip_extents = calculate_chip_extents(
-        render_settings,
-        pins.iter().filter(|(_, p)| p.is_input()).count(),
-        pins.iter().filter(|(_, p)| p.is_output()).count(),
-    );
+    let inputs: Vec<_> = pins.iter().filter(|(_, pin)| pin.is_input()).collect();
+    let outputs: Vec<_> = pins.iter().filter(|(_, pin)| pin.is_output()).collect();
+    let extents = calculate_chip_extents(render_settings, inputs.len(), outputs.len());
 
     commands
         .entity(viewable.view().entity())
-        .insert(DeviceViewBundle::new(*position, *rotation, chip_extents))
+        .insert((
+            device_view(*position, *rotation, extents),
+            children![
+                device_body(render_settings, extents, render_settings.chip_color),
+                device_label(
+                    generic_chip.name.clone(),
+                    font,
+                    render_settings.chip_label_font_size,
+                    Vec3::new(0.0, 0.0, 0.01),
+                ),
+            ],
+        ))
         .with_children(|device| {
-            device.spawn(GenericChipLabelBundle::new(
-                generic_chip.name.clone(),
-                render_settings,
-                common_assets,
-            ));
-            device.spawn(GenericChipBodyBundle::new(render_settings, chip_extents));
+            let pin_radius = render_settings.chip_pin_radius;
 
-            device
-                .spawn(GenericChipPinCollectionBundle::new())
-                .with_children(|pc| {
-                    GenericChipPinCollectionBundle::spawn_pins(
-                        pc,
+            for (i, (pin, model)) in inputs.iter().enumerate() {
+                let y = (i as f32 + 0.75) * render_settings.chip_pin_gap - extents.y / 2.0;
+                device.spawn((
+                    pin_view(
                         render_settings,
-                        common_assets,
-                        chip_extents,
-                        &pins,
-                    );
-                });
+                        *pin,
+                        pin_radius,
+                        Vec3::new(-extents.x / 2.0, y, 0.01),
+                    ),
+                    children![pin_label(
+                        render_settings,
+                        model.label.clone(),
+                        font,
+                        Vec2::new(12.0, 0.0)
+                    )],
+                ));
+            }
+
+            //TODO: only works with one output chips
+            if let Some((pin, model)) = outputs.first() {
+                device.spawn((
+                    pin_view(
+                        render_settings,
+                        *pin,
+                        pin_radius,
+                        Vec3::new(extents.x / 2.0, 0.0, 0.01),
+                    ),
+                    children![pin_label(
+                        render_settings,
+                        model.label.clone(),
+                        font,
+                        Vec2::new(-12.0, 0.0)
+                    )],
+                ));
+            }
         });
 }
 

@@ -17,15 +17,13 @@ use bevy::prelude::*;
 use moonshine_view::prelude::*;
 
 use crate::{model::wire::WireModel, sets::DesignerSet};
-use binary_io::{
-    build_binary_display_view, build_binary_switch_view, update_board_binary_displays,
-};
-use bounding_box::update_bounding_boxes;
+use binary_io::{build_binary_display_view, build_binary_switch_view, update_binary_value_labels};
+use bounding_box::update_device_bounding_boxes;
 use clock::build_clock_view;
 use device::{update_device_positions, update_device_rotation, DeviceViewKind};
 use generic_chip::build_generic_chip_view;
 use render_settings::init_render_settings;
-use selection::{highlight_selected_devices, highlight_selected_wires};
+use selection::{update_selection_outlines, update_wire_selection_outlines};
 use wire::{build_wire_view, update_wire_bbox, update_wire_view_signal_colors, update_wire_views};
 
 pub struct ViewPlugin;
@@ -50,19 +48,19 @@ impl Plugin for ViewPlugin {
             (
                 update_device_positions,
                 update_device_rotation,
-                update_board_binary_displays,
+                update_binary_value_labels,
                 update_wire_view_signal_colors,
-                highlight_selected_devices,
             )
                 .in_set(DesignerSet::SyncView),
         )
         .add_systems(
             PostUpdate,
             (
-                update_bounding_boxes,
+                update_device_bounding_boxes,
                 update_wire_views,
                 update_wire_bbox,
-                highlight_selected_wires,
+                update_selection_outlines,
+                update_wire_selection_outlines,
             )
                 .in_set(DesignerSet::SyncViewPostTransform),
         );

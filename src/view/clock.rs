@@ -1,120 +1,17 @@
 //! Clock view.
 
 use bevy::prelude::*;
-use bevy_prototype_lyon::prelude::*;
 use moonshine_view::prelude::*;
 
 use crate::{
     assets::common_assets::CommonAssets,
     model::{devices::clock::Clock, pin::DevicePins, position::Position, rotation::Rotation},
     view::{
-        device::{DeviceViewBundle, DeviceViewKind},
-        pin::{PinViewBundle, PinViewCollectionBundle},
+        device::{device_body, device_label, device_view, DeviceViewKind},
+        pin::pin_view,
         render_settings::CircuitBoardRenderingSettings,
     },
 };
-
-#[derive(Component)]
-pub struct ClockBody;
-
-#[derive(Bundle)]
-pub struct ClockBodyBundle {
-    clock_body: ClockBody,
-    shape: Shape,
-}
-
-impl ClockBodyBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings) -> Self {
-        Self {
-            clock_body: ClockBody,
-            shape: ShapeBuilder::with(&shapes::Rectangle {
-                extents: render_settings.clock_extents,
-                radii: Some(BorderRadii::single(render_settings.device_border_radius)),
-                ..default()
-            })
-            .fill(render_settings.clock_color)
-            .stroke((
-                render_settings.device_stroke_color,
-                render_settings.device_stroke_width,
-            ))
-            .build(),
-        }
-    }
-}
-
-#[derive(Component)]
-pub struct ClockLabel;
-
-#[derive(Bundle)]
-pub struct ClockLabelBundle {
-    clock_label: ClockLabel,
-    text_2d: Text2d,
-    text_font: TextFont,
-    text_color: TextColor,
-    text_layout: TextLayout,
-    transform: Transform,
-    /// drawn on top, but should not block picking of what is below
-    pickable: Pickable,
-}
-
-impl ClockLabelBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings, common_assets: &CommonAssets) -> Self {
-        Self {
-            pickable: Pickable::IGNORE,
-            clock_label: ClockLabel,
-            text_2d: Text2d::new("C"),
-            text_color: TextColor(Color::BLACK),
-            text_font: TextFont {
-                font: common_assets.font.clone().into(),
-                font_size: FontSize::Px(render_settings.clock_label_font_size),
-                ..default()
-            },
-            text_layout: TextLayout::justify(Justify::Center),
-            transform: Transform::from_xyz(0.0, 0.0, 0.01),
-        }
-    }
-}
-
-#[derive(Component)]
-pub struct ClockPin;
-
-#[derive(Bundle)]
-pub struct ClockPinBundle {
-    clock_pin: ClockPin,
-    pin_view_bundle: PinViewBundle,
-}
-
-impl ClockPinBundle {
-    fn new(render_settings: &CircuitBoardRenderingSettings, pin: Entity) -> Self {
-        Self {
-            clock_pin: ClockPin,
-            pin_view_bundle: PinViewBundle::new(
-                render_settings,
-                pin,
-                render_settings.clock_pin_radius,
-                Vec3::new(render_settings.clock_extents.x / 2.0, 0.0, 0.02),
-            ),
-        }
-    }
-}
-
-#[derive(Component)]
-struct ClockPinCollection;
-
-#[derive(Bundle)]
-struct ClockPinCollectionBundle {
-    clock_pin_collection: ClockPinCollection,
-    pin_collection_bundle: PinViewCollectionBundle,
-}
-
-impl ClockPinCollectionBundle {
-    fn new() -> Self {
-        Self {
-            clock_pin_collection: ClockPinCollection,
-            pin_collection_bundle: PinViewCollectionBundle::new(),
-        }
-    }
-}
 
 /// Builds the view of a [`Clock`] once its [`Viewable`] is spawned.
 pub fn build_clock_view(
@@ -129,23 +26,24 @@ pub fn build_clock_view(
     };
 
     let render_settings = render_settings.as_ref();
-    let common_assets = common_assets.as_ref();
+    let extents = render_settings.clock_extents;
 
-    commands
-        .entity(viewable.view().entity())
-        .insert(DeviceViewBundle::new(
-            *position,
-            *rotation,
-            render_settings.clock_extents,
-        ))
-        .with_children(|device| {
-            device.spawn(ClockBodyBundle::new(render_settings));
-            device.spawn(ClockLabelBundle::new(render_settings, common_assets));
-
-            device
-                .spawn(ClockPinCollectionBundle::new())
-                .with_children(|pc| {
-                    pc.spawn(ClockPinBundle::new(render_settings, device_pins[0]));
-                });
-        });
+    commands.entity(viewable.view().entity()).insert((
+        device_view(*position, *rotation, extents),
+        children![
+            device_body(render_settings, extents, render_settings.clock_color),
+            device_label(
+                "C",
+                &common_assets.font,
+                render_settings.clock_label_font_size,
+                Vec3::new(0.0, 0.0, 0.01),
+            ),
+            pin_view(
+                render_settings,
+                device_pins[0],
+                render_settings.clock_pin_radius,
+                Vec3::new(extents.x / 2.0, 0.0, 0.02),
+            ),
+        ],
+    ));
 }
