@@ -7,7 +7,8 @@ use common::TestCircuit;
 use logics::{
     builder::{
         blocks::{
-            alu_chip, cpu, fibonacci_program, instructions, instructions::*, line_program, Cpu,
+            alu_chip, cpu, fibonacci_program, instructions, instructions::*, line_program,
+            sierpinski_program, Cpu,
         },
         BuiltCircuit, CircuitBuilder,
     },
@@ -217,4 +218,28 @@ fn cls_clears_the_matrix() {
         .0;
     let lit: Vec<usize> = (0..256).filter(|&i| pixels[i] != 0).collect();
     assert_eq!(lit, [3], "only the pixel drawn after CLS");
+}
+
+#[test]
+#[ignore = "slow: about 9000 steps, run with --ignored"]
+fn it_draws_a_sierpinski_triangle() {
+    let (mut circuit, built, cpu) = build(&sierpinski_program());
+    for _ in 0..12_000 {
+        circuit.tick(TICKS_PER_STEP);
+        if halted(&mut circuit, &built, &cpu) {
+            break;
+        }
+    }
+    assert!(halted(&mut circuit, &built, &cpu));
+    let pixels = &circuit
+        .app
+        .world()
+        .get::<MemoryContents>(built.device(cpu.matrix))
+        .unwrap()
+        .0;
+    for (address, &pixel) in pixels.iter().enumerate() {
+        let (x, y) = (address % 16, address / 16);
+        let expected = if x & y == 0 { 0xFF } else { 0 };
+        assert_eq!(pixel, expected, "pixel ({x}, {y})");
+    }
 }

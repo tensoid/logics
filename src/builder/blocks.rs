@@ -480,6 +480,50 @@ pub fn line_program() -> Vec<u64> {
     program
 }
 
+/// A program that draws a Sierpiński triangle on the matrix, then halts: the pixel (x, y) is lit
+/// when `x AND y` is 0.
+///
+/// The address of a pixel is `y * 16 + x`, so `address AND F0` is `y * 16`. As there is no shift
+/// instruction, a second counter holds `x * 16`: it counts up by 16 with every pixel and wraps
+/// around to 0 at the end of every row by itself. A pixel is lit when
+/// `(address AND F0) AND x16` is 0.
+pub fn sierpinski_program() -> Vec<u64> {
+    use instructions::*;
+    // variables and constants
+    let (address, x16, row_mask, sixteen, one) = (0x40, 0x41, 0x42, 0x43, 0x44);
+
+    // the loop starts with the address in A
+    let start = [ldi(0), sta(address), sta(x16)].concat();
+    let test_at = start.len() as u64;
+    let test_len = 6; // and, and, jz
+    let next_at = test_at + test_len;
+    let next_len = 16; // lda, add, sta, lda, add, sta, jz, jmp
+    let draw_at = next_at + next_len;
+    let draw_len = 6; // lda, pix, jmp
+    let end_at = draw_at + draw_len;
+
+    let test = [and(row_mask), and(x16), jz(draw_at)].concat();
+    let next = [
+        lda(x16),
+        add(sixteen),
+        sta(x16),
+        lda(address),
+        add(one),
+        sta(address),
+        // the address wrapped around: all 256 pixels are done
+        jz(end_at),
+        jmp(test_at),
+    ]
+    .concat();
+    let draw = [lda(address), pix(0xFF), jmp(next_at)].concat();
+    let mut program = [start, test, next, draw, hlt()].concat();
+    debug_assert_eq!(program.len() as u64, end_at + 1);
+
+    program.resize(row_mask as usize, 0);
+    program.extend([0xF0, 16, 1]);
+    program
+}
+
 /// A simple 8 bit CPU with a von Neumann architecture: program and data are in one RAM of
 /// 256 bytes, loaded with `program`. An instruction is one or two bytes (see [`instructions`])
 /// and takes two or three clock cycles, counted by a step counter: fetching the instruction,

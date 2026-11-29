@@ -22,10 +22,10 @@ pub const SIMULATED_TICK: Duration = Duration::from_nanos(16_666_667);
 
 /// At most this many ticks run in one frame. After a long frame the simulation falls behind
 /// instead of running a burst of ticks that slows down the next frames even more.
-pub const MAX_TICKS_PER_FRAME: u32 = 100;
+pub const MAX_TICKS_PER_FRAME: u32 = 200;
 
 /// The selectable simulation speeds, as multiples of [`BASE_TICKS_PER_SECOND`].
-pub const SPEEDS: [f64; 7] = [0.1, 0.25, 0.5, 1.0, 2.0, 4.0, 10.0];
+pub const SPEEDS: [f64; 10] = [0.1, 0.25, 0.5, 1.0, 2.0, 4.0, 10.0, 25.0, 50.0, 100.0];
 const DEFAULT_SPEED: usize = 3;
 
 /// One step of the simulation.
