@@ -280,6 +280,8 @@ pub struct Cpu {
     pub halted: DeviceRef,
     pub pc: DeviceRef,
     pub accumulator: DeviceRef,
+    /// The clock, its period is 24 ticks (see [`CircuitBuilder::period`]).
+    pub clock: DeviceRef,
     /// The 16x16 matrix display, written by `PIX`.
     pub matrix: DeviceRef,
 }
@@ -463,6 +465,201 @@ pub fn fibonacci_program() -> Vec<u64> {
         jmp(repeat),
     ]
     .concat()
+}
+
+/// Builds a [`cpu`] program from instructions, with labels as jump targets:
+///
+/// ```ignore
+/// let mut asm = Assembler::new();
+/// asm.label("loop").emit(add(ONE)).to(jmp, "loop");
+/// let program = asm.finish(&[(ONE, 1)]);
+/// ```
+#[derive(Default)]
+pub struct Assembler {
+    bytes: Vec<u64>,
+    labels: std::collections::HashMap<String, u64>,
+    /// Operand bytes to fill in: (where, label, added to its address).
+    fixups: Vec<(usize, String, u64)>,
+}
+
+impl Assembler {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The address of the next byte.
+    pub fn here(&self) -> u64 {
+        self.bytes.len() as u64
+    }
+
+    /// Names the address of the next instruction.
+    pub fn label(&mut self, name: &str) -> &mut Self {
+        let previous = self.labels.insert(name.to_string(), self.here());
+        assert!(previous.is_none(), "label {name} is defined twice");
+        self
+    }
+
+    /// Adds instructions (or any bytes).
+    pub fn emit(&mut self, bytes: Vec<u64>) -> &mut Self {
+        self.bytes.extend(bytes);
+        self
+    }
+
+    /// Adds an instruction whose operand is the address of `label`, e.g. `to(jmp, "loop")`.
+    pub fn to(&mut self, instruction: fn(u64) -> Vec<u64>, label: &str) -> &mut Self {
+        self.to_offset(instruction, label, 0)
+    }
+
+    /// Adds an instruction whose operand is the address of `label` plus `offset`,
+    /// e.g. the operand byte of the instruction at a label for self-modifying code.
+    pub fn to_offset(
+        &mut self,
+        instruction: fn(u64) -> Vec<u64>,
+        label: &str,
+        offset: u64,
+    ) -> &mut Self {
+        let bytes = instruction(0);
+        assert_eq!(bytes.len(), 2, "the instruction has no operand");
+        self.fixups
+            .push((self.bytes.len() + 1, label.to_string(), offset));
+        self.bytes.extend(bytes);
+        self
+    }
+
+    /// The program: the labels filled in, and `data` (address, value) placed after the code.
+    pub fn finish(mut self, data: &[(u64, u64)]) -> Vec<u64> {
+        for (at, label, offset) in &self.fixups {
+            let address = self
+                .labels
+                .get(label)
+                .unwrap_or_else(|| panic!("unknown label {label}"));
+            self.bytes[*at] = address + offset;
+        }
+        let code = self.bytes.len();
+        for &(address, value) in data {
+            let address = address as usize;
+            assert!(address >= code, "data at {address:#X} overlaps the code");
+            if self.bytes.len() <= address {
+                self.bytes.resize(address + 1, 0);
+            }
+            self.bytes[address] = value;
+        }
+        assert!(
+            self.bytes.len() <= 256,
+            "the program does not fit into 256 bytes"
+        );
+        self.bytes
+    }
+}
+
+/// A program that bounces a pixel around the matrix, diagonally, with a fading trail of three
+/// pixels. It runs forever.
+///
+/// The position is `x` and `y16` (`y * 16`), the address of the pixel is `y16 + x`. A direction
+/// is 1 or -1 (FF) for x, 16 or -16 (F0) for y. When a coordinate reaches an edge (0, or
+/// 15 / F0: `XOR` with it is 0) its direction is negated: `0 - direction`.
+pub fn bouncing_pixel_program() -> Vec<u64> {
+    use instructions::*;
+    // variables and constants
+    let (x, dx, y16, dy, current) = (0xE0, 0xE1, 0xE2, 0xE3, 0xE4);
+    let (trail_1, trail_2, trail_3) = (0xE5, 0xE6, 0xE7);
+    let (zero, right_edge, bottom_edge) = (0xE8, 0xE9, 0xEA);
+
+    let mut asm = Assembler::new();
+    asm.label("move");
+    // x: move, bounce at 0 and 15
+    asm.emit(lda(x)).emit(add(dx)).emit(sta(x));
+    asm.to(jz, "flip x");
+    asm.emit(xor(right_edge)).to(jz, "flip x");
+    asm.to(jmp, "move y");
+    asm.label("flip x");
+    asm.emit(lda(zero)).emit(sub(dx)).emit(sta(dx));
+    // y: the same, in steps of 16
+    asm.label("move y");
+    asm.emit(lda(y16)).emit(add(dy)).emit(sta(y16));
+    asm.to(jz, "flip y");
+    asm.emit(xor(bottom_edge)).to(jz, "flip y");
+    asm.to(jmp, "draw");
+    asm.label("flip y");
+    asm.emit(lda(zero)).emit(sub(dy)).emit(sta(dy));
+    // draw: the oldest trail pixel off, the others one step darker, the new pixel on
+    asm.label("draw");
+    asm.emit(lda(trail_3)).emit(pix(0x00));
+    asm.emit(lda(trail_2)).emit(sta(trail_3)).emit(pix(0x18));
+    asm.emit(lda(trail_1)).emit(sta(trail_2)).emit(pix(0x50));
+    asm.emit(lda(current)).emit(sta(trail_1)).emit(pix(0xA0));
+    asm.emit(lda(y16))
+        .emit(add(x))
+        .emit(sta(current))
+        .emit(pix(0xFF));
+    asm.to(jmp, "move");
+
+    // starts at (3, 0), moving right and down
+    asm.finish(&[
+        (x, 3),
+        (dx, 1),
+        (y16, 0),
+        (dy, 16),
+        (current, 3),
+        (trail_1, 3),
+        (trail_2, 3),
+        (trail_3, 3),
+        (zero, 0),
+        (right_edge, 15),
+        (bottom_edge, 0xF0),
+    ])
+}
+
+/// Munching squares, a classic display hack of the PDP-1 (1962): in round `t` (0 to 15) the
+/// pixels where `x XOR y = t` are lit, each round a bit brighter, so the squares grow out of
+/// the diagonal. In the next 16 rounds they are erased in the same order, then it starts over.
+///
+/// As in [`sierpinski_program`] a counter holds `x * 16`, and the round is held as `t * 16`:
+/// the pixel `(x, x XOR t)` has the address `(x16 XOR t16) + x`. The brightness is written into
+/// the operand of the `PIX` instruction before every round (self-modifying code, the program
+/// is in the same memory as its data): `(t16 OR 0F) AND mask`, the mask is FF while drawing and
+/// 00 while erasing.
+pub fn munching_squares_program() -> Vec<u64> {
+    use instructions::*;
+    let (x, x16, t16, mask) = (0xE0, 0xE1, 0xE2, 0xE3);
+    let (one, sixteen, low_bits) = (0xE4, 0xE5, 0xE6);
+
+    let mut asm = Assembler::new();
+    asm.to(jmp, "round");
+    // one pixel per x of the round
+    asm.label("pixel");
+    asm.emit(lda(x16)).emit(xor(t16)).emit(add(x));
+    asm.label("plot").emit(pix(0xFF));
+    asm.emit(lda(x)).emit(add(one)).emit(sta(x));
+    asm.emit(lda(x16)).emit(add(sixteen)).emit(sta(x16));
+    // x16 wrapped around: all 16 pixels of the round are done
+    asm.to(jz, "next round");
+    asm.to(jmp, "pixel");
+
+    asm.label("next round");
+    asm.emit(lda(t16)).emit(add(sixteen)).emit(sta(t16));
+    asm.to(jz, "flip");
+    asm.to(jmp, "round");
+    // after 16 rounds: drawing becomes erasing and the other way round
+    asm.label("flip");
+    asm.emit(lda(mask)).emit(not()).emit(sta(mask));
+
+    // the brightness of the round goes into the operand of PIX, x starts at 0
+    asm.label("round");
+    asm.emit(lda(t16)).emit(or(low_bits)).emit(and(mask));
+    asm.to_offset(sta, "plot", 1);
+    asm.emit(ldi(0)).emit(sta(x)).emit(sta(x16));
+    asm.to(jmp, "pixel");
+
+    asm.finish(&[
+        (x, 0),
+        (x16, 0),
+        (t16, 0),
+        (mask, 0xFF),
+        (one, 1),
+        (sixteen, 16),
+        (low_bits, 0x0F),
+    ])
 }
 
 /// A program that draws a diagonal line on the matrix, from the bottom right to the top left,
@@ -760,5 +957,6 @@ pub fn cpu_with_microcode(b: &mut CircuitBuilder, program: &[u64], microcode: &[
         pc: pc_display,
         accumulator: accumulator_display,
         matrix,
+        clock,
     }
 }

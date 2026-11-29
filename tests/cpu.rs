@@ -7,8 +7,9 @@ use common::TestCircuit;
 use logics::{
     builder::{
         blocks::{
-            alu_chip, cpu, fibonacci_program, instructions, instructions::*, line_program,
-            sierpinski_program, Cpu,
+            alu_chip, bouncing_pixel_program, cpu, fibonacci_program, instructions,
+            instructions::*, line_program, munching_squares_program, sierpinski_program, Assembler,
+            Cpu,
         },
         BuiltCircuit, CircuitBuilder,
     },
@@ -241,5 +242,110 @@ fn it_draws_a_sierpinski_triangle() {
         let (x, y) = (address % 16, address / 16);
         let expected = if x & y == 0 { 0xFF } else { 0 };
         assert_eq!(pixel, expected, "pixel ({x}, {y})");
+    }
+}
+
+fn matrix(circuit: &TestCircuit, built: &BuiltCircuit, cpu: &Cpu) -> Vec<u64> {
+    circuit
+        .app
+        .world()
+        .get::<MemoryContents>(built.device(cpu.matrix))
+        .unwrap()
+        .0
+        .clone()
+}
+
+#[test]
+fn the_assembler_fills_in_labels() {
+    let mut asm = Assembler::new();
+    asm.label("start").emit(ldi(1));
+    asm.to(jz, "end").to(jmp, "start");
+    asm.label("end").to_offset(sta, "start", 1).emit(hlt());
+    let program = asm.finish(&[(0x10, 7)]);
+    assert_eq!(
+        program[..9],
+        [0x40, 1, 0x60, 6, 0x50, 0, 0x30, 1, 0xF0],
+        "jz to 6, jmp to 0, sta into the operand of ldi"
+    );
+    assert_eq!(program[0x10], 7);
+}
+
+#[test]
+fn the_pixel_bounces() {
+    let (mut circuit, built, cpu) = build(&bouncing_pixel_program());
+    let mut positions: Vec<(usize, usize)> = Vec::new();
+    for _ in 0..2000 {
+        circuit.tick(TICKS_PER_STEP);
+        let pixels = matrix(&circuit, &built, &cpu);
+        let lit = pixels.iter().filter(|&&pixel| pixel != 0).count();
+        assert!(lit <= 4, "the pixel and a trail of 3");
+        let brightest: Vec<usize> = (0..256).filter(|&i| pixels[i] == 0xFF).collect();
+        assert!(brightest.len() <= 1);
+        if let Some(&address) = brightest.first() {
+            let position = (address % 16, address / 16);
+            if positions.last() != Some(&position) {
+                positions.push(position);
+            }
+        }
+    }
+    // diagonal steps
+    for pair in positions.windows(2) {
+        let (a, b) = (pair[0], pair[1]);
+        assert_eq!(a.0.abs_diff(b.0), 1, "{positions:?}");
+        assert_eq!(a.1.abs_diff(b.1), 1, "{positions:?}");
+    }
+    // from (3, 0) to the right edge, then back
+    let edge = positions
+        .iter()
+        .position(|&(x, _)| x == 15)
+        .expect("reaches the right edge");
+    assert_eq!(positions[edge], (15, 12));
+    assert_eq!(positions.get(edge + 1), Some(&(14, 13)));
+}
+
+#[test]
+fn munching_squares_start_with_the_diagonal() {
+    let (mut circuit, built, cpu) = build(&munching_squares_program());
+    // the first round: x XOR y = 0, at the lowest brightness
+    for _ in 0..2000 {
+        circuit.tick(TICKS_PER_STEP);
+        if matrix(&circuit, &built, &cpu)
+            .iter()
+            .filter(|&&p| p != 0)
+            .count()
+            == 16
+        {
+            break;
+        }
+    }
+    let pixels = matrix(&circuit, &built, &cpu);
+    for (address, &pixel) in pixels.iter().enumerate() {
+        let (x, y) = (address % 16, address / 16);
+        assert_eq!(pixel, if x == y { 0x0F } else { 0 }, "pixel ({x}, {y})");
+    }
+}
+
+#[test]
+#[ignore = "slow: about 19000 steps, run with --ignored"]
+fn munching_squares_grow_and_shrink() {
+    let (mut circuit, built, cpu) = build(&munching_squares_program());
+    let lit = |pixels: &[u64]| pixels.iter().filter(|&&p| p != 0).count();
+    // drawing: every round a brighter square ring, until the screen is full
+    let mut steps = 0;
+    while lit(&matrix(&circuit, &built, &cpu)) < 256 {
+        circuit.tick(TICKS_PER_STEP);
+        steps += 1;
+        assert!(steps < 12_000, "the screen is not filled");
+    }
+    let pixels = matrix(&circuit, &built, &cpu);
+    for (address, &pixel) in pixels.iter().enumerate() {
+        let (x, y) = (address % 16, address / 16);
+        assert_eq!(pixel, ((x ^ y) as u64) << 4 | 0x0F, "pixel ({x}, {y})");
+    }
+    // erasing in the same order, until the screen is empty again
+    while lit(&matrix(&circuit, &built, &cpu)) > 0 {
+        circuit.tick(TICKS_PER_STEP);
+        steps += 1;
+        assert!(steps < 24_000, "the screen is not erased");
     }
 }
