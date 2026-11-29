@@ -41,6 +41,7 @@ use crate::model::{
     rotation::Rotation,
     wire::{cleanup::cleanup_wires, spawn_wire, SegmentEnd, SegmentStart},
 };
+use crate::simulation::clock::set_clock_period;
 
 use router::{to_cell, NetId, Router};
 
@@ -78,6 +79,7 @@ struct PlannedDevice {
     width: Option<u8>,
     address_width: Option<u8>,
     contents: Option<Vec<u64>>,
+    period: Option<u32>,
 }
 
 /// Collects devices and connections, see the [module documentation](self).
@@ -167,6 +169,7 @@ impl CircuitBuilder {
             width: None,
             address_width: None,
             contents: None,
+            period: None,
         });
         DeviceRef(self.devices.len() - 1)
     }
@@ -190,6 +193,11 @@ impl CircuitBuilder {
     /// Sets the words of a RAM or ROM, from address 0. Missing words are 0.
     pub fn contents(&mut self, device: DeviceRef, words: impl IntoIterator<Item = u64>) {
         self.devices[device.0].contents = Some(words.into_iter().collect());
+    }
+
+    /// Sets the period of a clock in ticks (even, see [`set_clock_period`]).
+    pub fn period(&mut self, device: DeviceRef, ticks: u32) {
+        self.devices[device.0].period = Some(ticks);
     }
 
     /// Connects two pins. Connected pins form nets, a net can connect any number of pins.
@@ -249,6 +257,9 @@ impl CircuitBuilder {
             if let Some(words) = &planned.contents {
                 let text: Vec<String> = words.iter().map(|word| format!("{word:X}")).collect();
                 set_contents(world, device, &text.join(" ")).map_err(error)?;
+            }
+            if let Some(period) = planned.period {
+                set_clock_period(world, device, period).map_err(error)?;
             }
         }
 

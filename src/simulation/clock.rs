@@ -32,3 +32,34 @@ pub fn tick_clocks(
         }
     }
 }
+
+/// The longest clock period, in ticks.
+pub const MAX_CLOCK_PERIOD: u32 = 6000;
+
+/// The period of a clock in ticks: it toggles every half period.
+pub fn clock_period(clock: &Clock) -> u32 {
+    let half = clock
+        .half_period()
+        .as_nanos()
+        .div_ceil(SIMULATED_TICK.as_nanos());
+    2 * half as u32
+}
+
+/// Sets the period of a clock in ticks. It has to be even, the output is high for one half
+/// and low for the other.
+pub fn set_clock_period(world: &mut World, device: Entity, period: u32) -> Result<(), String> {
+    let clock = world
+        .get::<Clock>(device)
+        .ok_or("this device is no clock")?;
+    if !(2..=MAX_CLOCK_PERIOD).contains(&period) || !period.is_multiple_of(2) {
+        return Err(format!(
+            "the period has to be an even number of ticks from 2 to {MAX_CLOCK_PERIOD}"
+        ));
+    }
+    if clock_period(clock) != period {
+        world
+            .entity_mut(device)
+            .insert(Clock::with_half_period(SIMULATED_TICK * (period / 2)));
+    }
+    Ok(())
+}

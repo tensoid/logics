@@ -33,7 +33,7 @@ use crate::{
     },
     notification::{notify, Notification},
     simulation::{
-        control::SIMULATED_TICK,
+        clock::clock_period,
         netlist::{rebuild_netlist, Netlist},
     },
 };
@@ -352,15 +352,6 @@ pub fn device_label(world: &World, device: Entity) -> String {
         .unwrap_or_else(|| "INPUT".to_string())
 }
 
-/// The clock period of a clock, in ticks: it toggles every half period.
-pub fn clock_period_ticks(clock: &Clock) -> u32 {
-    let half = clock
-        .half_period()
-        .as_nanos()
-        .div_ceil(SIMULATED_TICK.as_nanos());
-    2 * half as u32
-}
-
 /// Runs the timing analysis, selects the critical path and reports it.
 pub fn handle_analyze_timing(world: &mut World) {
     if world.resource::<Netlist>().dirty {
@@ -406,7 +397,7 @@ pub fn handle_analyze_timing(world: &mut World) {
     let periods: Vec<u32> = world
         .query::<&Clock>()
         .iter(world)
-        .map(clock_period_ticks)
+        .map(clock_period)
         .collect();
     if let Some(&period) = periods.iter().min() {
         match period >= report.min_period {

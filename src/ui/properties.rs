@@ -1,5 +1,5 @@
 //! The properties of a device: its name, for bus parts its width,
-//! for memories the address width and the contents.
+//! for memories the address width and the contents, for clocks the period.
 //! F2 opens them at the top of the screen for the selected device.
 //!
 //! The names of switches and displays are the pin names of a custom chip made from the circuit.
@@ -18,6 +18,7 @@ use bevy::{
 use crate::{
     assets::common_assets::CommonAssets,
     model::{
+        devices::clock::Clock,
         devices::{
             custom_chip::DeviceName,
             device::{DeviceModel, DeviceWidth},
@@ -29,6 +30,7 @@ use crate::{
         editor::{EditCommitted, Selected},
     },
     notification::{notify, Notification},
+    simulation::clock::{clock_period, set_clock_period},
     ui::{button::text, theme::UiTheme},
 };
 
@@ -45,6 +47,8 @@ pub enum Property {
     Address,
     /// The words of a memory, as hexadecimal numbers.
     Contents,
+    /// The period of a clock in ticks.
+    Period,
 }
 
 /// A field of the properties of `device`.
@@ -123,6 +127,14 @@ pub fn open_properties(world: &mut World) {
     if has_width(world, device) {
         let width = world.get::<DeviceWidth>(device).map_or(1, |width| width.0);
         first_row.push((Property::Width, "WIDTH", width.to_string(), false));
+    }
+    if let Some(clock) = world.get::<Clock>(device) {
+        first_row.push((
+            Property::Period,
+            "PERIOD",
+            clock_period(clock).to_string(),
+            false,
+        ));
     }
     let mut second_row = Vec::new();
     if let (Some(address), Some(contents)) = (
@@ -268,6 +280,15 @@ pub fn handle_property_keys(world: &mut World) {
                 Property::Contents => {
                     if let Err(error) = set_contents(world, device, &value) {
                         notify(world, Notification::error(format!("Contents: {error}")));
+                    }
+                }
+                Property::Period => {
+                    let result = value
+                        .parse::<u32>()
+                        .map_err(|_| format!("{value} is no number of ticks"))
+                        .and_then(|period| set_clock_period(world, device, period));
+                    if let Err(error) = result {
+                        notify(world, Notification::error(format!("Period: {error}")));
                     }
                 }
             }
