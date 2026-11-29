@@ -12,9 +12,9 @@ use crate::model::{
 
 /// Toggles the output of every clock when its timer finishes.
 pub fn tick_clocks(
-    mut q_clocks: Query<(&mut Clock, &DevicePins)>,
-    q_pins: Query<&PinModel>,
-    mut q_signals: Query<&mut SignalState>,
+    q_clocks: &mut Query<(&mut Clock, &DevicePins)>,
+    q_pins: &Query<&PinModel>,
+    q_signals: &mut Query<&mut SignalState>,
 ) {
     for (mut clock, pins) in q_clocks.iter_mut() {
         // simulated time, so clocks follow the simulation speed
@@ -22,7 +22,7 @@ pub fn tick_clocks(
             continue;
         }
 
-        let Some(output) = pins.find(&q_pins, "Q") else {
+        let Some(output) = pins.find(q_pins, "Q") else {
             continue;
         };
 

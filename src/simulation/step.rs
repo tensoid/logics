@@ -11,8 +11,7 @@ use crate::{
 ///
 /// Inputs are the signals of the nets of the last tick, outputs go to the drive slots,
 /// the nets get them in [`resolve_nets`]. So a signal passes one chip per tick.
-pub fn evaluate_chips(mut netlist: ResMut<Netlist>) {
-    let netlist = &mut *netlist;
+pub fn evaluate_chips(netlist: &mut Netlist) {
     let mut inputs: Vec<PinSignal> = Vec::new();
     let mut outputs: Vec<Signal> = Vec::new();
 
@@ -39,8 +38,7 @@ pub fn evaluate_chips(mut netlist: ResMut<Netlist>) {
 /// a RAM stores its data on the rising edge of its clock while write enable is high,
 /// the output shows the word at the address (after the write). A matrix is cleared while
 /// its `CLR` is high.
-pub fn evaluate_memories(mut netlist: ResMut<Netlist>) {
-    let netlist = &mut *netlist;
+pub fn evaluate_memories(netlist: &mut Netlist) {
     let number = |slots: &[usize], signals: &[Signal]| -> Option<u64> {
         slots
             .iter()
@@ -94,8 +92,7 @@ pub fn evaluate_memories(mut netlist: ResMut<Netlist>) {
 ///
 /// A slot without drivers is low, a slot whose drivers disagree is in conflict,
 /// as well as the slots of nets with an error.
-pub fn resolve_nets(mut netlist: ResMut<Netlist>) {
-    let netlist = &mut *netlist;
+pub fn resolve_nets(netlist: &mut Netlist) {
     for slot in 0..netlist.current.len() {
         let signal = match netlist.slot_errors[slot] {
             true => Signal::Conflict,

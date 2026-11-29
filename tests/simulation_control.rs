@@ -127,3 +127,22 @@ fn the_speed_does_not_change_fixed_update() {
     circuit.send(ChangeSimulationSpeed { faster: true });
     assert_eq!(timestep(&circuit), default_timestep);
 }
+
+#[test]
+fn the_fastest_speed_runs_as_many_ticks_as_fit_into_a_frame() {
+    let mut circuit = TestCircuit::new();
+    for _ in 0..SPEEDS.len() {
+        circuit.send(ChangeSimulationSpeed { faster: true });
+    }
+    let control = circuit.app.world().resource::<SimulationControl>();
+    assert!(control.is_fastest());
+    assert!(control.speed().is_infinite());
+
+    // an update of the test app takes one tick of real time, at 1x it runs one tick
+    let before = ticks(&circuit);
+    circuit.tick(1);
+    assert!(
+        ticks(&circuit) - before >= 50,
+        "at least one batch of ticks per frame"
+    );
+}

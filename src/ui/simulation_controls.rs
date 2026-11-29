@@ -118,7 +118,10 @@ pub fn update_simulation_controls(
         }
     }
 
-    let speed = format!("{}x", control.speed());
+    let speed = match control.speed().is_infinite() {
+        true => "MAX".to_string(),
+        false => format!("{}x", control.speed()),
+    };
     for mut text in q_speed.iter_mut() {
         set_text(&mut text, &speed);
     }

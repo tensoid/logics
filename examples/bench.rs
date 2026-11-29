@@ -18,7 +18,7 @@ use logics::{
     io::IoPlugin,
     model::ModelPlugin,
     simulation::{
-        control::{run_simulation_tick, MAX_TICKS_PER_FRAME, SPEEDS},
+        control::{run_simulation_tick, run_ticks, TICK_BUDGET},
         netlist::Netlist,
         timing::analyze_timing,
         SimulationPlugin,
@@ -77,16 +77,12 @@ fn main() {
     );
 
     // a short warm up, then ticks in batches until the time is up
-    for _ in 0..1000 {
-        run_simulation_tick(world);
-    }
+    run_ticks(world, 1000);
     let budget = Duration::from_secs_f64(seconds);
     let start = Instant::now();
     let mut ticks: u64 = 0;
     while start.elapsed() < budget {
-        for _ in 0..1000 {
-            run_simulation_tick(world);
-        }
+        run_ticks(world, 1000);
         ticks += 1000;
     }
     let elapsed = start.elapsed().as_secs_f64();
@@ -96,11 +92,12 @@ fn main() {
         "{ticks} ticks in {elapsed:.2} s: {per_second:.0} ticks/s, {:.2} µs per tick",
         1e6 / per_second
     );
-    // the app runs at 60 ticks per second at 1x, at most MAX_TICKS_PER_FRAME per frame
-    let max_speed = SPEEDS[SPEEDS.len() - 1];
+    // the app runs at 60 ticks per second at 1x, spending at most TICK_BUDGET per frame
     println!(
-        "that is {:.0}x real time (the app offers up to {max_speed}x, \
-         {MAX_TICKS_PER_FRAME} ticks per frame)",
-        per_second / 60.0
+        "that is {:.0}x real time; at 60 fps the app runs up to {:.0} ticks per frame \
+         ({} ms budget)",
+        per_second / 60.0,
+        per_second * TICK_BUDGET.as_secs_f64(),
+        TICK_BUDGET.as_millis()
     );
 }

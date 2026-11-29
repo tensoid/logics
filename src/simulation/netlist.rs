@@ -179,10 +179,6 @@ pub fn mark_netlist_dirty_on_load(_: On<Loaded>, mut netlist: ResMut<Netlist>) {
     netlist.dirty = true;
 }
 
-pub fn netlist_is_dirty(netlist: Res<Netlist>) -> bool {
-    netlist.dirty
-}
-
 /// Disjoint-set (union-find) with path halving.
 struct DisjointSets {
     parents: Vec<usize>,
@@ -543,8 +539,7 @@ pub fn rebuild_netlist(
 
 /// Reads the signals of the output pins that are set from outside the simulation
 /// (switches, clocks, buttons, ...) into their drive slots.
-pub fn read_external_drivers(mut netlist: ResMut<Netlist>, q_signals: Query<&SignalState>) {
-    let netlist = &mut *netlist;
+pub fn read_external_drivers(netlist: &mut Netlist, q_signals: &Query<&mut SignalState>) {
     for &(pin, slots) in &netlist.external {
         let Ok(state) = q_signals.get(pin) else {
             continue;
