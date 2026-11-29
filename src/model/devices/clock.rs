@@ -49,6 +49,18 @@ impl Clock {
         }
     }
 
+    /// A clock that toggles every `half_period`.
+    pub fn with_half_period(half_period: Duration) -> Self {
+        Self {
+            timer: Timer::new(half_period, TimerMode::Repeating),
+        }
+    }
+
+    /// The time between two toggles of the output.
+    pub fn half_period(&self) -> Duration {
+        self.timer.duration()
+    }
+
     /// Advances the clock, returns `true` when its output should toggle.
     pub fn tick(&mut self, delta: Duration) -> bool {
         self.timer.tick(delta);

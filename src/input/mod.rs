@@ -24,7 +24,10 @@ use crate::{
         LoadRequest, NewFile, SaveRequest,
     },
     sets::DesignerSet,
-    simulation::control::{StepSimulation, ToggleSimulation},
+    simulation::{
+        control::{StepSimulation, ToggleSimulation},
+        timing::AnalyzeTiming,
+    },
     ui::properties::EditProperties,
 };
 
@@ -48,7 +51,8 @@ impl Plugin for InputPlugin {
             .bind(KeyChord::ctrl('n'), NewFile)
             .bind(KeyChord::ctrl('a'), SelectAll)
             .bind(KeyChord::key(KeyCode::Space), ToggleSimulation)
-            .bind(KeyChord::key('.'), StepSimulation);
+            .bind(KeyChord::key('.'), StepSimulation)
+            .bind(KeyChord::key('t'), AnalyzeTiming);
     }
 }
 

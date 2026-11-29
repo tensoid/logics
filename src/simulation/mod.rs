@@ -11,11 +11,14 @@
 //!
 //! So a signal passes one chip per tick. The simulation works on the compiled [`netlist`],
 //! the signals are written to the models once per frame.
+//!
+//! [`timing`] finds how fast the clock of a circuit may run.
 
 pub mod clock;
 pub mod control;
 pub mod netlist;
 pub mod step;
+pub mod timing;
 
 use bevy::prelude::*;
 
@@ -29,6 +32,7 @@ use netlist::{
     netlist_is_dirty, read_external_drivers, rebuild_netlist, write_back_signals, Netlist,
 };
 use step::{evaluate_chips, evaluate_memories, resolve_nets};
+use timing::{handle_analyze_timing, AnalyzeTiming};
 
 pub struct SimulationPlugin;
 
@@ -40,6 +44,7 @@ impl Plugin for SimulationPlugin {
             .add_message::<ToggleSimulation>()
             .add_message::<StepSimulation>()
             .add_message::<ChangeSimulationSpeed>()
+            .add_message::<AnalyzeTiming>()
             .add_observer(mark_netlist_dirty)
             .add_observer(mark_netlist_dirty_on_remove)
             .add_observer(mark_netlist_dirty_on_load)
@@ -66,7 +71,13 @@ impl Plugin for SimulationPlugin {
                     .chain(),
             )
             // a single step is run by a command in Update
-            .add_systems(Update, handle_simulation_controls)
+            .add_systems(
+                Update,
+                (
+                    handle_simulation_controls,
+                    handle_analyze_timing.run_if(on_message::<AnalyzeTiming>),
+                ),
+            )
             .add_systems(PostUpdate, write_back_signals.run_if(netlist_changed));
     }
 }

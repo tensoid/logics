@@ -27,6 +27,7 @@ use crate::{
         devices::{
             bus::Splitter,
             custom_chip::ChipInterface,
+            device::DeviceCategory,
             generic_chip::GenericChip,
             memory::{Matrix, MemoryContents, Ram},
         },
@@ -37,6 +38,9 @@ use crate::{
     notification::Notification,
 };
 
+/// Inputs of clocked chips that do not wait for the clock: the clock itself and the clears.
+const ASYNCHRONOUS_INPUTS: [&str; 3] = ["C", "CLR", "R"];
+
 /// Bits of an output pin: the first drive slot and the number of bits.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Slots {
@@ -45,7 +49,7 @@ pub struct Slots {
 }
 
 impl Slots {
-    fn range(self) -> std::ops::Range<usize> {
+    pub fn range(self) -> std::ops::Range<usize> {
         self.first..self.first + self.width
     }
 }
@@ -63,7 +67,11 @@ pub struct Net {
 /// [`ChipDef`](crate::model::chips::ChipDef). A bus pin has one slot per bit.
 #[derive(Debug)]
 pub struct ChipInstance {
+    pub device: Entity,
     pub logic: ChipLogic,
+    /// For clocked chips (flip-flops, registers, counters): the net slot of the clock `C` and
+    /// the slots of the inputs it samples (not the asynchronous clear), for timing analysis.
+    pub clocked: Option<(usize, Vec<usize>)>,
     /// The net slot of every input bit.
     pub inputs: Vec<usize>,
     /// The drive slot of every output bit.
@@ -112,7 +120,7 @@ pub struct Netlist {
     pub drive_current: Vec<Signal>,
     pub drive_previous: Vec<Signal>,
     /// Output pins whose signal is set from outside the simulation, with their drive slots.
-    external: Vec<(Entity, Slots)>,
+    pub external: Vec<(Entity, Slots)>,
     /// Every pin, segment and node whose signal comes from the simulation.
     shown: Vec<(Entity, Source)>,
     /// The number of nets with an error, to notify about new ones.
@@ -234,7 +242,7 @@ pub fn rebuild_netlist(
     q_custom_chips: Query<&ChipInterface>,
     q_splitters: Query<&DevicePins, With<Splitter>>,
     q_pin_models: Query<&PinModel>,
-    q_chips: Query<(&GenericChip, &DevicePins)>,
+    q_chips: Query<(Entity, &GenericChip, &DevicePins)>,
     q_memories: Query<(Entity, &DevicePins, &MemoryContents, Has<Ram>, Has<Matrix>)>,
     q_widths: Query<&NetWidth>,
     chip_library: Res<ChipLibrary>,
@@ -410,7 +418,7 @@ pub fn rebuild_netlist(
     // resolve the pins of every chip in the order of its definition, bus pins bit by bit
     let mut chip_outputs = EntityHashSet::default();
     let mut chips = Vec::new();
-    for (chip, device_pins) in q_chips.iter() {
+    for (device, chip, device_pins) in q_chips.iter() {
         let Some(def) = chip_library.get(&chip.name) else {
             warn_once!("Unknown chip: {}", chip.name);
             continue;
@@ -438,9 +446,24 @@ pub fn rebuild_netlist(
             continue;
         };
 
+        let clocked = (def.category == DeviceCategory::FlipFlops)
+            .then(|| {
+                let clock = def.inputs.iter().position(|&label| label == "C")?;
+                let sampled = def
+                    .inputs
+                    .iter()
+                    .zip(&inputs)
+                    .filter(|(&label, _)| !ASYNCHRONOUS_INPUTS.contains(&label))
+                    .flat_map(|(_, slots)| slots.iter().copied())
+                    .collect();
+                Some((inputs[clock][0], sampled))
+            })
+            .flatten();
         chip_outputs.extend(outputs.iter().copied());
         chips.push(ChipInstance {
+            device,
             logic: def.logic,
+            clocked,
             inputs: inputs.into_iter().flatten().collect(),
             outputs: output_slots.into_iter().flatten().collect(),
         });
